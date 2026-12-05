@@ -2,6 +2,7 @@
 #include "MainPage.g.h"
 #include "Core/UwpChartDocument.h"
 #include "Core/UwpResourcePackage.h"
+#include "Core/Judgement.h"
 #include <winrt/Windows.Storage.h>
 #include <winrt/Windows.Media.Playback.h>
 #include <winrt/Windows.UI.Xaml.Controls.h>
@@ -37,6 +38,7 @@ namespace winrt::Ez::PhiEdit::implementation
         void Play_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         void Stop_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         void Judge_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
+        void AutoPlay_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         void TimelineSlider_ValueChanged(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::Controls::Primitives::RangeBaseValueChangedEventArgs const&);
         void ChartCanvas_PointerPressed(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::Input::PointerRoutedEventArgs const&);
         void ChartCanvas_SizeChanged(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::SizeChangedEventArgs const&);
@@ -52,6 +54,8 @@ namespace winrt::Ez::PhiEdit::implementation
         bool m_loading{false};
         std::int32_t m_noteTool{1};
         winrt::hstring m_noteClipboard{};
+        Ez::PhiEdit::Core::JudgementEngine m_judgement;
+        bool m_autoPlay{false};
         void SetDocument(Ez::PhiEdit::Uwp::ChartDocument const&);
         void UpdateSummary();
         void RenderChart();

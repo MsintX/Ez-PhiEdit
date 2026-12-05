@@ -73,6 +73,10 @@ namespace winrt::Ez::PhiEdit::implementation
         m_document=document; m_selectedLine=-1; m_selectedNote=-1;
         m_history.clear(); m_history.push_back(m_document.Serialize()); m_historyIndex=0;
         SaveButton().IsEnabled(true);
+        std::vector<Ez::PhiEdit::Core::JudgementNote> judgeNotes;
+        auto allLines=m_document.Lines();
+        for(std::uint32_t li=0;li<allLines.Size();++li){auto line=allLines.GetAt(li).GetObject();if(!line.HasKey(L"notes"))continue;auto notes=line.GetNamedArray(L"notes");for(std::uint32_t ni=0;ni<notes.Size();++ni){auto note=notes.GetAt(ni).GetObject();if(!note.HasKey(L"startTime"))continue;double start=m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"startTime")));double end=note.HasKey(L"endTime")?m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"endTime"))):start;judgeNotes.push_back({static_cast<std::int32_t>(note.GetNamedNumber(L"type")),start,end,note.HasKey(L"isFake")&&note.GetNamedNumber(L"isFake")!=0,false,false});}}
+        m_judgement.Reset(std::move(judgeNotes));
         UpdateSummary(); RenderChart();
     }
 
@@ -218,6 +222,9 @@ namespace winrt::Ez::PhiEdit::implementation
         TimelineSlider().Value(seconds);
         m_loading=false;
         TimeText().Text(FormatTime(seconds));PlaybackText().Text(FormatTime(seconds));
+        m_judgement.Tick(seconds,m_autoPlay);
+        auto stats=m_judgement.Stats();
+        JudgeResultText().Text(L"PERFECT "+to_hstring(stats.perfect)+L" · GOOD "+to_hstring(stats.good)+L" · BAD "+to_hstring(stats.bad)+L" · MISS "+to_hstring(stats.miss));
         RenderChart();
     }
 
@@ -432,24 +439,25 @@ namespace winrt::Ez::PhiEdit::implementation
 
     void MainPage::Judge_Click(IInspectable const&,RoutedEventArgs const&)
     {
-        if(!m_document.root)return;
-        const double seconds=CurrentSeconds();
-        auto lines=m_document.Lines();double best=std::numeric_limits<double>::max();hstring result=L"没有可判定音符";
-        for(std::uint32_t li=0;li<lines.Size();++li){
-            auto line=lines.GetAt(li).GetObject();if(!line.HasKey(L"notes"))continue;
-            auto notes=line.GetNamedArray(L"notes");
-            for(std::uint32_t ni=0;ni<notes.Size();++ni){
-                auto note=notes.GetAt(ni).GetObject();if(!note.HasKey(L"startTime")||!note.HasKey(L"isFake"))continue;
-                if(note.GetNamedNumber(L"isFake")!=0)continue;
-                auto start=note.GetNamedArray(L"startTime");
-                double target=m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(start));
-                double delta=std::abs(target-seconds);if(delta<best){best=delta;
-                    result=delta<=0.08?L"PERFECT":delta<=0.16?L"GOOD":delta<=0.18?L"BAD":L"MISS";
-                    m_selectedLine=li;m_selectedNote=ni;
-                }
-            }
+        auto result=m_judgement.HitNearest(CurrentSeconds());
+        hstring grade=L"没有可判定音符";
+        switch(result.grade){
+        case Ez::PhiEdit::Core::JudgementGrade::Perfect:grade=L"PERFECT";break;
+        case Ez::PhiEdit::Core::JudgementGrade::Good:grade=L"GOOD";break;
+        case Ez::PhiEdit::Core::JudgementGrade::Bad:grade=L"BAD";break;
+        default:break;
         }
-        JudgeResultText().Text(result+L" · Δt "+to_hstring(best)+L"s");RenderChart();
+        JudgeResultText().Text(grade+L" · Δt "+to_hstring(result.deltaSeconds)+L"s");
+        auto stats=m_judgement.Stats();
+        PlaybackText().Text(L"P "+to_hstring(stats.perfect)+L" / G "+to_hstring(stats.good)+L" / B "+to_hstring(stats.bad)+L" / M "+to_hstring(stats.miss));
     }
-}
-#include "MainPage.g.cpp"
+
+    void MainPage::AutoPlay_Click(IInspectable const&,RoutedEventArgs const&)
+    {
+        m_autoPlay=!m_autoPlay;
+        AutoPlayButton().Label(m_autoPlay?L"自动游玩：开":L"自动游玩：关");
+        if(m_autoPlay)m_judgement.ResetJudgements();
+        SetStatus(L"自动游玩",m_autoPlay?L"自动游玩已启用，播放时会自动判定谱面音符。":L"自动游玩已关闭。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Informational);
+    }
+
+

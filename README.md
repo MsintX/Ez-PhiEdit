@@ -83,3 +83,11 @@ RPE 模型与可移植算法迁移自 [PhiEdit-2573](https://github.com/Chengxux
 - 资源导入：支持目录递归复制，保留子目录结构。
 - 撤销/重做：按完整 JSON 快照记录编辑后的状态。
 - 未实现完整项：ZIP 压缩包解包、完整多边形噪域布尔运算、所有事件类型/缓动曲线精确渲染、Direct3D Shader、自动游玩和完整判定状态机。
+
+
+## 第三轮：模型恢复与判定模拟
+
+- RPE 文档加载增加默认值恢复：META、BPMList、judgeLineGroup、blockAreaList、judgeLineList、判定线基础字段与四层事件数组。
+- 新增标准 C++ 判定引擎，按上游 Tap/Hold/Drag/Flick 判定窗口区分 PERFECT / GOOD / BAD / MISS。
+- 增加自动游玩开关，播放时推进判定并统计成绩。
+- 手动判定按钮现在通过判定引擎选择有效时间窗口内最近的未判定音符。

@@ -36,6 +36,7 @@
             <AppBarButton Icon="Play" Label="播放" Click="Play_Click"/>
             <AppBarButton Icon="Stop" Label="停止" Click="Stop_Click"/>
             <AppBarButton Icon="Accept" Label="判定测试" Click="Judge_Click"/>
+            <AppBarButton x:Name="AutoPlayButton" Icon="Play" Label="自动游玩：关" Click="AutoPlay_Click"/>
         </CommandBar>
 
         <Border Grid.Row="1" Grid.Column="0"

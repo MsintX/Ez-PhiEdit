@@ -34,3 +34,8 @@ ZIP package handling is not implemented: the UWP folder importer copies only top
 ## Second UWP editor pass
 
 The UWP editor now exposes note-type and note-property editing, an internal note clipboard, judge-line creation/removal with father-index repair, BPM insertion, basic event creation, block-area creation, structural validation, and event-driven lane preview. Resource folder import now recursively copies nested directories. The editor still does not implement ZIP extraction, the complete upstream rendering pipeline, exact easing/Bezier event rendering, shader execution, full judgement/autoplay, or full polygon-clipping operations.
+
+
+## Judgement and recovery pass
+
+Added a UWP-side RPE default recovery pass for missing top-level and judge-line fields, plus a standard C++ judgement engine with the upstream timing windows and a playback-driven autoplay toggle. This is a first judgement simulation, not a complete gameplay implementation: lane hit areas, drag/flick gesture requirements, hold tick scoring, combo/score rules and hit effects are not yet reproduced.

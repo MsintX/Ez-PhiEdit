@@ -22,6 +22,62 @@ namespace Ez::PhiEdit::Uwp
     {
         JsonObject root{ nullptr };
 
+        std::vector<winrt::hstring> recoveryMessages;
+
+        void RepairDefaults()
+        {
+            if (!root.HasKey(L"META") || root.GetNamedValue(L"META").ValueType()!=JsonValueType::Object) {
+                JsonObject meta;
+                meta.Insert(L"name",JsonValue::CreateStringValue(L"unknown"));
+                meta.Insert(L"charter",JsonValue::CreateStringValue(L"unknown"));
+                meta.Insert(L"composer",JsonValue::CreateStringValue(L"unknown"));
+                meta.Insert(L"illustration",JsonValue::CreateStringValue(L"unknown"));
+                meta.Insert(L"level",JsonValue::CreateStringValue(L"SP Lv.?"));
+                meta.Insert(L"offset",JsonValue::CreateNumberValue(0));
+                meta.Insert(L"RPEVersion",JsonValue::CreateNumberValue(100));
+                meta.Insert(L"is2573",JsonValue::CreateBooleanValue(true));
+                root.Insert(L"META",meta);
+                recoveryMessages.push_back(L"META 缺失或类型错误，已创建默认元数据。");
+            }
+            if (!root.HasKey(L"BPMList") || root.GetNamedValue(L"BPMList").ValueType()!=JsonValueType::Array) {
+                JsonObject bpm; bpm.Insert(L"bpm",JsonValue::CreateNumberValue(120));
+                bpm.Insert(L"startTime",MakeTime(0));
+                JsonArray bpms; bpms.Append(bpm); root.Insert(L"BPMList",bpms);
+                recoveryMessages.push_back(L"BPMList 缺失或类型错误，已创建 120 BPM 默认节点。");
+            }
+            if (!root.HasKey(L"judgeLineGroup") || root.GetNamedValue(L"judgeLineGroup").ValueType()!=JsonValueType::Array)
+                root.Insert(L"judgeLineGroup",JsonArray());
+            if (!root.HasKey(L"blockAreaList") || root.GetNamedValue(L"blockAreaList").ValueType()!=JsonValueType::Array)
+                root.Insert(L"blockAreaList",JsonArray());
+            if (!root.HasKey(L"judgeLineList") || root.GetNamedValue(L"judgeLineList").ValueType()!=JsonValueType::Array ||
+                root.GetNamedArray(L"judgeLineList").Size()==0) {
+                root.Insert(L"judgeLineList",JsonArray());
+                AddJudgeLine();
+                recoveryMessages.push_back(L"judgeLineList 缺失或为空，已创建默认判定线。");
+            }
+            auto lines=Lines();
+            for(std::uint32_t i=0;i<lines.Size();++i) {
+                auto line=lines.GetAt(i).GetObject();
+                auto ensureNumber=[&](wchar_t const* key,double value){if(!line.HasKey(key))line.Insert(key,JsonValue::CreateNumberValue(value));};
+                ensureNumber(L"Group",0);ensureNumber(L"father",-1);ensureNumber(L"isCover",1);
+                ensureNumber(L"zOrder",i);ensureNumber(L"bpmfactor",1);
+                if(!line.HasKey(L"Name"))line.Insert(L"Name",JsonValue::CreateStringValue(L"Untitled"));
+                if(!line.HasKey(L"Texture"))line.Insert(L"Texture",JsonValue::CreateStringValue(L"line.png"));
+                if(!line.HasKey(L"anchor")){JsonArray a;a.Append(JsonValue::CreateNumberValue(.5));a.Append(JsonValue::CreateNumberValue(.5));line.Insert(L"anchor",a);}
+                if(!line.HasKey(L"rotateWithFather"))line.Insert(L"rotateWithFather",JsonValue::CreateBooleanValue(false));
+                if(!line.HasKey(L"notes")||line.GetNamedValue(L"notes").ValueType()!=JsonValueType::Array)line.Insert(L"notes",JsonArray());
+                if(!line.HasKey(L"eventLayers")||line.GetNamedValue(L"eventLayers").ValueType()!=JsonValueType::Array)line.Insert(L"eventLayers",JsonArray());
+                auto layers=line.GetNamedArray(L"eventLayers");
+                while(layers.Size()<4)layers.Append(JsonObject());
+                line.Insert(L"eventLayers",layers);
+                if(!line.HasKey(L"extended")||line.GetNamedValue(L"extended").ValueType()!=JsonValueType::Object)line.Insert(L"extended",JsonObject());
+                for(auto key:{L"alphaControl",L"posControl",L"sizeControl",L"skewControl",L"yControl"})
+                    if(!line.HasKey(key))line.Insert(key,JsonArray());
+                lines.SetAt(i,line);
+            }
+            root.Insert(L"judgeLineList",lines);
+        }
+
         static ChartDocument Parse(winrt::hstring const& json)
         {
             auto value = JsonValue::Parse(json);
@@ -29,14 +85,7 @@ namespace Ez::PhiEdit::Uwp
                 throw winrt::hresult_invalid_argument(L"RPE 文件根节点必须是 JSON 对象。");
             ChartDocument document;
             document.root = value.GetObject();
-            if (!document.root.HasKey(L"BPMList") ||
-                document.root.GetNamedValue(L"BPMList").ValueType() != JsonValueType::Array)
-                throw winrt::hresult_invalid_argument(L"谱面缺少 BPMList 数组。");
-            if (!document.root.HasKey(L"judgeLineList") ||
-                document.root.GetNamedValue(L"judgeLineList").ValueType() != JsonValueType::Array)
-                throw winrt::hresult_invalid_argument(L"谱面缺少 judgeLineList 数组。");
-            if (document.root.GetNamedArray(L"judgeLineList").Size() == 0)
-                throw winrt::hresult_invalid_argument(L"谱面至少需要一条判定线。");
+            document.RepairDefaults();
             return document;
         }
 
