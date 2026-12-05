@@ -41,8 +41,8 @@ int main(){
  BlockAreaGeometryEvent scaleEvent; scaleEvent.cachedStartSeconds=0; scaleEvent.start=1; scaleEvent.end=2;
  scaleEvent.sampler=[](double){return 2.0;};
  std::vector<BlockAreaGeometryEvent> sx{scaleEvent}, empty;
- auto corners=GetBlockAreaCorners(1,{0,0},{1,1},{0,0},0,{1,1},sx,empty,empty);
- assert(std::abs(corners[1].x-2.0)<1e-9);
+ auto corners=GetBlockAreaCorners(1,{1,0},{1,1},{1,0},0,{1,1},sx,empty,empty);
+ assert(std::abs(corners[1].x-3.0)<1e-9);
  assert(IsValidBpm(120));
  ExpressionCalculator calculator({{"x",2.0}}); assert(std::abs(calculator.Calculate("sin(pi/2)+x^2")-5.0)<1e-9);
  Event<double> ev; ev.start=0; ev.end=10; ev.cachedStartSeconds=0; ev.cachedEndSeconds=2; assert(std::abs(InterpolateNumberEventValue(ev,1)-5.0)<1e-9);
