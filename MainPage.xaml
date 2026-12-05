@@ -24,6 +24,13 @@
             <AppBarButton Icon="Undo" Label="撤销" Click="Undo_Click"/>
             <AppBarButton Icon="Redo" Label="重做" Click="Redo_Click"/>
             <AppBarButton Icon="Delete" Label="删除音符" Click="DeleteNote_Click"/>
+            <AppBarButton Icon="Copy" Label="复制" Click="CopyNote_Click"/>
+            <AppBarButton Icon="Paste" Label="粘贴" Click="PasteNote_Click"/>
+            <AppBarButton Icon="Add" Label="新增判定线" Click="AddJudgeLine_Click"/>
+            <AppBarButton Icon="Remove" Label="删除判定线" Click="RemoveJudgeLine_Click"/>
+            <AppBarButton Icon="Add" Label="添加事件组" Click="AddEvents_Click"/>
+            <AppBarButton Icon="Map" Label="新增噪域" Click="AddBlockArea_Click"/>
+            <AppBarButton Icon="CheckMark" Label="校验谱面" Click="ValidateChart_Click"/>
             <AppBarSeparator/>
             <AppBarButton Icon="Audio" Label="加载音乐" Click="OpenAudio_Click"/>
             <AppBarButton Icon="Play" Label="播放" Click="Play_Click"/>
@@ -40,10 +47,32 @@
                 <TextBlock x:Name="ChartNameText" Text="尚未加载谱面" TextWrapping="Wrap"/>
                 <TextBlock Text="选中音符" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                 <TextBlock x:Name="SelectionText" Text="无" TextWrapping="Wrap"/>
+                <TextBlock Text="音符类型" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                <ComboBox x:Name="NoteTypeBox" SelectedIndex="0">
+                    <ComboBoxItem Content="Tap"/><ComboBoxItem Content="Hold"/><ComboBoxItem Content="Flick"/><ComboBoxItem Content="Drag"/>
+                </ComboBox>
+                <TextBlock Text="位置 X / 大小 / 透明度 / 速度" TextWrapping="Wrap"/>
+                <Grid ColumnSpacing="6"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <TextBox x:Name="NotePositionBox" PlaceholderText="PositionX" Text="0"/>
+                    <TextBox x:Name="NoteSizeBox" Grid.Column="1" PlaceholderText="Size" Text="1"/>
+                </Grid>
+                <Grid ColumnSpacing="6"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <TextBox x:Name="NoteAlphaBox" PlaceholderText="Alpha" Text="255"/>
+                    <TextBox x:Name="NoteSpeedBox" Grid.Column="1" PlaceholderText="Speed" Text="1"/>
+                </Grid>
+                <Grid ColumnSpacing="6"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <TextBox x:Name="NoteStartBox" PlaceholderText="开始拍" Text="0"/>
+                    <TextBox x:Name="NoteEndBox" Grid.Column="1" PlaceholderText="结束拍" Text="0"/>
+                </Grid>
+                <Button Content="应用音符属性" Click="ApplyNote_Click" HorizontalAlignment="Stretch"/>
+                <TextBlock Text="BPM" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                <TextBox x:Name="BpmInputBox" PlaceholderText="新 BPM" Text="120"/>
+                <Button Content="在当前拍添加 BPM" Click="AddBpm_Click" HorizontalAlignment="Stretch"/>
                 <TextBlock Text="编辑提示" FontWeight="SemiBold" Margin="0,12,0,0"/>
                 <TextBlock Text="在中央画布点击空白位置添加 Tap；点击音符可选中。删除和撤销操作可恢复谱面数据。"
                            TextWrapping="Wrap" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                 <TextBlock x:Name="ResourceText" Text="资源：未导入" TextWrapping="Wrap"/>
+                <TextBlock x:Name="ValidationText" Text="校验：尚未执行" TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
 

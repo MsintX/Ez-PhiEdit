@@ -14,6 +14,8 @@
 #include <cmath>
 #include <iomanip>
 #include <sstream>
+#include <limits>
+#include <cstdlib>
 
 using namespace winrt;
 using namespace Windows::Data::Json;
@@ -224,6 +226,7 @@ namespace winrt::Ez::PhiEdit::implementation
         auto point=args.GetCurrentPoint(ChartCanvas()).Position();
         const double width=ChartCanvas().ActualWidth(),height=ChartCanvas().ActualHeight();
         const double beat=std::clamp((height-30.0-point.Y)/(height-70.0)*16.0,0.0,16.0);
+        m_noteTool=static_cast<std::int32_t>(NoteTypeBox().SelectedIndex())+1;
         const double px=std::clamp((point.X-width*0.5)/(width*0.42),-1.0,1.0);
         auto lines=m_document.Lines();
         double best=18.0;std::int32_t foundLine=-1,foundNote=-1;
@@ -240,17 +243,118 @@ namespace winrt::Ez::PhiEdit::implementation
                 if(distance<best){best=distance;foundLine=li;foundNote=ni;}
             }
         }
-        if(foundNote>=0){m_selectedLine=foundLine;m_selectedNote=foundNote;SelectionText().Text(L"判定线 "+to_hstring(foundLine)+L" / 音符 "+to_hstring(foundNote));RenderChart();return;}
-        m_document.AddTap(0,beat,px);PushHistory();m_selectedLine=0;
+        if(foundNote>=0){m_selectedLine=foundLine;m_selectedNote=foundNote;SelectionText().Text(L"判定线 "+to_hstring(foundLine)+L" / 音符 "+to_hstring(foundNote));
+            auto selected=m_document.NoteAt(foundLine,foundNote);
+            NotePositionBox().Text(to_hstring(selected.GetNamedNumber(L"positionX")));
+            NoteSizeBox().Text(to_hstring(selected.GetNamedNumber(L"size")));
+            NoteAlphaBox().Text(to_hstring(selected.GetNamedNumber(L"alpha")));
+            NoteSpeedBox().Text(to_hstring(selected.GetNamedNumber(L"speed")));
+            NoteStartBox().Text(to_hstring(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(selected.GetNamedArray(L"startTime"))));
+            NoteEndBox().Text(to_hstring(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(selected.GetNamedArray(L"endTime"))));
+            NoteTypeBox().SelectedIndex(static_cast<int>(selected.GetNamedNumber(L"type"))-1);
+            RenderChart();return;}
+        PushHistory();m_document.AddNote(0,beat,px,m_noteTool,1.0);m_selectedLine=0;
         m_selectedNote=static_cast<std::int32_t>(m_document.Lines().GetAt(0).GetObject().GetNamedArray(L"notes").Size()-1);
         SelectionText().Text(L"新建 Tap · "+to_hstring(beat)+L" 拍");
         UpdateSummary();RenderChart();
     }
 
+
+    void MainPage::ApplyNote_Click(IInspectable const&,RoutedEventArgs const&)
+    {
+        if(m_selectedLine<0||m_selectedNote<0)return;
+        try{
+            auto number=[](hstring const& text,double fallback){ wchar_t* end=nullptr; double v=std::wcstod(text.c_str(),&end); return end==text.c_str()?fallback:v; };
+            double start=number(NoteStartBox().Text(),0),end=number(NoteEndBox().Text(),start);
+            PushHistory();
+            m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"positionX",number(NotePositionBox().Text(),0));
+            m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"size",number(NoteSizeBox().Text(),1));
+            m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"alpha",number(NoteAlphaBox().Text(),255));
+            m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"speed",number(NoteSpeedBox().Text(),1));
+            m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"type",NoteTypeBox().SelectedIndex()+1);
+            m_document.SetNoteTime(m_selectedLine,m_selectedNote,start,end);
+            UpdateSummary();RenderChart();SetStatus(L"音符属性已更新",L"已应用所选音符的类型、位置、大小、透明度、速度和时间。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
+        }catch(hresult_error const&e){SetStatus(L"属性更新失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
+    }
+
+    void MainPage::CopyNote_Click(IInspectable const&,RoutedEventArgs const&)
+    {
+        if(m_selectedLine<0||m_selectedNote<0)return;
+        m_noteClipboard=m_document.NoteAt(m_selectedLine,m_selectedNote).Stringify();
+        SetStatus(L"已复制音符",L"音符 JSON 已复制到编辑器内部剪贴板。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
+    }
+
+    void MainPage::PasteNote_Click(IInspectable const&,RoutedEventArgs const&)
+    {
+        if(m_noteClipboard.empty()||m_selectedLine<0)return;
+        try{
+            auto lines=m_document.Lines();auto line=lines.GetAt(m_selectedLine).GetObject();
+            auto notes=line.GetNamedArray(L"notes");
+            auto copy=JsonValue::Parse(m_noteClipboard).GetObject();
+            double start=Ez::PhiEdit::Uwp::ChartDocument::BeatValue(copy.GetNamedArray(L"startTime"))+0.25;
+            double end=Ez::PhiEdit::Uwp::ChartDocument::BeatValue(copy.GetNamedArray(L"endTime"))+0.25;
+            copy.Insert(L"startTime",Ez::PhiEdit::Uwp::ChartDocument::MakeTime(start));
+            copy.Insert(L"endTime",Ez::PhiEdit::Uwp::ChartDocument::MakeTime(end));
+            PushHistory();notes.Append(copy);line.Insert(L"notes",notes);lines.SetAt(m_selectedLine,line);m_document.root.Insert(L"judgeLineList",lines);
+            m_selectedNote=static_cast<std::int32_t>(notes.Size()-1);UpdateSummary();RenderChart();
+        }catch(hresult_error const&e){SetStatus(L"粘贴失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
+    }
+
+    void MainPage::AddJudgeLine_Click(IInspectable const&,RoutedEventArgs const&)
+    {PushHistory();m_document.AddJudgeLine();UpdateSummary();RenderChart();SetStatus(L"判定线已添加",L"已创建包含四个基础事件层的判定线。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);}
+
+    void MainPage::RemoveJudgeLine_Click(IInspectable const&,RoutedEventArgs const&)
+    {
+        if(m_selectedLine<0)return;
+        PushHistory();m_document.RemoveJudgeLine(m_selectedLine);m_selectedLine=-1;m_selectedNote=-1;
+        SelectionText().Text(L"无");UpdateSummary();RenderChart();
+    }
+
+    void MainPage::AddEvents_Click(IInspectable const&,RoutedEventArgs const&)
+    {
+        if(!m_document.root)return;
+        auto line=m_selectedLine>=0?m_selectedLine:0;
+        double beat=m_document.BeatAtSeconds(CurrentSeconds());
+        PushHistory();
+        try{
+            m_document.AddNumberEvent(line,0,L"moveX",beat,beat+4,-0.2,0.2,1);
+            m_document.AddNumberEvent(line,0,L"moveY",beat,beat+4,0,0.15,1);
+            m_document.AddNumberEvent(line,0,L"rotate",beat,beat+4,0,15,1);
+            m_document.AddNumberEvent(line,0,L"alpha",beat,beat+4,255,255,1);
+            m_document.AddNumberEvent(line,0,L"speed",beat,beat+4,10,10,1);
+            m_document.AddNumberEvent(line,0,L"scaleX",beat,beat+4,1,1.2,1);
+            m_document.AddNumberEvent(line,0,L"scaleY",beat,beat+4,1,1.2,1);
+            UpdateSummary();RenderChart();
+            SetStatus(L"事件组已添加",L"已在当前拍附近创建基础与扩展数值事件示例；可继续在 JSON 中精调事件。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
+        }catch(hresult_error const&e){SetStatus(L"事件创建失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
+    }
+
+    void MainPage::AddBlockArea_Click(IInspectable const&,RoutedEventArgs const&)
+    {
+        double beat=m_document.root?m_document.BeatAtSeconds(CurrentSeconds()):0;
+        PushHistory();m_document.AddBlockArea(beat,beat+4,-0.5,-0.5,0.5,0.5);UpdateSummary();RenderChart();
+    }
+
+    void MainPage::ValidateChart_Click(IInspectable const&,RoutedEventArgs const&)
+    {
+        auto errors=m_document.Validate();
+        if(errors.empty()){ValidationText().Text(L"校验：基础结构通过");SetStatus(L"校验完成",L"基础结构检查未发现问题。此检查不等同于完整 RPE 规范校验。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);}
+        else{ValidationText().Text(L"校验：发现 "+to_hstring(errors.size())+L" 个问题");SetStatus(L"谱面校验结果",errors.front(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Warning);}
+    }
+
+    void MainPage::AddBpm_Click(IInspectable const&,RoutedEventArgs const&)
+    {
+        wchar_t* end=nullptr;double bpm=std::wcstod(BpmInputBox().Text().c_str(),&end);
+        if(end==BpmInputBox().Text().c_str()||bpm<=0){SetStatus(L"BPM 无效",L"请输入大于 0 的 BPM 数值。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Warning);return;}
+        double beat=m_document.root?m_document.BeatAtSeconds(CurrentSeconds()):0;
+        try{PushHistory();m_document.AddBpm(beat,bpm);UpdateSummary();RenderChart();SetStatus(L"BPM 已添加",L"新 BPM 节点已插入并按拍数排序。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);}
+        catch(hresult_error const&e){SetStatus(L"BPM 添加失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
+    }
+
     void MainPage::DeleteNote_Click(IInspectable const&,RoutedEventArgs const&)
     {
         if(m_selectedLine<0||m_selectedNote<0)return;
-        m_document.RemoveNote(m_selectedLine,m_selectedNote);PushHistory();
+        PushHistory();m_document.RemoveNote(m_selectedLine,m_selectedNote);
         m_selectedLine=-1;m_selectedNote=-1;SelectionText().Text(L"无");UpdateSummary();RenderChart();
     }
     void MainPage::Undo_Click(IInspectable const&,RoutedEventArgs const&)
