@@ -3,6 +3,7 @@
 #include "Core/UwpChartDocument.h"
 #include "Core/UwpResourcePackage.h"
 #include "Core/UwpChartPackage.h"
+#include "Core/UwpRpeModelParser.h"
 #include "Core/Judgement.h"
 #include "Core/EditorOperations.h"
 #include "Core/UwpBlockAreaGeometry.h"
@@ -54,6 +55,8 @@ namespace winrt::Ez::PhiEdit::implementation
         Windows::Storage::StorageFile m_currentFile{nullptr};
         Windows::Storage::StorageFolder m_packageFolder{nullptr};
         Ez::PhiEdit::Uwp::ChartPackage m_chartPackage;
+        Ez::PhiEdit::Core::Chart m_coreChart;
+        std::vector<winrt::hstring> m_modelErrors;
         Windows::UI::Xaml::Media::ImageBrush m_backgroundBrush{nullptr};
         Windows::Media::Playback::MediaPlayer m_audioPlayer{nullptr};
         Windows::UI::Xaml::DispatcherTimer m_playbackTimer;

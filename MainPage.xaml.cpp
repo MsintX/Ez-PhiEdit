@@ -77,6 +77,7 @@ namespace winrt::Ez::PhiEdit::implementation
     void MainPage::SetDocument(Ez::PhiEdit::Uwp::ChartDocument const& document)
     {
         m_document=document; m_selectedLine=-1; m_selectedNote=-1;
+        m_coreChart=Ez::PhiEdit::Uwp::RpeModelParser::Parse(m_document.root,m_modelErrors);
         m_history.clear(); m_history.push_back(m_document.Serialize()); m_historyIndex=0;
         SaveButton().IsEnabled(true);
         UpdateSummary(); RenderChart();
