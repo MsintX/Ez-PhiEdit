@@ -139,8 +139,8 @@ namespace winrt::Ez::PhiEdit::implementation
         const double height=std::max(ChartCanvas().ActualHeight(),200.0);
         const double currentSeconds=CurrentSeconds();
         const double beatNow=m_document.root?m_document.BeatAtSeconds(currentSeconds):0.0;
-        Ez::PhiEdit::Core::JudgeLineTransform transform;
-        if(m_document.root&&m_document.root.HasKey(L"BPMList"))transform.SetBpm(m_document.root.GetNamedArray(L"BPMList"));
+        m_coreChart=Ez::PhiEdit::Uwp::RpeModelParser::Parse(m_document.root,m_modelErrors);
+        auto const& chartRuntime=Ez::PhiEdit::Core::ChartRuntime{};
         auto addLine=[&](double x1,double y1,double x2,double y2,Windows::UI::Color color,double thickness){
             Line shape;shape.X1(x1);shape.Y1(y1);shape.X2(x2);shape.Y2(y2);
             shape.Stroke(SolidColorBrush(color));shape.StrokeThickness(thickness);
@@ -189,11 +189,12 @@ namespace winrt::Ez::PhiEdit::implementation
             for(std::uint32_t li=0;li<lines.Size();++li){
                 auto line=lines.GetAt(li).GetObject();
                 const double laneX=width*0.5+(static_cast<double>(li)-(lines.Size()-1)*0.5)*std::min(32.0,width*0.045);
-                const auto pose=transform.Evaluate(lines,li,currentSeconds);
+                const auto pose=Ez::PhiEdit::Core::ChartRuntime::EvaluateJudgeLine(m_coreChart,li,currentSeconds);
                 const double rot=pose.rotation*3.141592653589793/180.0;
-                const double cx=laneX+pose.x*width*0.22,cy=height*0.78-pose.y*height*0.18,half=width*0.38;
-                addLine(cx-std::cos(rot)*half,cy-std::sin(rot)*half,cx+std::cos(rot)*half,cy+std::sin(rot)*half,
-                    li==static_cast<std::uint32_t>(m_selectedLine)?Windows::UI::Colors::Orange():Windows::UI::Colors::White(),2.0);
+                const double cx=laneX+pose.x*width/1350.0,cy=height*0.78-pose.y*height/900.0,half=width*0.38*pose.scaleX;
+                auto lineColor=Windows::UI::Color{static_cast<std::uint8_t>(std::clamp(pose.alpha,0.0,255.0)),pose.color[0],pose.color[1],pose.color[2]};
+                if(li==static_cast<std::uint32_t>(m_selectedLine))lineColor=Windows::UI::Colors::Orange();
+                addLine(cx-std::cos(rot)*half,cy-std::sin(rot)*half,cx+std::cos(rot)*half,cy+std::sin(rot)*half,lineColor,2.0);
                 if(line.HasKey(L"extended")&&line.GetNamedValue(L"extended").ValueType()==JsonValueType::Object){
                     auto ext=line.GetNamedObject(L"extended");
                     for(auto key:{L"scaleXEvents",L"scaleYEvents",L"colorEvents",L"paintEvents",L"textEvents"}){
@@ -216,10 +217,10 @@ namespace winrt::Ez::PhiEdit::implementation
                     double endBeat=note.HasKey(L"endTime")?Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"endTime")):nb;
                     double px=note.HasKey(L"positionX")?note.GetNamedNumber(L"positionX"):0.0;
                     const double noteSeconds=m_document.SecondsAtBeat(nb);
-                    const double noteFloor=transform.FloorPosition(line,noteSeconds);
+                    const double noteFloor=Ez::PhiEdit::Core::ChartRuntime::EvaluateJudgeLine(m_coreChart,li,noteSeconds).floorPosition;
                     const double currentFloor=pose.floorPosition;
-                    const double localX=std::clamp(px,-1.0,1.0)*width*0.38*pose.scaleX;
-                    const double localY=(note.HasKey(L"yOffset")?note.GetNamedNumber(L"yOffset"):0.0)*height*0.01;
+                    const double localX=px*width/1350.0*pose.scaleX;
+                    const double localY=(note.HasKey(L"yOffset")?note.GetNamedNumber(L"yOffset"):0.0)*height/900.0;
                     const double scrollY=(noteFloor-currentFloor)/600.0*(height/16.0);
                     const double localTimeOffset=-scrollY+localY;
                     const double x=cx+localX*std::cos(rot)-localTimeOffset*std::sin(rot);
@@ -232,14 +233,14 @@ namespace winrt::Ez::PhiEdit::implementation
                     double size=std::clamp(note.HasKey(L"size")?note.GetNamedNumber(L"size"):1.0,0.25,4.0)*12.0*std::max(.1,(pose.scaleX+pose.scaleY)*.5);
                     if(type==2){
                         const double endSeconds=m_document.SecondsAtBeat(endBeat);
-                        const double endFloor=transform.FloorPosition(line,endSeconds);
+                        const double endFloor=Ez::PhiEdit::Core::ChartRuntime::EvaluateJudgeLine(m_coreChart,li,endSeconds).floorPosition;
                         const double endY=yForBeat(beatNow)-(endFloor-currentFloor)/600.0*(height/16.0)+localX*std::sin(rot)+localY*std::cos(rot);
                         Rectangle hold;hold.Width(size);hold.Height(std::max(8.0,std::abs(endY-y)));
                         hold.Fill(SolidColorBrush(color));hold.Opacity(0.65);
                         Canvas::SetLeft(hold,x-size/2);Canvas::SetTop(hold,std::min(y,endY));ChartCanvas().Children().Append(hold);
                     }
                     Ellipse dot;dot.Width(size);dot.Height(size);dot.Fill(SolidColorBrush(color));
-                    dot.Stroke(SolidColorBrush(Windows::UI::Colors::White()));dot.StrokeThickness(selected?2.0:1.0);dot.Opacity(pose.alpha*(note.HasKey(L"alpha")?note.GetNamedNumber(L"alpha"):255)/255.0);
+                    dot.Stroke(SolidColorBrush(Windows::UI::Colors::White()));dot.StrokeThickness(selected?2.0:1.0);dot.Opacity((pose.alpha/255.0)*(note.HasKey(L"alpha")?note.GetNamedNumber(L"alpha"):255)/255.0);
                     Canvas::SetLeft(dot,x-size/2);Canvas::SetTop(dot,y-size/2);ChartCanvas().Children().Append(dot);
                 }
             }

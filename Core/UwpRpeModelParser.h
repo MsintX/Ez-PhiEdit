@@ -11,14 +11,13 @@
 
 namespace Ez::PhiEdit::Uwp
 {
+    using namespace Ez::PhiEdit::Core;
     class RpeModelParser final
     {
-        using namespacePlaceholder = int;
         using JsonObject=winrt::Windows::Data::Json::JsonObject;
         using JsonArray=winrt::Windows::Data::Json::JsonArray;
         using JsonValue=winrt::Windows::Data::Json::JsonValue;
         using JsonValueType=winrt::Windows::Data::Json::JsonValueType;
-        using namespace Core;
 
         static double Number(JsonObject const&o,wchar_t const*k,double fallback=0)
         {
@@ -69,25 +68,6 @@ namespace Ez::PhiEdit::Uwp
             if(!o||!o.HasKey(k)||o.GetNamedValue(k).ValueType()!=JsonValueType::Array)return std::nullopt;
             return ColorValue(o,k);
         }
-        static void ParseCommon(Event<double>&e,JsonObject const&o)
-        {
-            e.startTime=Beat(o,L"startTime");e.endTime=Beat(o,L"endTime",e.startTime);
-            e.bezier=Number(o,L"bezier",0)==1?Bezier::On:Bezier::Off;
-            if(o.HasKey(L"bezierPoints")&&o.GetNamedValue(L"bezierPoints").ValueType()==JsonValueType::Array){
-                auto p=o.GetNamedArray(L"bezierPoints");if(p.Size()==4)for(std::uint32_t i=0;i<4;++i)e.bezierPoints[i]=p.GetAt(i).GetNumber();
-            }
-            e.easingLeft=Number(o,L"easingLeft",0);e.easingRight=Number(o,L"easingRight",1);
-            e.easingType=static_cast<EasingType>(static_cast<int>(Number(o,L"easingType",1)));
-            e.linkgroup=static_cast<std::int32_t>(Number(o,L"linkgroup",0));
-            e.isDisabled=Boolean(o,L"isDisabled",false);e.id=String(o,L"id");
-            e.judgeLineNumber=static_cast<std::int32_t>(Number(o,L"judgeLineNumber",0));
-            e.eventNumber=static_cast<std::int32_t>(Number(o,L"eventNumber",0));
-            e.eventLayerId=String(o,L"eventLayerId","0");e.type=String(o,L"type");
-            if(o.HasKey(L"anchor"))e.anchor=PointValue(o,L"anchor");
-            if(o.HasKey(L"transformStart"))e.transformStart=Number(o,L"transformStart");
-            if(o.HasKey(L"transformEnd"))e.transformEnd=Number(o,L"transformEnd");
-            if(o.HasKey(L"cachedSpeedQZH"))e.cachedSpeedQZH=Number(o,L"cachedSpeedQZH");
-        }
         template<class T,class ReadValue>
         static Event<T> ParseEvent(JsonObject const&o,ReadValue readValue)
         {
@@ -136,8 +116,8 @@ namespace Ez::PhiEdit::Uwp
             n.noteNumber=static_cast<std::int32_t>(Number(o,L"noteNumber",0));n.highlight=Boolean(o,L"highlight",false);
             return n;
         }
-        template<class T>
-        static std::vector<T> ParseArray(JsonObject const&o,wchar_t const*k,auto parser)
+        template<class T,class Parser>
+        static std::vector<T> ParseArray(JsonObject const&o,wchar_t const*k,Parser parser)
         {
             std::vector<T> result;if(!o||!o.HasKey(k)||o.GetNamedValue(k).ValueType()!=JsonValueType::Array)return result;
             auto a=o.GetNamedArray(k);result.reserve(a.Size());
