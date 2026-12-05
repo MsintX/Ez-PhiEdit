@@ -197,6 +197,7 @@ namespace winrt::Ez::PhiEdit::implementation
             m_audioPlayer=Windows::Media::Playback::MediaPlayer();m_audioPlayer.AutoPlay(false);
             m_audioPlayer.Source(Windows::Media::Core::MediaSource::CreateFromStorageFile(file));
             AudioPlayerElement().SetMediaPlayer(m_audioPlayer);
+            m_playbackTimer.Start();
             SetStatus(L"音乐已加载",L"已载入音频；播放位置将驱动画布播放头。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
         }catch(hresult_error const&e){SetStatus(L"音乐加载失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
     }
