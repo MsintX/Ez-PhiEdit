@@ -81,6 +81,9 @@
     <ClInclude Include="App.xaml.h" />
     <ClInclude Include="MainPage.xaml.h" />
     <ClInclude Include="Core\Beats.h" />
+    <ClInclude Include="Core\ChartRuntime.h" />
+    <ClInclude Include="Core\ShaderCatalog.h" />
+    <ClInclude Include="Core\ChartEditing.h" />
     <ClInclude Include="Core\RpeModel.h" />
     <ClInclude Include="Core\Easing.h" />
     <ClInclude Include="Core\Math.h" />
