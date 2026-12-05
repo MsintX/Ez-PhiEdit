@@ -150,7 +150,7 @@ namespace Ez::PhiEdit::Core
 
         [[nodiscard]] static ChartFrame BuildFrame(
             const Chart& chart, double seconds,
-            double viewportLeft = -1.25, double viewportRight = 1.25,
+            double viewportLeft = -675.0, double viewportRight = 675.0,
             double lookAheadSeconds = 8.0, double lookBehindSeconds = 1.0)
         {
             ChartFrame frame;
