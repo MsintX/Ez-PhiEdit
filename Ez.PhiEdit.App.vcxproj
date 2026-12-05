@@ -24,6 +24,10 @@
     <ApplicationType>Windows Store</ApplicationType>
     <ApplicationTypeRevision>10.0</ApplicationTypeRevision>
     <TargetFrameworks>UAP,Version=v10.0</TargetFrameworks>
+    <TargetFrameworkMoniker>UAP,Version=v10.0</TargetFrameworkMoniker>
+    <TargetFrameworkIdentifier>UAP</TargetFrameworkIdentifier>
+    <TargetFrameworkVersion>v10.0</TargetFrameworkVersion>
+    <TargetFrameworks>UAP,Version=v10.0</TargetFrameworks>
     <TargetFramework>UAP,Version=v10.0</TargetFramework>
     <TargetPlatformIdentifier>UAP</TargetPlatformIdentifier>
   </PropertyGroup>

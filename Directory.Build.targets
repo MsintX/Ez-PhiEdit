@@ -1,5 +1,0 @@
-<Project>
-  <!-- Pair the generated NuGet targets with the generated props above. -->
-  <Import Project="$(MSBuildProjectExtensionsPath)$(MSBuildProjectFile).*.targets"
-          Condition="Exists('$(MSBuildProjectExtensionsPath)$(MSBuildProjectFile).nuget.g.targets')" />
-</Project>
