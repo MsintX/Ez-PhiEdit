@@ -13,6 +13,7 @@
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <winrt/Windows.UI.Xaml.Shapes.h>
 #include <winrt/Windows.UI.Xaml.Media.h>
+#include <winrt/Windows.UI.Xaml.Media.Imaging.h>
 #include <winrt/Windows.UI.Xaml.Input.h>
 #include <winrt/Windows.UI.Xaml.Threading.h>
 #include <algorithm>
@@ -130,7 +131,7 @@ namespace winrt::Ez::PhiEdit::implementation
 
     void MainPage::RenderChart()
     {
-        ChartCanvas().Children().Clear();
+        ChartCanvas().Children().Clear();\n        ChartCanvas().Background(m_backgroundBrush?Windows::UI::Xaml::Media::Brush(m_backgroundBrush):Windows::UI::Xaml::Media::Brush(SolidColorBrush(Windows::UI::Color{255,23,26,32})));
         const double width=std::max(ChartCanvas().ActualWidth(),200.0);
         const double height=std::max(ChartCanvas().ActualHeight(),200.0);
         const double currentSeconds=CurrentSeconds();
@@ -142,6 +143,11 @@ namespace winrt::Ez::PhiEdit::implementation
             shape.Stroke(SolidColorBrush(color));shape.StrokeThickness(thickness);
             ChartCanvas().Children().Append(shape);
         };
+        if(m_backgroundBrush){
+            Rectangle overlay;overlay.Width(width);overlay.Height(height);
+            overlay.Fill(SolidColorBrush(Windows::UI::Color{255,0,0,0}));overlay.Opacity(0.58);
+            ChartCanvas().Children().Append(overlay);
+        }
         auto yForBeat=[&](double beat){return height-30.0-(height-70.0)*(beat/16.0);};
         auto eventValue=[&](JsonObject const& line,wchar_t const* key,double beat,double fallback){
             if(!line.HasKey(L"eventLayers")||line.GetNamedArray(L"eventLayers").Size()==0)return fallback;
@@ -310,10 +316,25 @@ namespace winrt::Ez::PhiEdit::implementation
             auto root=co_await local.CreateFolderAsync(L"PhiEditPackages",CreationCollisionOption::OpenIfExists);
             auto folder=co_await root.CreateFolderAsync(L"Package_"+to_hstring(std::chrono::steady_clock::now().time_since_epoch().count()),CreationCollisionOption::GenerateUniqueName);
             co_await Ez::PhiEdit::Uwp::ZipPackage::ExtractAsync(archive,folder);
-            auto chart=co_await Ez::PhiEdit::Uwp::ZipPackage::FindChartAsync(folder);
-            if(chart){auto content=co_await FileIO::ReadTextAsync(chart);auto doc=Ez::PhiEdit::Uwp::ChartDocument::Parse(content);m_currentFile=chart;m_packageFolder=folder;SetDocument(doc);
-                SetStatus(L"ZIP 谱包已导入",L"已解压谱包并载入 RPE JSON；资源文件保留在应用本地包目录。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);}
-            else SetStatus(L"资源包已解压",L"ZIP 已解压，但没有找到包含 BPMList 与 judgeLineList 的 RPE JSON。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Warning);
+            co_await Ez::PhiEdit::Uwp::ChartPackage::LoadAsync(folder,m_chartPackage);
+            auto chart=m_chartPackage.chartFile;
+            auto content=co_await FileIO::ReadTextAsync(chart);auto doc=Ez::PhiEdit::Uwp::ChartDocument::Parse(content);
+            m_currentFile=chart;m_packageFolder=folder;SetDocument(doc);
+            if(m_chartPackage.musicFile){
+                m_audioPlayer=Windows::Media::Playback::MediaPlayer();m_audioPlayer.AutoPlay(false);
+                m_audioPlayer.Source(Windows::Media::Core::MediaSource::CreateFromStorageFile(m_chartPackage.musicFile));
+                AudioPlayerElement().SetMediaPlayer(m_audioPlayer);m_playbackTimer.Start();
+            }
+            if(m_chartPackage.backgroundFile){
+                try{
+                    auto stream=co_await m_chartPackage.backgroundFile.OpenAsync(FileAccessMode::Read);
+                    Windows::UI::Xaml::Media::Imaging::BitmapImage bitmap;co_await bitmap.SetSourceAsync(stream);
+                    m_backgroundBrush=Windows::UI::Xaml::Media::ImageBrush();m_backgroundBrush.ImageSource(bitmap);
+                    m_backgroundBrush.Stretch(Windows::UI::Xaml::Media::Stretch::UniformToFill);m_backgroundBrush.Opacity(0.35);
+                }catch(...){m_backgroundBrush=nullptr;}
+            }
+            ResourceText().Text(L"资源："+to_hstring(m_chartPackage.resources.size())+L" 项，纹理："+to_hstring(m_chartPackage.textures.size()));
+            SetStatus(L"ZIP 谱包已导入",L"已载入 RPE JSON，并建立音乐、背景、extra.json 与纹理资源索引。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
         }catch(hresult_error const&e){SetStatus(L"ZIP 导入失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
     }
     fire_and_forget MainPage::OpenChart_Click(IInspectable const&,RoutedEventArgs const&)
@@ -325,7 +346,7 @@ namespace winrt::Ez::PhiEdit::implementation
         try{
             auto text=co_await FileIO::ReadTextAsync(file);
             auto doc=Ez::PhiEdit::Uwp::ChartDocument::Parse(text);
-            m_currentFile=file;m_packageFolder=nullptr;SetDocument(doc);
+            m_currentFile=file;m_packageFolder=nullptr;m_chartPackage=Ez::PhiEdit::Uwp::ChartPackage{};m_backgroundBrush=nullptr;SetDocument(doc);
             SetStatus(L"谱面已加载",L"RPE JSON 已解析；未知字段会随原始 JSON 一起保留。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
         }catch(hresult_error const& e){SetStatus(L"打开失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
     }
