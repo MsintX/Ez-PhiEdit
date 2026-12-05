@@ -1,6 +1,8 @@
 #include "MainPage.xaml.h"
 #include "Core/Easing.h"
 #include "Core/ZipPackage.h"
+#include "Core/EditorOperations.h"
+#include <winrt/Windows.System.h>
 #include <winrt/Windows.Data.Json.h>
 #include <winrt/Windows.Storage.Pickers.h>
 #include <winrt/Windows.Storage.h>
@@ -195,7 +197,7 @@ namespace winrt::Ez::PhiEdit::implementation
                     double x=cx+std::clamp(px,-1.0,1.0)*width*0.38,y=yForBeat(nb);
                     if(y<-40||y>height+40)continue;
                     int type=note.HasKey(L"type")?static_cast<int>(note.GetNamedNumber(L"type")):1;
-                    bool selected=li==static_cast<std::uint32_t>(m_selectedLine)&&ni==static_cast<std::uint32_t>(m_selectedNote);
+                    bool selected=m_multiSelection.Contains({li,ni})||(li==static_cast<std::uint32_t>(m_selectedLine)&&ni==static_cast<std::uint32_t>(m_selectedNote));
                     Windows::UI::Color color=type==2?Windows::UI::Color{255,80,210,170}:type==3?Windows::UI::Color{255,255,170,70}:type==4?Windows::UI::Color{255,100,170,255}:Windows::UI::Color{255,74,190,255};
                     if(selected)color=Windows::UI::Colors::Orange();
                     double size=std::clamp(note.HasKey(L"size")?note.GetNamedNumber(L"size"):1.0,0.25,4.0)*12.0;
@@ -342,7 +344,14 @@ namespace winrt::Ez::PhiEdit::implementation
                 if(distance<best){best=distance;foundLine=li;foundNote=ni;}
             }
         }
-        if(foundNote>=0){m_selectedLine=foundLine;m_selectedNote=foundNote;SelectionText().Text(L"判定线 "+to_hstring(foundLine)+L" / 音符 "+to_hstring(foundNote));
+        if(foundNote>=0){
+            const auto modifiers=static_cast<std::uint32_t>(args.KeyModifiers());
+            const bool control=(modifiers&static_cast<std::uint32_t>(Windows::System::VirtualKeyModifiers::Control))!=0;
+            if(!control)m_multiSelection.Clear();
+            if(control)m_multiSelection.Toggle({static_cast<std::uint32_t>(foundLine),static_cast<std::uint32_t>(foundNote)});
+            else m_multiSelection.Add({static_cast<std::uint32_t>(foundLine),static_cast<std::uint32_t>(foundNote)});
+            m_selectedLine=foundLine;m_selectedNote=foundNote;
+            SelectionText().Text(L"已选择 "+to_hstring(m_multiSelection.Size())+L" 个音符");
             auto selected=m_document.NoteAt(foundLine,foundNote);
             NotePositionBox().Text(to_hstring(selected.GetNamedNumber(L"positionX")));
             NoteSizeBox().Text(to_hstring(selected.GetNamedNumber(L"size")));
@@ -378,27 +387,24 @@ namespace winrt::Ez::PhiEdit::implementation
 
     void MainPage::CopyNote_Click(IInspectable const&,RoutedEventArgs const&)
     {
-        if(m_selectedLine<0||m_selectedNote<0)return;
-        m_noteClipboard=m_document.NoteAt(m_selectedLine,m_selectedNote).Stringify();
-        SetStatus(L"已复制音符",L"音符 JSON 已复制到编辑器内部剪贴板。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
+        m_multiClipboard.Clear();
+        const auto& addresses=m_multiSelection.Items();
+        if(addresses.empty()&&m_selectedLine>=0&&m_selectedNote>=0){auto n=m_document.NoteAt(m_selectedLine,m_selectedNote);m_multiClipboard.Add(n,Ez::PhiEdit::Uwp::ChartDocument::BeatValue(n.GetNamedArray(L"startTime")),Ez::PhiEdit::Uwp::ChartDocument::BeatValue(n.GetNamedArray(L"endTime")));}
+        else for(auto const&a:addresses){auto n=m_document.NoteAt(a.line,a.note);m_multiClipboard.Add(n,Ez::PhiEdit::Uwp::ChartDocument::BeatValue(n.GetNamedArray(L"startTime")),Ez::PhiEdit::Uwp::ChartDocument::BeatValue(n.GetNamedArray(L"endTime")));}
+        if(!m_multiClipboard.Empty())SetStatus(L"已复制选择集",L"复制了 "+to_hstring(m_multiClipboard.Size())+L" 个音符，粘贴时保留相对拍数。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
     }
-
     void MainPage::PasteNote_Click(IInspectable const&,RoutedEventArgs const&)
     {
-        if(m_noteClipboard.empty()||m_selectedLine<0)return;
+        if(m_multiClipboard.Empty()||m_selectedLine<0)return;
         try{
-            auto lines=m_document.Lines();auto line=lines.GetAt(m_selectedLine).GetObject();
-            auto notes=line.GetNamedArray(L"notes");
-            auto copy=JsonValue::Parse(m_noteClipboard).GetObject();
-            double start=Ez::PhiEdit::Uwp::ChartDocument::BeatValue(copy.GetNamedArray(L"startTime"))+0.25;
-            double end=Ez::PhiEdit::Uwp::ChartDocument::BeatValue(copy.GetNamedArray(L"endTime"))+0.25;
-            copy.Insert(L"startTime",Ez::PhiEdit::Uwp::ChartDocument::MakeTime(start));
-            copy.Insert(L"endTime",Ez::PhiEdit::Uwp::ChartDocument::MakeTime(end));
-            notes.Append(copy);line.Insert(L"notes",notes);lines.SetAt(m_selectedLine,line);m_document.root.Insert(L"judgeLineList",lines);PushHistory();
-            m_selectedNote=static_cast<std::int32_t>(notes.Size()-1);UpdateSummary();RenderChart();
+            double target=m_selectedNote>=0?Ez::PhiEdit::Uwp::ChartDocument::BeatValue(m_document.NoteAt(m_selectedLine,m_selectedNote).GetNamedArray(L"startTime"))+.25:m_document.BeatAtSeconds(CurrentSeconds());
+            auto lines=m_document.Lines();auto line=lines.GetAt(m_selectedLine).GetObject();auto notes=line.GetNamedArray(L"notes");
+            m_multiClipboard.Paste(target,[&](JsonObject const&source,double start,double end){auto copy=source;copy.Insert(L"startTime",Ez::PhiEdit::Uwp::ChartDocument::MakeTime(start));copy.Insert(L"endTime",Ez::PhiEdit::Uwp::ChartDocument::MakeTime(end));notes.Append(copy);});
+            line.Insert(L"notes",notes);lines.SetAt(m_selectedLine,line);m_document.root.Insert(L"judgeLineList",lines);
+            m_multiSelection.Clear();m_selectedNote=static_cast<std::int32_t>(notes.Size()-1);m_multiSelection.Add({static_cast<std::uint32_t>(m_selectedLine),static_cast<std::uint32_t>(m_selectedNote)});
+            PushHistory();UpdateSummary();RenderChart();
         }catch(hresult_error const&e){SetStatus(L"粘贴失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
     }
-
     void MainPage::AddJudgeLine_Click(IInspectable const&,RoutedEventArgs const&)
     {m_document.AddJudgeLine();PushHistory();UpdateSummary();RenderChart();SetStatus(L"判定线已添加",L"已创建包含四个基础事件层的判定线。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);}
 
@@ -454,48 +460,11 @@ namespace winrt::Ez::PhiEdit::implementation
 
     void MainPage::DeleteNote_Click(IInspectable const&,RoutedEventArgs const&)
     {
-        if(m_selectedLine<0||m_selectedNote<0)return;
-        m_document.RemoveNote(m_selectedLine,m_selectedNote);PushHistory();
-        m_selectedLine=-1;m_selectedNote=-1;SelectionText().Text(L"无");UpdateSummary();RenderChart();
+        std::vector<Ez::PhiEdit::Core::NoteAddress> selected(m_multiSelection.Items().begin(),m_multiSelection.Items().end());
+        if(selected.empty()&&m_selectedLine>=0&&m_selectedNote>=0)selected.push_back({static_cast<std::uint32_t>(m_selectedLine),static_cast<std::uint32_t>(m_selectedNote)});
+        if(selected.empty())return;
+        std::sort(selected.begin(),selected.end(),[](auto const&a,auto const&b){return a.line>b.line||(a.line==b.line&&a.note>b.note);});
+        for(auto const&a:selected)m_document.RemoveNote(static_cast<std::int32_t>(a.line),static_cast<std::int32_t>(a.note));
+        m_multiSelection.Clear();m_selectedLine=-1;m_selectedNote=-1;PushHistory();SelectionText().Text(L"无");UpdateSummary();RenderChart();
     }
-    void MainPage::Undo_Click(IInspectable const&,RoutedEventArgs const&)
-    {if(m_historyIndex>0){--m_historyIndex;RestoreHistory();}}
-    void MainPage::Redo_Click(IInspectable const&,RoutedEventArgs const&)
-    {if(m_historyIndex+1<m_history.size()){++m_historyIndex;RestoreHistory();}}
-
-    void MainPage::Play_Click(IInspectable const&,RoutedEventArgs const&)
-    {if(m_audioPlayer){m_audioPlayer.Play();m_playbackTimer.Start();}}
-    void MainPage::Stop_Click(IInspectable const&,RoutedEventArgs const&)
-    {if(m_audioPlayer){m_audioPlayer.Pause();m_audioPlayer.PlaybackSession().Position(std::chrono::seconds(0));}m_playbackTimer.Stop();UpdatePlaybackPosition();}
-
-    void MainPage::TimelineSlider_ValueChanged(IInspectable const&,Windows::UI::Xaml::Controls::Primitives::RangeBaseValueChangedEventArgs const& args)
-    {
-        if(m_loading)return;
-        if(m_audioPlayer)m_audioPlayer.PlaybackSession().Position(std::chrono::duration_cast<Windows::Foundation::TimeSpan>(std::chrono::duration<double>(args.NewValue)));
-        TimeText().Text(FormatTime(args.NewValue));RenderChart();
-    }
-
-    void MainPage::Judge_Click(IInspectable const&,RoutedEventArgs const&)
-    {
-        auto result=m_judgement.HitNearest(CurrentSeconds());
-        hstring grade=L"没有可判定音符";
-        switch(result.grade){
-        case Ez::PhiEdit::Core::JudgementGrade::Perfect:grade=L"PERFECT";break;
-        case Ez::PhiEdit::Core::JudgementGrade::Good:grade=L"GOOD";break;
-        case Ez::PhiEdit::Core::JudgementGrade::Bad:grade=L"BAD";break;
-        default:break;
-        }
-        JudgeResultText().Text(grade+L" · Δt "+to_hstring(result.deltaSeconds)+L"s");
-        auto stats=m_judgement.Stats();
-        PlaybackText().Text(L"P "+to_hstring(stats.perfect)+L" / G "+to_hstring(stats.good)+L" / B "+to_hstring(stats.bad)+L" / M "+to_hstring(stats.miss));
-    }
-
-    void MainPage::AutoPlay_Click(IInspectable const&,RoutedEventArgs const&)
-    {
-        m_autoPlay=!m_autoPlay;
-        AutoPlayButton().Label(m_autoPlay?L"自动游玩：开":L"自动游玩：关");
-        if(m_autoPlay)m_judgement.ResetJudgements();
-        SetStatus(L"自动游玩",m_autoPlay?L"自动游玩已启用，播放时会自动判定谱面音符。":L"自动游玩已关闭。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Informational);
-    }
-
 

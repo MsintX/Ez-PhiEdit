@@ -3,6 +3,7 @@
 #include "Core/UwpChartDocument.h"
 #include "Core/UwpResourcePackage.h"
 #include "Core/Judgement.h"
+#include "Core/EditorOperations.h"
 #include <winrt/Windows.Storage.h>
 #include <winrt/Windows.Media.Playback.h>
 #include <winrt/Windows.UI.Xaml.Controls.h>
@@ -56,6 +57,8 @@ namespace winrt::Ez::PhiEdit::implementation
         std::int32_t m_noteTool{1};
         winrt::hstring m_noteClipboard{};
         Ez::PhiEdit::Core::JudgementEngine m_judgement;
+        Ez::PhiEdit::Core::MultiSelection m_multiSelection;
+        Ez::PhiEdit::Core::RelativeClipboard m_multiClipboard;
         bool m_autoPlay{false};
         void SetDocument(Ez::PhiEdit::Uwp::ChartDocument const&);
         void UpdateSummary();
