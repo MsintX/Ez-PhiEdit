@@ -106,6 +106,7 @@
     <ClInclude Include="Core\EditorOperations.h" />
     <ClInclude Include="Core\JudgeLineTransform.h" />
     <ClInclude Include="Core\RpeSchema.h" />
+    <ClInclude Include="Core\UwpBlockAreaGeometry.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />

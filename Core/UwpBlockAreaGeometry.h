@@ -25,9 +25,9 @@ namespace Ez::PhiEdit::Core
     {
         using namespace winrt::Windows::Data::Json;
         auto bl=area.GetNamedObject(L"bottomLeft"),tr=area.GetNamedObject(L"topRight");
-        Point bottom{bl.GetNamedNumber(L"x"),bl.GetNamedNumber(L"y")};
-        Point top{tr.GetNamedNumber(L"x"),tr.GetNamedNumber(L"y")};
-        Point base{(bottom.x+top.x)/2,(bottom.y+top.y)/2};
+        Math::Point bottom{bl.GetNamedNumber(L"x"),bl.GetNamedNumber(L"y")};
+        Math::Point top{tr.GetNamedNumber(L"x"),tr.GetNamedNumber(L"y")};
+        Math::Point base{(bottom.x+top.x)/2,(bottom.y+top.y)/2};
         auto read=[&](wchar_t const* key) {
             std::vector<BlockAreaGeometryEvent> result;
             if(!RpeSchema::IsArray(area,key))return result;
@@ -64,8 +64,8 @@ namespace Ez::PhiEdit::Core
             }
             return value;
         };
-        Point position{base.x+sample(mx,0),base.y+sample(my,0)};
-        Point scale{sample(sx,1),sample(sy,1)};
+        Math::Point position{base.x+sample(mx,0),base.y+sample(my,0)};
+        Math::Point scale{sample(sx,1),sample(sy,1)};
         double rotation=sample(rx,0);
         auto corners=GetBlockAreaCorners(seconds,base,{(top.x-bottom.x)/2,(top.y-bottom.y)/2},
             position,rotation*Math::DegToRad,scale,sx,sy,rx);
