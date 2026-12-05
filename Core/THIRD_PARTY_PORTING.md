@@ -42,3 +42,5 @@ Added a UWP-side RPE default recovery pass for missing top-level and judge-line 
 
 
 The JSON adapter now performs default recovery for common missing chart, metadata, judge-line, event-layer and note properties. This is intentionally non-destructive for unknown keys, but is not a complete schema validator or exact upstream object-model port.
+
+Color and text extended events can now be authored in the UWP JSON adapter; the preview evaluator applies easing and cubic Bezier to numeric lane events.

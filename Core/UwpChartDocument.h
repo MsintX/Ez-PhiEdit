@@ -394,6 +394,36 @@ namespace Ez::PhiEdit::Uwp
             root.Insert(L"judgeLineList", lines);
         }
 
+        void AddColorEvent(std::uint32_t lineIndex,double startBeat,double endBeat,
+                           std::array<double,3> const& start,std::array<double,3> const& end)
+        {
+            auto lines=Lines();auto line=lines.GetAt(lineIndex).GetObject();
+            auto ext=line.HasKey(L"extended")?line.GetNamedObject(L"extended"):JsonObject();
+            auto events=ext.HasKey(L"colorEvents")?ext.GetNamedArray(L"colorEvents"):JsonArray();
+            JsonObject event;event.Insert(L"bezier",JsonValue::CreateNumberValue(0));
+            JsonArray points;points.Append(JsonValue::CreateNumberValue(0));points.Append(JsonValue::CreateNumberValue(0));points.Append(JsonValue::CreateNumberValue(1));points.Append(JsonValue::CreateNumberValue(1));
+            event.Insert(L"bezierPoints",points);event.Insert(L"easingLeft",JsonValue::CreateNumberValue(0));event.Insert(L"easingRight",JsonValue::CreateNumberValue(1));event.Insert(L"easingType",JsonValue::CreateNumberValue(1));
+            JsonArray a,b;for(auto v:start)a.Append(JsonValue::CreateNumberValue(v));for(auto v:end)b.Append(JsonValue::CreateNumberValue(v));
+            event.Insert(L"start",a);event.Insert(L"end",b);event.Insert(L"startTime",MakeTime(startBeat));event.Insert(L"endTime",MakeTime(std::max(startBeat,endBeat)));
+            event.Insert(L"linkgroup",JsonValue::CreateNumberValue(0));event.Insert(L"isDisabled",JsonValue::CreateBooleanValue(false));
+            events.Append(event);ext.Insert(L"colorEvents",events);line.Insert(L"extended",ext);lines.SetAt(lineIndex,line);root.Insert(L"judgeLineList",lines);
+        }
+
+        void AddTextEvent(std::uint32_t lineIndex,double startBeat,double endBeat,
+                          winrt::hstring const& start,winrt::hstring const& end)
+        {
+            auto lines=Lines();auto line=lines.GetAt(lineIndex).GetObject();
+            auto ext=line.HasKey(L"extended")?line.GetNamedObject(L"extended"):JsonObject();
+            auto events=ext.HasKey(L"textEvents")?ext.GetNamedArray(L"textEvents"):JsonArray();
+            JsonObject event;event.Insert(L"bezier",JsonValue::CreateNumberValue(0));
+            JsonArray points;points.Append(JsonValue::CreateNumberValue(0));points.Append(JsonValue::CreateNumberValue(0));points.Append(JsonValue::CreateNumberValue(1));points.Append(JsonValue::CreateNumberValue(1));
+            event.Insert(L"bezierPoints",points);event.Insert(L"easingLeft",JsonValue::CreateNumberValue(0));event.Insert(L"easingRight",JsonValue::CreateNumberValue(1));event.Insert(L"easingType",JsonValue::CreateNumberValue(1));
+            event.Insert(L"start",JsonValue::CreateStringValue(start));event.Insert(L"end",JsonValue::CreateStringValue(end));
+            event.Insert(L"startTime",MakeTime(startBeat));event.Insert(L"endTime",MakeTime(std::max(startBeat,endBeat)));
+            event.Insert(L"linkgroup",JsonValue::CreateNumberValue(0));event.Insert(L"isDisabled",JsonValue::CreateBooleanValue(false));
+            events.Append(event);ext.Insert(L"textEvents",events);line.Insert(L"extended",ext);lines.SetAt(lineIndex,line);root.Insert(L"judgeLineList",lines);
+        }
+
         void SetMetaString(wchar_t const* key, winrt::hstring const& value)
         {
             auto meta = root.HasKey(L"META") ? root.GetNamedObject(L"META") : JsonObject();

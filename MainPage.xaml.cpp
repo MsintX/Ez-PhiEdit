@@ -1,4 +1,5 @@
 #include "MainPage.xaml.h"
+#include "Core/Easing.h"
 #include <winrt/Windows.Data.Json.h>
 #include <winrt/Windows.Storage.Pickers.h>
 #include <winrt/Windows.Storage.h>
@@ -73,10 +74,6 @@ namespace winrt::Ez::PhiEdit::implementation
         m_document=document; m_selectedLine=-1; m_selectedNote=-1;
         m_history.clear(); m_history.push_back(m_document.Serialize()); m_historyIndex=0;
         SaveButton().IsEnabled(true);
-        std::vector<Ez::PhiEdit::Core::JudgementNote> judgeNotes;
-        auto allLines=m_document.Lines();
-        for(std::uint32_t li=0;li<allLines.Size();++li){auto line=allLines.GetAt(li).GetObject();if(!line.HasKey(L"notes"))continue;auto notes=line.GetNamedArray(L"notes");for(std::uint32_t ni=0;ni<notes.Size();++ni){auto note=notes.GetAt(ni).GetObject();if(!note.HasKey(L"startTime"))continue;double start=m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"startTime")));double end=note.HasKey(L"endTime")?m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"endTime"))):start;judgeNotes.push_back({static_cast<std::int32_t>(note.HasKey(L"type")?note.GetNamedNumber(L"type"):1),start,end,note.HasKey(L"isFake")&&note.GetNamedNumber(L"isFake")!=0,false,false});}}
-        m_judgement.Reset(std::move(judgeNotes));
         UpdateSummary(); RenderChart();
     }
 
@@ -89,6 +86,19 @@ namespace winrt::Ez::PhiEdit::implementation
         BpmSummary().Text(L"BPM："+Count(root,L"BPMList"));
         LineSummary().Text(L"判定线："+to_hstring(m_document.LineCount()));
         NoteSummary().Text(L"音符："+to_hstring(m_document.NoteCount()));
+        std::vector<Ez::PhiEdit::Core::JudgementNote> judgeNotes;
+        auto allLines=m_document.Lines();
+        for(std::uint32_t li=0;li<allLines.Size();++li){
+            auto line=allLines.GetAt(li).GetObject();if(!line.HasKey(L"notes"))continue;
+            auto notes=line.GetNamedArray(L"notes");
+            for(std::uint32_t ni=0;ni<notes.Size();++ni){
+                auto note=notes.GetAt(ni).GetObject();
+                double start=m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"startTime")));
+                double end=m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"endTime")));
+                judgeNotes.push_back({static_cast<std::int32_t>(note.GetNamedNumber(L"type")),start,end,note.GetNamedNumber(L"isFake")!=0,false,false});
+            }
+        }
+        m_judgement.Reset(std::move(judgeNotes));
         BlockSummary().Text(L"噪域："+Count(root,L"blockAreaList"));
     }
 
@@ -130,7 +140,16 @@ namespace winrt::Ez::PhiEdit::implementation
                 double from=ev.GetNamedNumber(L"start"),to=ev.GetNamedNumber(L"end");
                 if(beat<a)break;
                 if(beat>=b)value=to;
-                else {double t=b>a?(beat-a)/(b-a):1.0;value=from+(to-from)*std::clamp(t,0.0,1.0);break;}
+                else {
+                    double t=b>a?(beat-a)/(b-a):1.0;t=std::clamp(t,0.0,1.0);
+                    if(ev.HasKey(L"bezier")&&ev.GetNamedNumber(L"bezier")==1&&ev.HasKey(L"bezierPoints")){
+                        auto p=ev.GetNamedArray(L"bezierPoints");
+                        if(p.Size()==4){Ez::PhiEdit::Core::BezierPoints points{p.GetAt(0).GetNumber(),p.GetAt(1).GetNumber(),p.GetAt(2).GetNumber(),p.GetAt(3).GetNumber()};t=Ez::PhiEdit::Core::CubicBezierEase(points,t);}
+                    }else if(ev.HasKey(L"easingType")){
+                        t=Ez::PhiEdit::Core::EvaluateEasing(static_cast<Ez::PhiEdit::Core::EasingType>(static_cast<int>(ev.GetNamedNumber(L"easingType"))),t);
+                    }
+                    value=from+(to-from)*t;break;
+                }
             }
             return value;
         };
@@ -386,6 +405,8 @@ namespace winrt::Ez::PhiEdit::implementation
             m_document.AddNumberEvent(line,0,L"speed",beat,beat+4,10,10,1);
             m_document.AddNumberEvent(line,0,L"scaleX",beat,beat+4,1,1.2,1);
             m_document.AddNumberEvent(line,0,L"scaleY",beat,beat+4,1,1.2,1);
+            m_document.AddColorEvent(line,beat,beat+4,{255,255,255},{100,180,255});
+            m_document.AddTextEvent(line,beat,beat+4,L"PhiEdit",L"Ez:PhiEdit");
             PushHistory();
             UpdateSummary();RenderChart();
             SetStatus(L"事件组已添加",L"已在当前拍附近创建基础与扩展数值事件示例；可继续在 JSON 中精调事件。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);

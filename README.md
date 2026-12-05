@@ -75,7 +75,7 @@ RPE 模型与可移植算法迁移自 [PhiEdit-2573](https://github.com/Chengxux
 - 音符属性面板：Tap / Hold / Flick / Drag，位置、大小、透明度、速度、开始/结束拍数编辑。
 - 音符内部剪贴板：复制与按 1/4 拍偏移粘贴。
 - 判定线：新增、删除，并在删除时修正其他判定线的 father 索引。
-- 事件：新增基础事件层的 moveX / moveY / rotate / alpha / speed，以及 extended 的 scaleX / scaleY 示例事件。
+- 事件：新增基础事件层的 moveX / moveY / rotate / alpha / speed，以及 extended 的 scaleX / scaleY / color / text 示例事件；渲染预览支持数值缓动和 Bezier。
 - BPM：在当前播放拍位置添加 BPM 节点并排序。
 - 噪域：创建带时间范围和矩形边界的基础噪域对象。
 - 校验：新增基础 RPE 结构检查；不是完整官方格式验证器。
@@ -96,3 +96,5 @@ RPE 模型与可移植算法迁移自 [PhiEdit-2573](https://github.com/Chengxux
 ## 第三轮补充说明
 
 RPE 加载现在会对缺失的常见顶层字段、META 字段、判定线属性、音符属性及事件层数组执行默认值恢复。判定引擎已加入播放驱动的自动游玩和分类型判定窗口。该恢复器并非官方 RPE 全量 schema 校验器，遇到结构异常或未知扩展字段仍应以原始 JSON 备份为准。
+
+- 判定模拟在每次谱面编辑后重建音符时间表，避免编辑后仍使用旧判定数据。
