@@ -5,6 +5,8 @@
 #include "RpeModel.h"
 #include <algorithm>
 #include <cstdint>
+#include <cmath>
+#include <type_traits>
 #include <optional>
 #include <string>
 #include <vector>

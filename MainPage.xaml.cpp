@@ -77,6 +77,7 @@ namespace winrt::Ez::PhiEdit::implementation
     void MainPage::SetDocument(Ez::PhiEdit::Uwp::ChartDocument const& document)
     {
         m_document=document; m_selectedLine=-1; m_selectedNote=-1;
+        m_modelErrors.clear();
         m_coreChart=Ez::PhiEdit::Uwp::RpeModelParser::Parse(m_document.root,m_modelErrors);
         m_history.clear(); m_history.push_back(m_document.Serialize()); m_historyIndex=0;
         SaveButton().IsEnabled(true);
@@ -140,7 +141,6 @@ namespace winrt::Ez::PhiEdit::implementation
         const double currentSeconds=CurrentSeconds();
         const double beatNow=m_document.root?m_document.BeatAtSeconds(currentSeconds):0.0;
         m_coreChart=Ez::PhiEdit::Uwp::RpeModelParser::Parse(m_document.root,m_modelErrors);
-        auto const& chartRuntime=Ez::PhiEdit::Core::ChartRuntime{};
         auto addLine=[&](double x1,double y1,double x2,double y2,Windows::UI::Color color,double thickness){
             Line shape;shape.X1(x1);shape.Y1(y1);shape.X2(x2);shape.Y2(y2);
             shape.Stroke(SolidColorBrush(color));shape.StrokeThickness(thickness);
