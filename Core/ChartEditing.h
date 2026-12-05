@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <stdexcept>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace Ez::PhiEdit::Core
@@ -44,6 +45,8 @@ namespace Ez::PhiEdit::Core
         }
         return changed;
     }
+
+    inline void TranslateNote(Note& note,double beatDelta,double positionDelta,double yDelta);
 
     enum class EventTrack : std::uint8_t
     {
@@ -154,6 +157,11 @@ namespace Ez::PhiEdit::Core
             auto found=std::find_if(notes.begin(),notes.end(),[&](auto const&n){return n.id==id;});
             if(found!=notes.end())result.push_back({lineIndex,static_cast<std::size_t>(std::distance(notes.begin(),found))});
         }
+        for(std::size_t li=0;li<chart.judgeLineList.size();++li)
+            for(std::size_t ni=0;ni<chart.judgeLineList[li].notes.size();++ni){
+                chart.judgeLineList[li].notes[ni].judgeLineNumber=static_cast<std::int32_t>(li);
+                chart.judgeLineList[li].notes[ni].noteNumber=static_cast<std::int32_t>(ni);
+            }
         if(!result.empty())chart.CalculateSeconds();
         return result;
     }
