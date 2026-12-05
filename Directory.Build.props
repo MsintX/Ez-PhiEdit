@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Import NuGet-generated PackageReference properties for native .vcxproj projects. -->
+  <Import Project="$(MSBuildProjectExtensionsPath)$(MSBuildProjectFile).*.props"
+          Condition="Exists('$(MSBuildProjectExtensionsPath)$(MSBuildProjectFile).nuget.g.props')" />
+</Project>
