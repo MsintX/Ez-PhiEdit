@@ -83,6 +83,7 @@
     <ClInclude Include="Core\Beats.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="main.cpp" />
     <ClCompile Include="App.xaml.cpp" />
     <ClCompile Include="MainPage.xaml.cpp" />
   </ItemGroup>
