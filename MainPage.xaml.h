@@ -4,6 +4,9 @@
 #include "Core/UwpResourcePackage.h"
 #include "Core/UwpChartPackage.h"
 #include "Core/UwpRpeModelParser.h"
+#include "Core/OfficialConverter.h"
+#include "Core/UwpOfficialChartParser.h"
+#include "Core/UwpRpeChartSerializer.h"
 #include "Core/Judgement.h"
 #include "Core/EditorOperations.h"
 #include "Core/UwpBlockAreaGeometry.h"
@@ -24,6 +27,7 @@ namespace winrt::Ez::PhiEdit::implementation
     {
         MainPage();
         winrt::fire_and_forget ImportZip_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
+        winrt::fire_and_forget ConvertOfficial_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         winrt::fire_and_forget OpenChart_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         winrt::fire_and_forget SaveChart_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         winrt::fire_and_forget OpenAudio_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);

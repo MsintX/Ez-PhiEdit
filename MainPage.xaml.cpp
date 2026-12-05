@@ -341,6 +341,28 @@ namespace winrt::Ez::PhiEdit::implementation
             SetStatus(L"ZIP 谱包已导入",L"已载入 RPE JSON，并建立音乐、背景、extra.json 与纹理资源索引。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
         }catch(hresult_error const&e){SetStatus(L"ZIP 导入失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
     }
+    fire_and_forget MainPage::ConvertOfficial_Click(IInspectable const&,RoutedEventArgs const&)
+    {
+        auto lifetime=get_strong();FileOpenPicker picker;picker.SuggestedStartLocation(PickerLocationId::Downloads);
+        picker.FileTypeFilter().Append(L".json");auto file=co_await picker.PickSingleFileAsync();if(!file)co_return;
+        try{
+            auto text=co_await FileIO::ReadTextAsync(file);
+            auto root=JsonObject::Parse(text);
+            std::vector<hstring> parseErrors;
+            auto official=Ez::PhiEdit::Uwp::OfficialChartParser::Parse(root,parseErrors);
+            Ez::PhiEdit::Core::OfficialConvertOptions options;options.meta.name=winrt::to_string(file.DisplayName());
+            auto converted=Ez::PhiEdit::Core::OfficialConverter::Convert(official,options);
+            auto serialized=Ez::PhiEdit::Uwp::RpeChartSerializer::Serialize(converted.chart);
+            Ez::PhiEdit::Uwp::ChartDocument document;document.root=serialized;
+            m_currentFile=nullptr;m_packageFolder=nullptr;m_chartPackage=Ez::PhiEdit::Uwp::ChartPackage{};m_backgroundBrush=nullptr;
+            SetDocument(document);
+            auto message=L"已转换 "+to_hstring(official.judgeLineList.size())+L" 条判定线、"+to_hstring(converted.chart.blockAreaList.size())+L" 个噪域。";
+            const auto warningCount=parseErrors.size()+converted.errorMessages.size();
+            if(warningCount)message+=L" 警告 "+to_hstring(warningCount)+L" 项，可在状态信息中查看。";
+            SetStatus(L"官方谱转换完成",message,warningCount?Microsoft::UI::Xaml::Controls::InfoBarSeverity::Warning:Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
+        }catch(hresult_error const&e){SetStatus(L"官方谱导入失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
+    }
+
     fire_and_forget MainPage::OpenChart_Click(IInspectable const&,RoutedEventArgs const&)
     {
         auto lifetime=get_strong();

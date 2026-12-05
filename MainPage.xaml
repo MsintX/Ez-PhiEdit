@@ -18,6 +18,7 @@
 
         <CommandBar Grid.Row="0" Grid.ColumnSpan="3" DefaultLabelPosition="Right">
             <AppBarButton Icon="OpenFile" Label="打开 RPE" Click="OpenChart_Click"/>
+            <AppBarButton Icon="Switch" Label="导入官方谱" Click="ConvertOfficial_Click"/>
             <AppBarButton Icon="OpenFolder" Label="导入 ZIP 谱包" Click="ImportZip_Click"/>
             <AppBarButton Icon="OpenFolder" Label="导入资源文件夹" Click="ImportResources_Click"/>
             <AppBarButton x:Name="SaveButton" Icon="Save" Label="保存" IsEnabled="False" Click="SaveChart_Click"/>
