@@ -1,6 +1,4 @@
-#include <Windows.h>
-#include <winrt/Windows.UI.Xaml.h>
-
+#include "pch.h"
 #include "App.xaml.h"
 
 int __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
