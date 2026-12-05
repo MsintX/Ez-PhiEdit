@@ -6,4 +6,8 @@
     <AssetTargetFallback Condition="'$(TargetPlatformMinVersion)' > '10.0.15063.0'">$(AssetTargetFallback);native</AssetTargetFallback>
   </PropertyGroup>
   <Import Project="$(MSBuildThisFileDirectory)build/NuGet.targets" />
+  <!-- CppWinRT 2.0.240405 quotes a directory ending in a backslash before appending cppwinrt. -->
+  <PropertyGroup Condition="'$(CppWinRTPackageDir)' != ''">
+    <CppWinRTPath>$(CppWinRTPackageDir)</CppWinRTPath>
+  </PropertyGroup>
 </Project>
