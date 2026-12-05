@@ -18,8 +18,8 @@
         </Grid.ColumnDefinitions>
 
         <CommandBar Grid.Row="0" Grid.ColumnSpan="3" DefaultLabelPosition="Right">
-            <AppBarButton Icon="OpenFile" Label="打开谱面" />
-            <AppBarButton Icon="Save" Label="保存" />
+            <AppBarButton Icon="OpenFile" Label="打开谱面" Click="OpenChart_Click" />
+            <AppBarButton x:Name="SaveButton" Icon="Save" Label="另存为" IsEnabled="False" Click="SaveChart_Click" />
             <AppBarSeparator />
             <AppBarButton Icon="Undo" Label="撤销" />
             <AppBarButton Icon="Redo" Label="重做" />

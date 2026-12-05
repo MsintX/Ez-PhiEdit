@@ -5,3 +5,20 @@ The Core port is derived from PhiEdit-2573 (Copyright © 2025 程序小袁_2573)
 This migration targets portable data and algorithm layers. Browser/UI/runtime-specific modules (Vue components, Electron preload/main process, DOM/Canvas/WebGL rendering, WebAudio, OffscreenCanvas, HTMLImageElement, FFmpeg process orchestration, file dialogs, OS integration and Windows-specific interaction) are intentionally not copied as if they were portable. They require UWP/WinUI, Direct2D/Direct3D, Media Foundation/WinRT, or another platform adapter.
 
 The files in this directory are a C++ port/reimplementation, not a byte-for-byte or behavior-complete translation. In particular, the polygon boolean/offset geometry engine, full event interpolation and event sorting/caching, complete RPE/official JSON validation and serialization, package loading, chart conversion, rendering, autoplay, video export and the editor's complete history/clipboard commands remain outstanding. Do not treat these utilities as a complete compatible editor yet.
+
+
+## UWP 平台适配（进行中）
+
+| 上游能力 | UWP 对应实现 | 状态 |
+|---|---|---|
+| Electron 文件选择对话框 | `FileOpenPicker` / `FileSavePicker` | 已接入 RPE JSON 单文件选择 |
+| Node.js 文件文本读写 | `Windows.Storage.FileIO` | 已接入读取与原文保存 |
+| JSON 解析入口 | `Windows.Data.Json.JsonObject` | 已做顶层字段检查与摘要读取 |
+| Electron 用户数据目录 | `ApplicationData.Current.LocalFolder` / `LocalSettings` | 待迁移 |
+| JSZip 谱包导入导出 | UWP ZIP API / `System.IO.Compression` 可用性评估 | 待迁移 |
+| HTML Audio / WebAudio | `MediaPlayer` / `MediaPlayerElement` | 待迁移 |
+| Canvas 2D | Win2D 或 Direct2D | 待实现 |
+| WebGL Shader | Direct3D / HLSL | 待实现 |
+| Electron 主进程与 preload | UWP 页面、服务层与 WinRT API | 不直接移植，逐项重写 |
+
+文件选择和文本读写是第一批平台适配，不代表导入、编辑、保存完整谱面流程已经完成。
