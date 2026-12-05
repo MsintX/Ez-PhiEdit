@@ -39,7 +39,7 @@ namespace Ez::PhiEdit::Uwp
                 root.Insert(L"META",meta);
                 recoveryMessages.push_back(L"META 缺失或类型错误，已创建默认元数据。");
             }
-            if (!root.HasKey(L"BPMList") || root.GetNamedValue(L"BPMList").ValueType()!=JsonValueType::Array) {
+            if (!root.HasKey(L"BPMList") || root.GetNamedValue(L"BPMList").ValueType()!=JsonValueType::Array || root.GetNamedArray(L"BPMList").Size()==0) {
                 JsonObject bpm; bpm.Insert(L"bpm",JsonValue::CreateNumberValue(120));
                 bpm.Insert(L"startTime",MakeTime(0));
                 JsonArray bpms; bpms.Append(bpm); root.Insert(L"BPMList",bpms);
@@ -47,6 +47,13 @@ namespace Ez::PhiEdit::Uwp
             }
             if (!root.HasKey(L"judgeLineGroup") || root.GetNamedValue(L"judgeLineGroup").ValueType()!=JsonValueType::Array)
                 root.Insert(L"judgeLineGroup",JsonArray());
+            auto meta=root.GetNamedObject(L"META");
+            auto metaString=[&](wchar_t const* key){if(!meta.HasKey(key))meta.Insert(key,JsonValue::CreateStringValue(L"unknown"));};
+            metaString(L"name");metaString(L"charter");metaString(L"composer");metaString(L"illustration");metaString(L"level");
+            if(!meta.HasKey(L"offset"))meta.Insert(L"offset",JsonValue::CreateNumberValue(0));
+            if(!meta.HasKey(L"RPEVersion"))meta.Insert(L"RPEVersion",JsonValue::CreateNumberValue(100));
+            if(!meta.HasKey(L"is2573"))meta.Insert(L"is2573",JsonValue::CreateBooleanValue(true));
+            root.Insert(L"META",meta);
             if (!root.HasKey(L"blockAreaList") || root.GetNamedValue(L"blockAreaList").ValueType()!=JsonValueType::Array)
                 root.Insert(L"blockAreaList",JsonArray());
             if (!root.HasKey(L"judgeLineList") || root.GetNamedValue(L"judgeLineList").ValueType()!=JsonValueType::Array ||
@@ -66,6 +73,18 @@ namespace Ez::PhiEdit::Uwp
                 if(!line.HasKey(L"anchor")){JsonArray a;a.Append(JsonValue::CreateNumberValue(.5));a.Append(JsonValue::CreateNumberValue(.5));line.Insert(L"anchor",a);}
                 if(!line.HasKey(L"rotateWithFather"))line.Insert(L"rotateWithFather",JsonValue::CreateBooleanValue(false));
                 if(!line.HasKey(L"notes")||line.GetNamedValue(L"notes").ValueType()!=JsonValueType::Array)line.Insert(L"notes",JsonArray());
+                auto noteArray=line.GetNamedArray(L"notes");
+                for(std::uint32_t ni=0;ni<noteArray.Size();++ni){
+                    auto note=noteArray.GetAt(ni).GetObject();
+                    auto numberDefault=[&](wchar_t const* key,double value){if(!note.HasKey(key))note.Insert(key,JsonValue::CreateNumberValue(value));};
+                    numberDefault(L"above",1);numberDefault(L"alpha",255);numberDefault(L"type",1);numberDefault(L"isFake",0);
+                    numberDefault(L"positionX",0);numberDefault(L"size",1);numberDefault(L"speed",1);numberDefault(L"yOffset",0);
+                    numberDefault(L"visibleTime",999999);numberDefault(L"judgeArea",1);
+                    if(!note.HasKey(L"startTime")||note.GetNamedValue(L"startTime").ValueType()!=JsonValueType::Array)note.Insert(L"startTime",MakeTime(0));
+                    if(!note.HasKey(L"endTime")||note.GetNamedValue(L"endTime").ValueType()!=JsonValueType::Array)note.Insert(L"endTime",note.GetNamedArray(L"startTime"));
+                    noteArray.SetAt(ni,note);
+                }
+                line.Insert(L"notes",noteArray);
                 if(!line.HasKey(L"eventLayers")||line.GetNamedValue(L"eventLayers").ValueType()!=JsonValueType::Array)line.Insert(L"eventLayers",JsonArray());
                 auto layers=line.GetNamedArray(L"eventLayers");
                 while(layers.Size()<4)layers.Append(JsonObject());

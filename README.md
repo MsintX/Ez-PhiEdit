@@ -54,7 +54,7 @@ RPE 模型与可移植算法迁移自 [PhiEdit-2573](https://github.com/Chengxux
 - 已将 Electron 文件对话框与 Node.js 文件读写迁移为 UWP `FileOpenPicker`、`FileSavePicker` 和 `Windows.Storage.FileIO`。
 - 已接入 UWP `MediaPlayer` / `MediaPlayerElement`，支持选择本地音频并独立试听。
 - 当前可选择并解析 RPE JSON，检查核心顶层字段，显示谱面元数据与 BPM / 判定线 / 噪域数量，并将原始 JSON 保存到用户选择的位置。
-- 目前保存的是原始 JSON 文本，不代表已完成 RPE 模型反序列化、编辑或重新序列化；导入 ZIP 谱包、资源管理、音频播放和渲染仍未完成。
+- 当前采用保留未知字段的 UWP JSON 文档适配器，并提供基础字段恢复、音符/事件/判定线编辑和 JSON 序列化；尚不等价于上游完整模型层。
 - 当前音频试听尚未与谱面偏移、时间轴和自动播放同步。
 - UWP 文件选择器、MediaPlayer 与页面交互尚未经过 Visual Studio 实机编译验证。
 
@@ -62,11 +62,11 @@ RPE 模型与可移植算法迁移自 [PhiEdit-2573](https://github.com/Chengxux
 ## UWP 编辑器功能迁移（第一轮）
 
 - RPE JSON 文档适配器：检查根结构、读取 BPM 分段、统计对象，并在原始 JSON 上修改音符，未识别字段保留。
-- 资源文件夹导入：使用 UWP FolderPicker 将所选文件夹顶层资源复制到应用本地资源目录。当前不处理 ZIP 容器和子目录递归。
+- 资源文件夹导入：使用 UWP FolderPicker 递归复制文件夹及子目录；ZIP 容器仍未实现。
 - 编辑交互：画布点击创建 Tap、点击音符选中、删除音符、撤销和重做。
 - 画布渲染：XAML Canvas 绘制 16 拍视窗网格、判定线、音符和播放位置指示线；这是首轮编辑器预览渲染，不等价于上游完整 RPE 渲染器。
 - 播放与模拟：MediaPlayer 播放、播放头跟随、时间轴拖动定位，以及基于 RPE BPM 时间换算的最近音符简化判定测试。
-- 当前仍缺：完整字段级 RPE 解析/校验/序列化、ZIP 谱包、资源子目录/纹理引用、完整事件/判定线变换、所有音符类型编辑、Direct3D Shader、完整判定状态机与自动游玩。
+- 当前仍缺：完整规范级 RPE 解析/校验、ZIP 谱包、纹理解码与纹理引用、精确事件曲线/Bezier、完整判定线父子变换、Direct3D Shader、完整判定状态机与手势模拟。
 - 上述 UWP 页面代码尚未进行 Visual Studio 编译验证。
 
 
@@ -91,3 +91,8 @@ RPE 模型与可移植算法迁移自 [PhiEdit-2573](https://github.com/Chengxux
 - 新增标准 C++ 判定引擎，按上游 Tap/Hold/Drag/Flick 判定窗口区分 PERFECT / GOOD / BAD / MISS。
 - 增加自动游玩开关，播放时推进判定并统计成绩。
 - 手动判定按钮现在通过判定引擎选择有效时间窗口内最近的未判定音符。
+
+
+## 第三轮补充说明
+
+RPE 加载现在会对缺失的常见顶层字段、META 字段、判定线属性、音符属性及事件层数组执行默认值恢复。判定引擎已加入播放驱动的自动游玩和分类型判定窗口。该恢复器并非官方 RPE 全量 schema 校验器，遇到结构异常或未知扩展字段仍应以原始 JSON 备份为准。

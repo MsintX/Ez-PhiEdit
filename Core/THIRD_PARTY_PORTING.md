@@ -39,3 +39,6 @@ The UWP editor now exposes note-type and note-property editing, an internal note
 ## Judgement and recovery pass
 
 Added a UWP-side RPE default recovery pass for missing top-level and judge-line fields, plus a standard C++ judgement engine with the upstream timing windows and a playback-driven autoplay toggle. This is a first judgement simulation, not a complete gameplay implementation: lane hit areas, drag/flick gesture requirements, hold tick scoring, combo/score rules and hit effects are not yet reproduced.
+
+
+The JSON adapter now performs default recovery for common missing chart, metadata, judge-line, event-layer and note properties. This is intentionally non-destructive for unknown keys, but is not a complete schema validator or exact upstream object-model port.

@@ -8,7 +8,6 @@
 #include <functional>
 #include <string>
 #include <vector>
-#include <functional>
 #include <winrt/Windows.Foundation.h>
 
 namespace Ez::PhiEdit::Uwp

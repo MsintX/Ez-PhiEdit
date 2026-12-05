@@ -75,7 +75,7 @@ namespace winrt::Ez::PhiEdit::implementation
         SaveButton().IsEnabled(true);
         std::vector<Ez::PhiEdit::Core::JudgementNote> judgeNotes;
         auto allLines=m_document.Lines();
-        for(std::uint32_t li=0;li<allLines.Size();++li){auto line=allLines.GetAt(li).GetObject();if(!line.HasKey(L"notes"))continue;auto notes=line.GetNamedArray(L"notes");for(std::uint32_t ni=0;ni<notes.Size();++ni){auto note=notes.GetAt(ni).GetObject();if(!note.HasKey(L"startTime"))continue;double start=m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"startTime")));double end=note.HasKey(L"endTime")?m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"endTime"))):start;judgeNotes.push_back({static_cast<std::int32_t>(note.GetNamedNumber(L"type")),start,end,note.HasKey(L"isFake")&&note.GetNamedNumber(L"isFake")!=0,false,false});}}
+        for(std::uint32_t li=0;li<allLines.Size();++li){auto line=allLines.GetAt(li).GetObject();if(!line.HasKey(L"notes"))continue;auto notes=line.GetNamedArray(L"notes");for(std::uint32_t ni=0;ni<notes.Size();++ni){auto note=notes.GetAt(ni).GetObject();if(!note.HasKey(L"startTime"))continue;double start=m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"startTime")));double end=note.HasKey(L"endTime")?m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"endTime"))):start;judgeNotes.push_back({static_cast<std::int32_t>(note.HasKey(L"type")?note.GetNamedNumber(L"type"):1),start,end,note.HasKey(L"isFake")&&note.GetNamedNumber(L"isFake")!=0,false,false});}}
         m_judgement.Reset(std::move(judgeNotes));
         UpdateSummary(); RenderChart();
     }

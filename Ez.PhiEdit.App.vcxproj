@@ -96,6 +96,7 @@
     <ClInclude Include="Core\ExpressionCalculator.h" />
     <ClInclude Include="Core\UwpChartDocument.h" />
     <ClInclude Include="Core\UwpResourcePackage.h" />
+    <ClInclude Include="Core\Judgement.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
