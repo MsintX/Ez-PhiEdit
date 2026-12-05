@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Compile portable C++ core
-        run: g++ -std=c++20 -Wall -Wextra -Wpedantic -I. tests/CoreSmoke.cpp -o core-smoke
+        run: g++ -std=c++20 -Wall -Wextra -Wpedantic -I. -IThirdParty/Clipper2 tests/CoreSmoke.cpp ThirdParty/Clipper2/clipper.engine.cpp -o core-smoke
       - name: Run smoke tests
         run: ./core-smoke
       - name: Compile vendored miniz

@@ -7,6 +7,7 @@
 #include "Core/EventEmitter.h"
 #include "Core/OfficialModel.h"
 #include "Core/BlockAreaGeometry.h"
+#include "Core/PolygonBoolean.h"
 #include "Core/Validation.h"
 #include "Core/Selection.h"
 #include "Core/EventEvaluation.h"
@@ -36,6 +37,10 @@ int main(){
  Polygon p=TransformBlockAreaRectangle({0,0},{2,2},{1,1},{1,1},0); assert(PointInPolygon(p,{1,1}));
  Polygon q=TransformBlockAreaRectangle({1,1},{3,3},{2,2},{1,1},0); assert(PolygonsIntersect(p,q));
  auto clipped=IntersectConvexPolygons(p,q); assert(clipped.points.size()>=3);
+ Polygon a{{{0,0},{4,0},{4,4},{0,4}}},b{{{2,2},{6,2},{6,6},{2,6}}};
+ auto booleanIntersection=PolygonBoolean::Intersect({a},{b});assert(booleanIntersection.size()==1);assert(std::abs(PolygonArea(booleanIntersection[0])-4.0)<1e-6);
+ auto booleanDifference=PolygonBoolean::Difference({a},{b});assert(booleanDifference.size()==1);assert(std::abs(PolygonArea(booleanDifference[0])-12.0)<1e-6);
+ auto booleanUnion=PolygonBoolean::Union({a,b});double unionArea=0;for(auto const&v:booleanUnion)unionArea+=PolygonArea(v);assert(std::abs(unionArea-28.0)<1e-6);
  assert(std::abs(PolygonArea(clipped)-1.0)<1e-9);
  std::array<Math::Point,4> quad{{{0,2},{2,2},{2,0},{0,0}}};
  assert(IsPointInConvexQuad({1,1},quad)); assert(!IsPointInConvexQuad({3,1},quad));
