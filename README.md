@@ -2,45 +2,28 @@
 
 一个使用 C++/WinRT 构建的 UWP Phi 自制谱编辑器（制谱器）。
 
-> 当前状态：项目初始化阶段。此仓库目前包含 UWP 应用骨架与独立于 UI 的基础谱面时间类型与 RPE 领域模型，尚不具备实际制谱功能，也尚未实现 RPE JSON 读写。
+当前工程处于核心模型迁移阶段。目标是以 PhiEdit-2573 的 RPE 数据结构和行为为基准，迁移到标准 C++ 核心与 UWP/WinUI 前端。
 
 ## 技术方向
 
-- UWP
-- C++/WinRT
-- WinUI 2 for UWP + XAML
-- C++ 谱面核心
-- RPE 谱面格式兼容目标
+- UWP、C++/WinRT、WinUI 2 for UWP、XAML
+- Core 使用标准 C++，与 XAML / WinRT UI 解耦
+- RPE 拍数仍使用三元组表示，不在模型层统一换算为秒
+- 编辑器布局与交互参考 PhiEdit-2573，具体桌面 UI 和渲染逐步迁移
 
-## 项目结构
+## 当前状态
 
-```text
-Ez-PhiEdit/
-├─ Assets/
-├─ Core/
-│  ├─ Beats.h
-│  └─ RpeModel.h
-├─ App.xaml
-├─ App.xaml.h / App.xaml.cpp
-├─ MainPage.xaml
-├─ MainPage.xaml.h / MainPage.xaml.cpp
-├─ main.cpp
-├─ Package.appxmanifest
-├─ Ez.PhiEdit.App.vcxproj
-└─ Ez-PhiEdit.sln
-```
+- [x] RPE 拍数结构与 BPM 分段换算基础
+- [x] 核心模型结构：META、Note、Event、EventLayer、JudgeLine、BlockArea、Extra
+- [x] 缓动枚举与事件数据字段的上游数值对齐
+- [ ] 完整 RPE JSON 解析、校验与序列化
+- [ ] 噪域几何布尔运算与全部噪域事件求值
+- [ ] 事件插值、速度累计位移、撤销重做
+- [ ] 音频、编辑画布、Shader 与视频导出
+- [ ] Visual Studio UWP Debug/Release 实机编译验证
 
-## 开发环境
+> 本次核心结构迁移不代表 RPE 文件读写和完整编辑器功能已经完成。请勿将未实现的 JSON I/O、渲染或编辑行为视为可用。
 
-- Visual Studio 2022
-- 使用 C++ 的通用 Windows 平台开发工作负载
-- Windows 10 SDK 10.0.19041.0
-- NuGet 包还原可用
+## 上游来源与许可
 
-打开根目录下的 `Ez-PhiEdit.sln`，选择 x64 配置并还原 NuGet 包。
-
-## 设计目标
-
-Ez:PhiEdit 以 PhiEdit-2573 的成熟制谱功能与交互为参考，兼容 RPE 谱面体系，并使用原生 UWP / C++/WinRT / WinUI 2 重建界面与底层结构。
-
-谱面核心应尽量保持为标准 C++，避免依赖 XAML、Dispatcher 或其他 UI 类型。
+RPE 模型迁移自 [PhiEdit-2573](https://github.com/Chengxuxiaoyuan-2573/Phiedit-2573)，作者程序小袁_2573，遵循 MIT License。详见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
