@@ -7,6 +7,7 @@
 #include <optional>
 #include <string>
 #include <variant>
+#include <utility>
 #include <vector>
 
 namespace Ez::PhiEdit::Core
@@ -50,7 +51,6 @@ namespace Ez::PhiEdit::Core
         void EnsureValid()
         {
             if (CompareBeats(startTime, endTime) > 0) std::swap(startTime, endTime);
-            else if (CompareBeats(startTime, endTime) == 0) endTime = AddBeats(endTime, {0, 1, 1});
         }
         void CalculateSeconds(const std::vector<BPM>& bpms)
         {
@@ -252,7 +252,6 @@ namespace Ez::PhiEdit::Core
                 update(area.moveXEvents); update(area.moveYEvents); update(area.rotateEvents);
                 update(area.scaleXEvents); update(area.scaleYEvents);
             }
-            for (auto& effect : Extra{}.effects) (void)effect;
         }
         [[nodiscard]] std::int32_t NextBlockAreaIndex() const noexcept
         {

@@ -82,6 +82,7 @@
     <ClInclude Include="MainPage.xaml.h" />
     <ClInclude Include="Core\Beats.h" />
     <ClInclude Include="Core\RpeModel.h" />
+    <ClInclude Include="Core\Easing.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
