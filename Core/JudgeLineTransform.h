@@ -19,6 +19,14 @@ class JudgeLineTransform final{
   visiting[i]=false;return p;
  }
 public:void SetBpm(JsonArray const&b){m_bpm=b;}double SecondsAtBeat(double b)const{return BeatSeconds(b);}
- LinePose Evaluate(JsonArray const&lines,std::uint32_t i,double sec)const{std::vector<bool> v(lines.Size(),false);return Eval(lines,i,sec,v);}
+ double FloorPosition(JsonObject const&line,double sec)const{
+  if(!RpeSchema::IsArray(line,L"eventLayers")||sec<=0)return 0;
+  auto layers=line.GetNamedArray(L"eventLayers");double total=0;
+  for(std::uint32_t li=0;li<layers.Size();++li){auto layer=layers.GetAt(li).GetObject();constexpr int steps=64;double dt=sec/steps,sum=0;
+   for(int i=0;i<=steps;++i){double t=i*dt;double v=Sample(layer,L"speedEvents",t,0);sum+=(i==0||i==steps?1:(i%2?4:2))*v;}
+   total+=sum*dt/3.0*120.0;
+  }return total;
+ }
+ LinePose Evaluate(JsonArray const&lines,std::uint32_t i,double sec)const{std::vector<bool> v(lines.Size(),false);auto pose=Eval(lines,i,sec,v);if(i<lines.Size())pose.floorPosition=FloorPosition(lines.GetAt(i).GetObject(),sec);return pose;}
 };
 }

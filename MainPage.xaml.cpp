@@ -1,5 +1,6 @@
 #include "MainPage.xaml.h"
 #include "Core/Easing.h"
+#include "Core/JudgeLineTransform.h"
 #include "Core/ZipPackage.h"
 #include "Core/EditorOperations.h"
 #include <winrt/Windows.System.h>
@@ -123,7 +124,10 @@ namespace winrt::Ez::PhiEdit::implementation
         ChartCanvas().Children().Clear();
         const double width=std::max(ChartCanvas().ActualWidth(),200.0);
         const double height=std::max(ChartCanvas().ActualHeight(),200.0);
-        const double beatNow=m_document.root?m_document.BeatAtSeconds(CurrentSeconds()):0.0;
+        const double currentSeconds=CurrentSeconds();
+        const double beatNow=m_document.root?m_document.BeatAtSeconds(currentSeconds):0.0;
+        Ez::PhiEdit::Core::JudgeLineTransform transform;
+        if(m_document.root&&m_document.root.HasKey(L"BPMList"))transform.SetBpm(m_document.root.GetNamedArray(L"BPMList"));
         auto addLine=[&](double x1,double y1,double x2,double y2,Windows::UI::Color color,double thickness){
             Line shape;shape.X1(x1);shape.Y1(y1);shape.X2(x2);shape.Y2(y2);
             shape.Stroke(SolidColorBrush(color));shape.StrokeThickness(thickness);
@@ -167,10 +171,9 @@ namespace winrt::Ez::PhiEdit::implementation
             for(std::uint32_t li=0;li<lines.Size();++li){
                 auto line=lines.GetAt(li).GetObject();
                 const double laneX=width*0.5+(static_cast<double>(li)-(lines.Size()-1)*0.5)*std::min(32.0,width*0.045);
-                const double mx=eventValue(line,L"moveXEvents",beatNow,0.0);
-                const double my=eventValue(line,L"moveYEvents",beatNow,0.0);
-                const double rot=eventValue(line,L"rotateEvents",beatNow,0.0)*3.141592653589793/180.0;
-                const double cx=laneX+mx*width*0.22,cy=height*0.78-my*height*0.18,half=width*0.38;
+                const auto pose=transform.Evaluate(lines,li,currentSeconds);
+                const double rot=pose.rotation*3.141592653589793/180.0;
+                const double cx=laneX+pose.x*width*0.22,cy=height*0.78-pose.y*height*0.18,half=width*0.38;
                 addLine(cx-std::cos(rot)*half,cy-std::sin(rot)*half,cx+std::cos(rot)*half,cy+std::sin(rot)*half,
                     li==static_cast<std::uint32_t>(m_selectedLine)?Windows::UI::Colors::Orange():Windows::UI::Colors::White(),2.0);
                 if(line.HasKey(L"extended")&&line.GetNamedValue(L"extended").ValueType()==JsonValueType::Object){
@@ -194,7 +197,14 @@ namespace winrt::Ez::PhiEdit::implementation
                     double nb=Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"startTime"));
                     double endBeat=note.HasKey(L"endTime")?Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"endTime")):nb;
                     double px=note.HasKey(L"positionX")?note.GetNamedNumber(L"positionX"):0.0;
-                    double x=cx+std::clamp(px,-1.0,1.0)*width*0.38,y=yForBeat(nb);
+                    const double noteSeconds=m_document.SecondsAtBeat(nb);
+                    const double noteFloor=transform.FloorPosition(line,noteSeconds);
+                    const double currentFloor=pose.floorPosition;
+                    const double localX=std::clamp(px,-1.0,1.0)*width*0.38;
+                    const double localY=note.HasKey(L"yOffset")?note.GetNamedNumber(L"yOffset"):0.0;
+                    const double scrollY=(noteFloor-currentFloor)/600.0*(height/16.0);
+                    const double x=cx+localX*std::cos(rot)-localY*std::sin(rot);
+                    const double y=yForBeat(beatNow)-scrollY+localX*std::sin(rot)+localY*std::cos(rot);
                     if(y<-40||y>height+40)continue;
                     int type=note.HasKey(L"type")?static_cast<int>(note.GetNamedNumber(L"type")):1;
                     bool selected=m_multiSelection.Contains({li,ni})||(li==static_cast<std::uint32_t>(m_selectedLine)&&ni==static_cast<std::uint32_t>(m_selectedNote));
@@ -202,9 +212,12 @@ namespace winrt::Ez::PhiEdit::implementation
                     if(selected)color=Windows::UI::Colors::Orange();
                     double size=std::clamp(note.HasKey(L"size")?note.GetNamedNumber(L"size"):1.0,0.25,4.0)*12.0;
                     if(type==2){
-                        Rectangle hold;hold.Width(size);hold.Height(std::max(8.0,std::abs(yForBeat(endBeat)-y)));
+                        const double endSeconds=m_document.SecondsAtBeat(endBeat);
+                        const double endFloor=transform.FloorPosition(line,endSeconds);
+                        const double endY=yForBeat(beatNow)-(endFloor-currentFloor)/600.0*(height/16.0)+localX*std::sin(rot)+localY*std::cos(rot);
+                        Rectangle hold;hold.Width(size);hold.Height(std::max(8.0,std::abs(endY-y)));
                         hold.Fill(SolidColorBrush(color));hold.Opacity(0.65);
-                        Canvas::SetLeft(hold,x-size/2);Canvas::SetTop(hold,std::min(y,yForBeat(endBeat)));ChartCanvas().Children().Append(hold);
+                        Canvas::SetLeft(hold,x-size/2);Canvas::SetTop(hold,std::min(y,endY));ChartCanvas().Children().Append(hold);
                     }
                     Ellipse dot;dot.Width(size);dot.Height(size);dot.Fill(SolidColorBrush(color));
                     dot.Stroke(SolidColorBrush(Windows::UI::Colors::White()));dot.StrokeThickness(selected?2.0:1.0);
@@ -215,13 +228,14 @@ namespace winrt::Ez::PhiEdit::implementation
                 auto areas=m_document.root.GetNamedArray(L"blockAreaList");
                 for(std::uint32_t i=0;i<areas.Size();++i){
                     auto area=areas.GetAt(i).GetObject();if(!area.HasKey(L"bottomLeft")||!area.HasKey(L"topRight"))continue;
-                    auto bl=area.GetNamedObject(L"bottomLeft"),tr=area.GetNamedObject(L"topRight");
-                    double left=width*0.5+bl.GetNamedNumber(L"x")*width*0.4,right=width*0.5+tr.GetNamedNumber(L"x")*width*0.4;
-                    double top=height*0.78-tr.GetNamedNumber(L"y")*height*0.25,bottom=height*0.78-bl.GetNamedNumber(L"y")*height*0.25;
-                    Rectangle areaShape;areaShape.Width(std::max(1.0,std::abs(right-left)));areaShape.Height(std::max(1.0,std::abs(bottom-top)));
-                    areaShape.Stroke(SolidColorBrush(Windows::UI::Color{180,220,90,210}));areaShape.StrokeThickness(1.5);
-                    areaShape.Fill(SolidColorBrush(Windows::UI::Color{35,220,90,210}));
-                    Canvas::SetLeft(areaShape,std::min(left,right));Canvas::SetTop(areaShape,std::min(top,bottom));ChartCanvas().Children().Append(areaShape);
+                    auto toSeconds=[&](JsonArray const&t){return m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(t));};
+                    auto polygon=Ez::PhiEdit::Core::EvaluateBlockAreaAtTime(area,currentSeconds,toSeconds);
+                    Windows::UI::Xaml::Shapes::Polygon areaShape;Windows::UI::Xaml::Media::PointCollection points;
+                    for(auto const&v:polygon.points)points.Append(Windows::Foundation::Point{static_cast<float>(width*0.5+v.x*width*0.4),static_cast<float>(height*0.78-v.y*height*0.25)});
+                    areaShape.Points(points);areaShape.Stroke(SolidColorBrush(Windows::UI::Color{180,220,90,210}));areaShape.StrokeThickness(1.5);
+                    const bool active=Ez::PhiEdit::Core::IsBlockAreaActiveAt(area,currentSeconds,toSeconds);
+                    areaShape.Fill(SolidColorBrush(active?Windows::UI::Color{80,220,90,210}:Windows::UI::Color{20,220,90,210}));
+                    ChartCanvas().Children().Append(areaShape);
                 }
             }
         }
