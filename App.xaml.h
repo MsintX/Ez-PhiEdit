@@ -1,6 +1,9 @@
 #pragma once
 
-#include "App.g.h"
+#ifdef GetCurrentTime
+#undef GetCurrentTime
+#endif
+#include "App.xaml.g.h"
 
 namespace winrt::Ez::PhiEdit::implementation
 {

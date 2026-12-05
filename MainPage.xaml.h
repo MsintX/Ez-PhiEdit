@@ -1,5 +1,8 @@
 #pragma once
-#include "MainPage.g.h"
+#ifdef GetCurrentTime
+#undef GetCurrentTime
+#endif
+#include "MainPage.xaml.g.h"
 #include "Core/UwpChartDocument.h"
 #include "Core/UwpResourcePackage.h"
 #include "Core/UwpChartPackage.h"
