@@ -20,7 +20,36 @@
 #define nearbyint(a) _mm_cvtsd_si64(_mm_set_sd(a)) /* Note: expression type is (int64_t) */
 #endif
 
+
 namespace Clipper2Lib {
+
+// Clipper2's convenience header supplies this path overload. The engine
+// translation unit only needs the core and engine headers, so keep the
+// overload local instead of importing unrelated offset/triangulation APIs.
+template <typename T>
+inline bool Path2ContainsPath1(const Path<T>& path1, const Path<T>& path2)
+{
+    PointInPolygonResult state = PointInPolygonResult::IsOn;
+    for (const Point<T>& point : path1)
+    {
+        switch (PointInPolygon(point, path2))
+        {
+        case PointInPolygonResult::IsOutside:
+            if (state == PointInPolygonResult::IsOutside) return false;
+            state = PointInPolygonResult::IsOutside;
+            break;
+        case PointInPolygonResult::IsInside:
+            if (state == PointInPolygonResult::IsInside) return true;
+            state = PointInPolygonResult::IsInside;
+            break;
+        default:
+            break;
+        }
+    }
+    if (state != PointInPolygonResult::IsInside) return false;
+    return PointInPolygon(GetBounds(path1).MidPoint(), path2) == PointInPolygonResult::IsInside;
+}
+
 
   static const Rect64 invalid_rect = Rect64(false);
 
