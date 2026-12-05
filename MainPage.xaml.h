@@ -47,6 +47,7 @@ namespace winrt::Ez::PhiEdit::implementation
         void ChartCanvas_SizeChanged(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::SizeChangedEventArgs const&);
     private:
         Windows::Storage::StorageFile m_currentFile{nullptr};
+        Windows::Storage::StorageFolder m_packageFolder{nullptr};
         Windows::Media::Playback::MediaPlayer m_audioPlayer{nullptr};
         Windows::UI::Xaml::DispatcherTimer m_playbackTimer;
         Ez::PhiEdit::Uwp::ChartDocument m_document;

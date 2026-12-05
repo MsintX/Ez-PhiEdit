@@ -283,7 +283,7 @@ namespace winrt::Ez::PhiEdit::implementation
             auto folder=co_await root.CreateFolderAsync(L"Package_"+to_hstring(std::chrono::steady_clock::now().time_since_epoch().count()),CreationCollisionOption::GenerateUniqueName);
             co_await Ez::PhiEdit::Uwp::ZipPackage::ExtractAsync(archive,folder);
             auto chart=co_await Ez::PhiEdit::Uwp::ZipPackage::FindChartAsync(folder);
-            if(chart){auto content=co_await FileIO::ReadTextAsync(chart);auto doc=Ez::PhiEdit::Uwp::ChartDocument::Parse(content);m_currentFile=chart;SetDocument(doc);
+            if(chart){auto content=co_await FileIO::ReadTextAsync(chart);auto doc=Ez::PhiEdit::Uwp::ChartDocument::Parse(content);m_currentFile=chart;m_packageFolder=folder;SetDocument(doc);
                 SetStatus(L"ZIP 谱包已导入",L"已解压谱包并载入 RPE JSON；资源文件保留在应用本地包目录。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);}
             else SetStatus(L"资源包已解压",L"ZIP 已解压，但没有找到包含 BPMList 与 judgeLineList 的 RPE JSON。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Warning);
         }catch(hresult_error const&e){SetStatus(L"ZIP 导入失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
@@ -297,7 +297,7 @@ namespace winrt::Ez::PhiEdit::implementation
         try{
             auto text=co_await FileIO::ReadTextAsync(file);
             auto doc=Ez::PhiEdit::Uwp::ChartDocument::Parse(text);
-            m_currentFile=file;SetDocument(doc);
+            m_currentFile=file;m_packageFolder=nullptr;SetDocument(doc);
             SetStatus(L"谱面已加载",L"RPE JSON 已解析；未知字段会随原始 JSON 一起保留。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
         }catch(hresult_error const& e){SetStatus(L"打开失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
     }
@@ -308,9 +308,28 @@ namespace winrt::Ez::PhiEdit::implementation
         FileSavePicker picker;picker.SuggestedStartLocation(PickerLocationId::DocumentsLibrary);
         picker.SuggestedFileName(m_currentFile?m_currentFile.Name():L"chart.json");
         picker.FileTypeChoices().Insert(L"RPE JSON",single_threaded_vector<hstring>({L".json"}));
+        picker.FileTypeChoices().Insert(L"RPE ZIP 谱包",single_threaded_vector<hstring>({L".zip"}));
         auto file=co_await picker.PickSaveFileAsync();if(!file)co_return;
-        try{co_await FileIO::WriteTextAsync(file,m_document.Serialize());SetStatus(L"保存完成",L"已写入编辑后的 RPE JSON。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);}
-        catch(hresult_error const&e){SetStatus(L"保存失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
+        try{
+            if(file.FileType()==L".zip"){
+                StorageFolder packageRoot=m_packageFolder;
+                if(packageRoot){
+                    if(m_currentFile)co_await FileIO::WriteTextAsync(m_currentFile,m_document.Serialize());
+                }else{
+                    auto local=ApplicationData::Current().LocalFolder();
+                    packageRoot=co_await local.CreateFolderAsync(L"PhiEditExport_"+to_hstring(std::chrono::steady_clock::now().time_since_epoch().count()),CreationCollisionOption::GenerateUniqueName);
+                    auto chartFile=co_await packageRoot.CreateFileAsync(L"chart.json",CreationCollisionOption::ReplaceExisting);
+                    co_await FileIO::WriteTextAsync(chartFile,m_document.Serialize());
+                    if(m_resources.assetsFolder)co_await Ez::PhiEdit::Uwp::ResourcePackage::CopyFolderRecursiveAsync(m_resources.assetsFolder,packageRoot);
+                }
+                co_await Ez::PhiEdit::Uwp::ZipPackage::CreateAsync(packageRoot,file);
+                SetStatus(L"谱包导出完成",L"已将 RPE JSON 与包内资源重新打包为 ZIP。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
+            }else{
+                co_await FileIO::WriteTextAsync(file,m_document.Serialize());
+                m_currentFile=file;m_packageFolder=nullptr;
+                SetStatus(L"保存完成",L"已写入编辑后的 RPE JSON。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
+            }
+        }catch(hresult_error const&e){SetStatus(L"保存失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
     }
 
     fire_and_forget MainPage::OpenAudio_Click(IInspectable const&,RoutedEventArgs const&)
@@ -334,7 +353,7 @@ namespace winrt::Ez::PhiEdit::implementation
         try{
             auto local=ApplicationData::Current().LocalFolder();
             auto target=co_await local.CreateFolderAsync(L"PhiEditResources",CreationCollisionOption::OpenIfExists);
-            co_await Ez::PhiEdit::Uwp::ResourcePackage::CopyFolderRecursiveAsync(folder,target);
+            co_await Ez::PhiEdit::Uwp::ResourcePackage::CopyFolderRecursiveAsync(folder,target);m_resources.assetsFolder=target;
             auto files=co_await target.GetFilesAsync();std::uint32_t copied=files.Size();
             ResourceText().Text(L"资源："+to_hstring(copied)+L" 个文件（已复制到应用本地资源目录）");
             SetStatus(L"资源导入完成",L"已导入所选文件夹的顶层文件；子目录和 ZIP 谱包暂未处理。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
