@@ -2,7 +2,6 @@
 #include "Color.h"
 #include "Math.h"
 #include <array>
-#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>

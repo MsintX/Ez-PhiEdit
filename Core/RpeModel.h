@@ -83,7 +83,7 @@ namespace Ez::PhiEdit::Core
         bool highlight{false}, cachedIsJudged{false}, missed{false}, holdJudged{false};
         double cachedPosX{0.0}, cachedPosY{0.0}, cachedDir{0.0};
         std::optional<double> hitSeconds, prejudgedSeconds;
-        [[nodiscard]] const JudgementWindow& GetJudgementRange(const JudgementRule& rule = {}) const
+        [[nodiscard]] JudgementWindow GetJudgementRange(const JudgementRule& rule = {}) const
         {
             switch (type) {
             case NoteType::Hold: return rule.hold;

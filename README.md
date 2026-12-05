@@ -2,28 +2,48 @@
 
 一个使用 C++/WinRT 构建的 UWP Phi 自制谱编辑器（制谱器）。
 
-当前工程处于核心模型迁移阶段。目标是以 PhiEdit-2573 的 RPE 数据结构和行为为基准，迁移到标准 C++ 核心与 UWP/WinUI 前端。
+项目以 PhiEdit-2573 为主要参考，上游 RPE 数据模型及纯算法正逐步迁移为标准 C++ Core，UWP/WinUI 负责应用层与平台适配。
 
 ## 技术方向
 
 - UWP、C++/WinRT、WinUI 2 for UWP、XAML
-- Core 使用标准 C++，与 XAML / WinRT UI 解耦
-- RPE 拍数仍使用三元组表示，不在模型层统一换算为秒
-- 编辑器布局与交互参考 PhiEdit-2573，具体桌面 UI 和渲染逐步迁移
+- Core 优先使用标准 C++，避免依赖 XAML / WinRT UI 类型
+- RPE 拍数保留三元组表示，按 BPM 分段计算秒数
+- 编辑器 UI、渲染、音频和系统集成采用 UWP 原生实现
 
-## 当前状态
+## 已尝试迁移的模块
 
-- [x] RPE 拍数结构与 BPM 分段换算基础
-- [x] 核心模型结构：META、Note、Event、EventLayer、JudgeLine、BlockArea、Extra
-- [x] 缓动枚举与事件数据字段的上游数值对齐
-- [ ] 完整 RPE JSON 解析、校验与序列化
-- [ ] 噪域几何布尔运算与全部噪域事件求值
-- [ ] 事件插值、速度累计位移、撤销重做
-- [ ] 音频、编辑画布、Shader 与视频导出
-- [ ] Visual Studio UWP Debug/Release 实机编译验证
+- [x] RPE 拍数、BPM、拍数运算与秒数换算
+- [x] RPE META、Note、Event、EventLayer、JudgeLine、BlockArea、Effect/Extra 基础数据结构
+- [x] 缓动枚举、缓动函数与贝塞尔曲线
+- [x] 数值、颜色、文本事件插值的基础实现
+- [x] 官方谱面基础数据结构（Note、JudgeLine、BPM、BlockArea）
+- [x] 数学、颜色、排序、验证工具
+- [x] 表达式计算器
+- [x] 历史记录栈、事件分发器、选择集基础设施
+- [x] 噪域矩形变换、点包含和多边形相交基础几何
+- [x] 核心冒烟测试与 GitHub Actions 工作流配置
 
-> 本次核心结构迁移不代表 RPE 文件读写和完整编辑器功能已经完成。请勿将未实现的 JSON I/O、渲染或编辑行为视为可用。
+## 尚未完成 / 不能直接移植的部分
+
+- 完整 RPE / 官方格式 JSON 解析、错误恢复、校验和序列化
+- 上游全部模型类的逐字段、逐默认值、逐行为核对；当前结构仍是迁移中的版本
+- 完整事件排序维护、禁用事件查找、速度事件累计位移缓存、所有事件类型求值
+- 噪域完整几何布尔运算、裁剪/合并及全部事件驱动中心轨迹
+- 完整谱面格式转换、导入导出、资源包加载
+- 完整撤销重做命令、剪贴板、多选和批量编辑操作
+- Canvas/WebGL 渲染器、鼠标交互、判定模拟、自动游玩
+- HTML Audio / WebAudio、图片与纹理资源、FFmpeg 视频渲染
+- Vue / Element Plus / Electron 页面与主进程；这些属于平台相关实现，需改写为 UWP/WinUI、Direct2D/Direct3D、Media Foundation 等
+- Visual Studio UWP Debug/Release 构建验证
+
+## 构建与测试
+
+纯 C++ Core 冒烟测试入口：`tests/CoreSmoke.cpp`。
+GitHub Actions 工作流：`.github/workflows/core-smoke.yml`。
+
+当前尚未获得 GitHub Actions 的实际运行结果，也未在 Visual Studio 中完成 UWP 编译验证。不能据此认定工程已经通过构建。
 
 ## 上游来源与许可
 
-RPE 模型迁移自 [PhiEdit-2573](https://github.com/Chengxuxiaoyuan-2573/Phiedit-2573)，作者程序小袁_2573，遵循 MIT License。详见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+RPE 模型与可移植算法迁移自 [PhiEdit-2573](https://github.com/Chengxuxiaoyuan-2573/Phiedit-2573)，作者程序小袁_2573，遵循 MIT License。详见 [LICENSE](LICENSE) 和 [Core/THIRD_PARTY_PORTING.md](Core/THIRD_PARTY_PORTING.md)。
