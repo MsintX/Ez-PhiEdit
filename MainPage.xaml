@@ -38,6 +38,7 @@
             <AppBarButton Icon="Stop" Label="停止" Click="Stop_Click"/>
             <AppBarButton Icon="Accept" Label="判定测试" Click="Judge_Click"/>
             <AppBarButton x:Name="AutoPlayButton" Icon="Play" Label="自动游玩：关" Click="AutoPlay_Click"/>
+            <AppBarButton x:Name="PreviewButton" Icon="TouchPointer" Label="进入模拟" Click="Preview_Click"/>
         </CommandBar>
 
         <Border Grid.Row="1" Grid.Column="0"
@@ -80,7 +81,7 @@
 
         <Grid Grid.Row="1" Grid.Column="1" Background="#171A20">
             <Canvas x:Name="ChartCanvas" Background="#171A20"
-                    PointerPressed="ChartCanvas_PointerPressed"
+                    PointerPressed="ChartCanvas_PointerPressed" PointerMoved="ChartCanvas_PointerMoved" PointerReleased="ChartCanvas_PointerReleased"
                     SizeChanged="ChartCanvas_SizeChanged"/>
             <muxc:InfoBar x:Name="ChartInfoBar" VerticalAlignment="Top"
                           Title="Ez:PhiEdit" Message="打开 RPE 谱面开始编辑。"

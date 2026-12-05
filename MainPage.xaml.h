@@ -40,6 +40,10 @@ namespace winrt::Ez::PhiEdit::implementation
         void AddBpm_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         void Play_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         void Stop_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
+        void Preview_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
+        void ChartCanvas_PointerMoved(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::Input::PointerRoutedEventArgs const&);
+        void ChartCanvas_PointerReleased(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::Input::PointerRoutedEventArgs const&);
+        bool IsFingerTouchingBlockArea(Windows::Foundation::Point const&) const;
         void Judge_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         void AutoPlay_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         void TimelineSlider_ValueChanged(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::Controls::Primitives::RangeBaseValueChangedEventArgs const&);
@@ -62,6 +66,8 @@ namespace winrt::Ez::PhiEdit::implementation
         Ez::PhiEdit::Core::MultiSelection m_multiSelection;
         Ez::PhiEdit::Core::RelativeClipboard m_multiClipboard;
         bool m_autoPlay{false};
+        bool m_previewMode{false},m_pointerDown{false},m_fingerGlitched{false};
+        Windows::Foundation::Point m_lastPointer{};
         void SetDocument(Ez::PhiEdit::Uwp::ChartDocument const&);
         void UpdateSummary();
         void RenderChart();

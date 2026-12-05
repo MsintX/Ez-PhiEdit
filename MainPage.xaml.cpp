@@ -92,6 +92,8 @@ namespace winrt::Ez::PhiEdit::implementation
         NoteSummary().Text(L"音符："+to_hstring(m_document.NoteCount()));
         std::vector<Ez::PhiEdit::Core::JudgementNote> judgeNotes;
         auto allLines=m_document.Lines();
+        Ez::PhiEdit::Core::JudgeLineTransform judgeTransform;judgeTransform.SetBpm(m_document.root.GetNamedArray(L"BPMList"));
+        const double viewWidth=std::max(ChartCanvas().ActualWidth(),800.0),viewHeight=std::max(ChartCanvas().ActualHeight(),600.0),nowSeconds=CurrentSeconds();
         for(std::uint32_t li=0;li<allLines.Size();++li){
             auto line=allLines.GetAt(li).GetObject();if(!line.HasKey(L"notes"))continue;
             auto notes=line.GetNamedArray(L"notes");
@@ -99,7 +101,14 @@ namespace winrt::Ez::PhiEdit::implementation
                 auto note=notes.GetAt(ni).GetObject();
                 double start=m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"startTime")));
                 double end=m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"endTime")));
-                judgeNotes.push_back({static_cast<std::int32_t>(note.GetNamedNumber(L"type")),start,end,note.GetNamedNumber(L"isFake")!=0,false,false});
+                auto pose=judgeTransform.Evaluate(allLines,li,start);
+                const double laneX=viewWidth*.5+(static_cast<double>(li)-(allLines.Size()-1)*.5)*std::min(32.0,viewWidth*.045);
+                Ez::PhiEdit::Core::JudgementNote item{static_cast<std::int32_t>(note.GetNamedNumber(L"type")),start,end,note.GetNamedNumber(L"isFake")!=0,false,false};
+                item.x=laneX+pose.x*viewWidth*.22+(note.HasKey(L"positionX")?note.GetNamedNumber(L"positionX"):0)*viewWidth*.38*pose.scaleX;
+                item.y=viewHeight*.78-pose.y*viewHeight*.18-(pose.floorPosition-judgeTransform.FloorPosition(line,nowSeconds))/600.0*(viewHeight/16.0);
+                item.direction=pose.rotation*Ez::PhiEdit::Core::Math::DegToRad;
+                item.judgeRadius=std::max(12.0,(note.HasKey(L"judgeArea")?note.GetNamedNumber(L"judgeArea"):1.0)*12.0*1.5);
+                judgeNotes.push_back(item);
             }
         }
         m_judgement.Reset(std::move(judgeNotes));
@@ -379,12 +388,33 @@ namespace winrt::Ez::PhiEdit::implementation
         }catch(hresult_error const&e){SetStatus(L"资源导入失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
     }
 
+    bool MainPage::IsFingerTouchingBlockArea(Windows::Foundation::Point const& point) const
+    {
+        if(!m_document.root||!m_document.root.HasKey(L"blockAreaList"))return false;
+        const double width=std::max(ChartCanvas().ActualWidth(),1.0),height=std::max(ChartCanvas().ActualHeight(),1.0);
+        Ez::PhiEdit::Core::Math::Point chartPoint{(point.X-width*.5)/(width*.4),(height*.78-point.Y)/(height*.25)};
+        auto areas=m_document.root.GetNamedArray(L"blockAreaList");
+        auto toSeconds=[&](JsonArray const&t){return m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(t));};
+        bool inNormal=false;std::uint32_t invertCount=0;
+        for(std::uint32_t i=0;i<areas.Size();++i){auto area=areas.GetAt(i).GetObject();if(!Ez::PhiEdit::Core::IsBlockAreaActiveAt(area,CurrentSeconds(),toSeconds))continue;
+            auto polygon=Ez::PhiEdit::Core::EvaluateBlockAreaAtTime(area,CurrentSeconds(),toSeconds);
+            if(!Ez::PhiEdit::Core::PointInPolygon(polygon,chartPoint))continue;
+            if(area.HasKey(L"isInvert")&&area.GetNamedBoolean(L"isInvert"))++invertCount;else inNormal=true;
+        }
+        return inNormal!=(invertCount==1);
+    }
+
+    void MainPage::Preview_Click(IInspectable const&,RoutedEventArgs const&){m_previewMode=!m_previewMode;m_pointerDown=false;m_fingerGlitched=false;PreviewButton().Label(m_previewMode?L"退出模拟":L"进入模拟");m_multiSelection.Clear();SetStatus(L"谱面模拟",m_previewMode?L"Tap/Hold 点击判定、Drag 按住判定、Flick 快速划过判定；激活噪域会污染当前触点。":L"已退出模拟模式，画布恢复编辑操作。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Informational);}
+    void MainPage::ChartCanvas_PointerMoved(IInspectable const&,Windows::UI::Xaml::Input::PointerRoutedEventArgs const&args){if(!m_previewMode||!m_pointerDown)return;auto p=args.GetCurrentPoint(ChartCanvas()).Position();m_fingerGlitched=m_fingerGlitched||IsFingerTouchingBlockArea(p);m_judgement.PointerMove(CurrentSeconds(),true,m_fingerGlitched,p.X,p.Y,m_lastPointer.X,m_lastPointer.Y);m_lastPointer=p;args.Handled(true);}
+    void MainPage::ChartCanvas_PointerReleased(IInspectable const&,Windows::UI::Xaml::Input::PointerRoutedEventArgs const&args){if(!m_previewMode||!m_pointerDown)return;m_pointerDown=false;m_judgement.PointerRelease(CurrentSeconds());m_fingerGlitched=false;args.Handled(true);}
+
     void MainPage::ChartCanvas_SizeChanged(IInspectable const&,SizeChangedEventArgs const&){RenderChart();}
 
     void MainPage::ChartCanvas_PointerPressed(IInspectable const&,Windows::UI::Xaml::Input::PointerRoutedEventArgs const& args)
     {
         if(!m_document.root)return;
         auto point=args.GetCurrentPoint(ChartCanvas()).Position();
+        if(m_previewMode){m_pointerDown=true;m_lastPointer=point;ChartCanvas().CapturePointer(args.Pointer());m_fingerGlitched=IsFingerTouchingBlockArea(point);m_judgement.PointerPress(CurrentSeconds(),point.X,point.Y,m_fingerGlitched);args.Handled(true);return;}
         const double width=ChartCanvas().ActualWidth(),height=ChartCanvas().ActualHeight();
         const double beat=std::clamp((height-30.0-point.Y)/(height-70.0)*16.0,0.0,16.0);
         m_noteTool=static_cast<std::int32_t>(NoteTypeBox().SelectedIndex())+1;
