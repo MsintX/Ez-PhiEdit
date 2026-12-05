@@ -92,6 +92,8 @@
     <ClInclude Include="Core\BlockAreaGeometry.h" />
     <ClInclude Include="Core\Validation.h" />
     <ClInclude Include="Core\Selection.h" />
+    <ClInclude Include="Core\EventEvaluation.h" />
+    <ClInclude Include="Core\ExpressionCalculator.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
