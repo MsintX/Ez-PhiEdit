@@ -16,16 +16,20 @@
 
 ```text
 Ez-PhiEdit/
+├─ Ez-PhiEdit.sln
 ├─ src/
 │  └─ Ez.PhiEdit.App/
 │     ├─ Assets/
 │     ├─ Core/
 │     │  └─ Beats.h
 │     ├─ App.xaml
+│     ├─ App.xaml.h / App.xaml.cpp
 │     ├─ MainPage.xaml
+│     ├─ MainPage.xaml.h / MainPage.xaml.cpp
+│     ├─ main.cpp
 │     ├─ Package.appxmanifest
 │     └─ Ez.PhiEdit.App.vcxproj
-└─ Ez.PhiEdit.sln
+└─ .gitignore
 ```
 
 ## 开发环境
@@ -35,7 +39,7 @@ Ez-PhiEdit/
 - Windows 10 SDK 10.0.19041.0
 - NuGet 包还原可用
 
-打开根目录下的 `Ez.PhiEdit.sln`，选择 x64 配置并还原 NuGet 包。
+打开根目录下的 `Ez-PhiEdit.sln`，选择 x64 配置并还原 NuGet 包。
 
 ## 设计目标
 
