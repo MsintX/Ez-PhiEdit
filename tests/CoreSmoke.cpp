@@ -13,6 +13,7 @@ int main()
     assert(std::abs(AddBeats({2, 1, 2}, {1, 1, 2}).ToDouble() - 4.0) < 1e-9);
     assert(CompareBeats({3, 0, 1}, {2, 2, 2}) == 0);
     assert(std::abs(ParseBeats("4:1/2").ToDouble() - 4.5) < 1e-9);
+    assert(std::abs(ParseBeats("-1:1/2").ToDouble() + 1.5) < 1e-9);
 
     const std::vector<BPM> bpms{{120.0, {0, 0, 1}}, {60.0, {4, 0, 1}}};
     assert(std::abs(BeatsToSeconds(bpms, {4, 1, 2}) - 2.5) < 1e-9);

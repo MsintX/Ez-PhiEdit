@@ -73,12 +73,16 @@ namespace Ez::PhiEdit::Core
     {
         try
         {
-            const auto first = text.find(':');
-            const auto slash = text.find('/', first == std::string::npos ? 0 : first + 1);
+            const bool negative = !text.empty() && text.front() == '-';
+            const std::string body = negative ? text.substr(1) : text;
+            const auto first = body.find(':');
+            const auto slash = body.find('/', first == std::string::npos ? 0 : first + 1);
             if (first == std::string::npos) return ToBeats(std::stod(text));
-            const auto whole = std::stoll(text.substr(0, first));
-            const auto num = std::stoll(text.substr(first + 1, slash - first - 1));
-            const auto den = slash == std::string::npos ? 1 : std::stoll(text.substr(slash + 1));
+            auto whole = std::stoll(body.substr(0, first));
+            auto num = std::stoll(body.substr(first + 1, slash - first - 1));
+            const auto den = slash == std::string::npos ? 1 : std::stoll(body.substr(slash + 1));
+            // Match the upstream parser: a leading minus applies to the whole mixed beat value.
+            if (negative) { whole = -whole; num = -num; }
             return NormalizeBeats({whole, num, den});
         }
         catch (...) { return ZeroBeats; }
