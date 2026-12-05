@@ -31,7 +31,7 @@ namespace Ez::PhiEdit::Core
         std::size_t lineIndex{0}, noteIndex{0};
         NoteType type{NoteType::Tap};
         double x{0}, y{0}, rotation{0}, alpha{255}, size{1};
-        double secondsToHit{0};
+        double secondsToHit{0}, holdEndX{0}, holdEndY{0};
         bool above{true}, fake{false}, highlighted{false};
         std::optional<Color> tint;
     };
@@ -168,25 +168,35 @@ namespace Ez::PhiEdit::Core
                 {
                     const auto& note = line.notes[ni];
                     const double delta = note.cachedStartSeconds - seconds;
-                    if (delta > lookAheadSeconds || delta < -lookBehindSeconds) continue;
-                    const double x = pose.x + note.positionX * pose.scaleX;
-                    if (x < viewportLeft || x > viewportRight) continue;
-                    double travel = 0;
-                    if (delta != 0)
-                    {
-                        for (const auto& layer : line.eventLayers)
-                            travel += IntegrateLayerSpeed(layer, seconds, note.cachedStartSeconds);
-                    }
+                    const double endDelta = note.cachedEndSeconds - seconds;
+                    if (delta > lookAheadSeconds || endDelta < -lookBehindSeconds) continue;
                     const double direction = note.above == NoteAbove::Above ? 1.0 : -1.0;
+                    double travel = 0, holdTravel = 0;
+                    for (const auto& layer : line.eventLayers)
+                    {
+                        travel += IntegrateLayerSpeed(layer, seconds, note.cachedStartSeconds);
+                        if (note.type == NoteType::Hold)
+                            holdTravel += IntegrateLayerSpeed(layer, seconds, note.cachedEndSeconds);
+                    }
+                    const double radians = pose.rotation * 3.14159265358979323846 / 180.0;
+                    const double c = std::cos(radians), s = std::sin(radians);
+                    const double localX = note.positionX * pose.scaleX;
+                    const double localY = (note.yOffset + direction * travel * note.speed) * pose.scaleY;
+                    const double x = pose.x + localX * c - localY * s;
+                    const double y = pose.y + localX * s + localY * c;
+                    if (x < viewportLeft || x > viewportRight) continue;
+                    const double holdLocalY = (note.yOffset + direction * holdTravel * note.speed) * pose.scaleY;
                     NoteRenderState rendered;
                     rendered.lineIndex = li;
                     rendered.noteIndex = ni;
                     rendered.type = note.type;
                     rendered.x = x;
-                    rendered.y = pose.y + note.yOffset + direction * travel * note.speed;
+                    rendered.y = y;
+                    rendered.holdEndX = pose.x + localX * c - holdLocalY * s;
+                    rendered.holdEndY = pose.y + localX * s + holdLocalY * c;
                     rendered.rotation = pose.rotation;
                     rendered.alpha = std::clamp(pose.alpha * note.alpha / 255.0, 0.0, 255.0);
-                    rendered.size = note.size * (pose.scaleX + pose.scaleY) * 0.5;
+                    rendered.size = note.size * std::sqrt(std::abs(pose.scaleX * pose.scaleY));
                     rendered.secondsToHit = delta;
                     rendered.above = note.above == NoteAbove::Above;
                     rendered.fake = note.isFake == NoteFake::Fake;
@@ -195,6 +205,9 @@ namespace Ez::PhiEdit::Core
                     frame.notes.push_back(std::move(rendered));
                 }
             }
+            std::stable_sort(frame.notes.begin(), frame.notes.end(), [](const auto& a, const auto& b) {
+                return a.secondsToHit > b.secondsToHit;
+            });
             return frame;
         }
 
