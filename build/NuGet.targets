@@ -18,5 +18,6 @@
     <MicrosoftDotNetNuGetTargets Condition="'$(MicrosoftDotNetNuGetTargets)' == ''">Sdk.NuGet.targets</MicrosoftDotNetNuGetTargets>
   </PropertyGroup>
   <Import Sdk="Microsoft.NET.Sdk" Project="$(MicrosoftDotNetNuGetTargets)" />
-  <Import Project="$(MSBuildSDKsPath)/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets" Condition="Exists('$(MSBuildSDKsPath)/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets')" />
+  <!-- Native C++ UWP projects do not copy managed PackageReference assemblies. -->
+  <Target Name="_HandlePackageFileConflicts" />
 </Project>
