@@ -3,6 +3,7 @@
 #include <functional>
 #include <string>
 #include <vector>
+#include <utility>
 #include <stdexcept>
 namespace Ez::PhiEdit::Core
 {

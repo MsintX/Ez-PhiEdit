@@ -8,6 +8,8 @@
 #include "Core/BlockAreaGeometry.h"
 #include "Core/Validation.h"
 #include "Core/Selection.h"
+#include "Core/EventEvaluation.h"
+#include "Core/ExpressionCalculator.h"
 #include <cassert>
 #include <cmath>
 #include <vector>
@@ -32,6 +34,8 @@ int main(){
  EventEmitter<int> emitter; int observed=0; emitter.On(1,[&](int v){observed=v;}); emitter.Emit(1,42); assert(observed==42);
  Polygon p=TransformBlockAreaRectangle({0,0},{2,2},{1,1},{1,1},0); assert(PointInPolygon(p,{1,1}));
  assert(IsValidBpm(120));
+ ExpressionCalculator calculator({{"x",2.0}}); assert(std::abs(calculator.Calculate("sin(pi/2)+x^2")-5.0)<1e-9);
+ Event<double> ev; ev.start=0; ev.end=10; ev.cachedStartSeconds=0; ev.cachedEndSeconds=2; assert(std::abs(InterpolateNumberEventValue(ev,1)-5.0)<1e-9);
  OfficialChart official; official.BPMList.push_back({120,0}); assert(official.BPMList.size()==1);
  Note note; note.cachedStartSeconds=10; assert(note.Hit(10)=="SUCCESS"); assert(note.GetJudgement()=="perfect");
  Chart chart; chart.BPMList=bpms; chart.judgeLineList.emplace_back(); chart.judgeLineList.front().notes.push_back(note); chart.CalculateSeconds();
