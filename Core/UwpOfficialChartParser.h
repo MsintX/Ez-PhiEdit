@@ -9,6 +9,7 @@
 
 namespace Ez::PhiEdit::Uwp
 {
+    using namespace Ez::PhiEdit::Core;
     class OfficialChartParser final
     {
         using JsonObject=winrt::Windows::Data::Json::JsonObject;

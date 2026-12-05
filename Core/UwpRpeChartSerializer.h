@@ -9,7 +9,6 @@ namespace Ez::PhiEdit::Uwp
 {
     class RpeChartSerializer final
     {
-        using namespacePlaceholder=int;
         using JsonObject=winrt::Windows::Data::Json::JsonObject;
         using JsonArray=winrt::Windows::Data::Json::JsonArray;
         using JsonValue=winrt::Windows::Data::Json::JsonValue;
