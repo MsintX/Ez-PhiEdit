@@ -256,7 +256,7 @@ namespace Ez::PhiEdit::Core
         [[nodiscard]] static OfficialConvertResult Convert(OfficialChart const& official,OfficialConvertOptions const& options={})
         {
             OfficialConvertResult result;
-            const double globalBpm=PickGlobalBpm(official);
+            const double globalBpm=PickGlobalBpm(official);\n            std::int32_t formatVersion=official.formatVersion;\n            if(formatVersion!=1&&formatVersion!=3){result.errorMessages.push_back("不支持的官方 formatVersion："+std::to_string(formatVersion)+"，已按 3 解析移动事件。");formatVersion=3;}
             if(official.judgeLineList.empty())result.errorMessages.push_back("官方谱面中没有任何判定线，转换后的谱面将没有判定线。");
             result.chart.BPMList={{globalBpm,ZeroBeats}};
             result.chart.META.name=options.meta.name.empty()?"unknown":options.meta.name;
@@ -269,7 +269,7 @@ namespace Ez::PhiEdit::Core
             result.chart.META.is2573=true;
             result.chart.judgeLineGroup.clear();
             for(std::size_t i=0;i<official.judgeLineList.size();++i)
-                result.chart.judgeLineList.push_back(ConvertJudgeLine(official.judgeLineList[i],globalBpm,official.formatVersion,result.errorMessages,i));
+                result.chart.judgeLineList.push_back(ConvertJudgeLine(official.judgeLineList[i],globalBpm,formatVersion,result.errorMessages,i));
             std::set<std::int32_t> unknown;
             for(std::size_t i=0;i<official.blockAreaList.size();++i)
                 result.chart.blockAreaList.push_back(ConvertBlockArea(official.blockAreaList[i],globalBpm,i,unknown));
