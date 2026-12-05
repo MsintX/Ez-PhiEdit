@@ -109,7 +109,11 @@ namespace Ez::PhiEdit::Uwp
             note.Insert(L"above", JsonValue::CreateNumberValue(1));
             note.Insert(L"alpha", JsonValue::CreateNumberValue(255));
             note.Insert(L"startTime", time);
-            note.Insert(L"endTime", time);
+            JsonArray endTime;
+            endTime.Append(JsonValue::CreateNumberValue(static_cast<double>(normalized.integer)));
+            endTime.Append(JsonValue::CreateNumberValue(static_cast<double>(normalized.numerator)));
+            endTime.Append(JsonValue::CreateNumberValue(static_cast<double>(normalized.denominator)));
+            note.Insert(L"endTime", endTime);
             note.Insert(L"type", JsonValue::CreateNumberValue(1));
             note.Insert(L"isFake", JsonValue::CreateNumberValue(0));
             note.Insert(L"positionX", JsonValue::CreateNumberValue(positionX));

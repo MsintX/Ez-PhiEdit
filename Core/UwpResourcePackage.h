@@ -5,6 +5,7 @@
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Storage.FileProperties.h>
 #include <algorithm>
+#include <functional>
 #include <string>
 #include <vector>
 

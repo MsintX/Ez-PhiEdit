@@ -5,6 +5,7 @@
 #include <winrt/Windows.Media.Core.h>
 #include <winrt/Windows.Media.Playback.h>
 #include <winrt/Windows.UI.Xaml.Controls.h>
+#include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <winrt/Windows.UI.Xaml.Shapes.h>
 #include <winrt/Windows.UI.Xaml.Media.h>
 #include <winrt/Windows.UI.Xaml.Input.h>
@@ -239,7 +240,7 @@ namespace winrt::Ez::PhiEdit::implementation
             }
         }
         if(foundNote>=0){m_selectedLine=foundLine;m_selectedNote=foundNote;SelectionText().Text(L"判定线 "+to_hstring(foundLine)+L" / 音符 "+to_hstring(foundNote));RenderChart();return;}
-        PushHistory();m_document.AddTap(0,beat,px);m_selectedLine=0;
+        m_document.AddTap(0,beat,px);PushHistory();m_selectedLine=0;
         m_selectedNote=static_cast<std::int32_t>(m_document.Lines().GetAt(0).GetObject().GetNamedArray(L"notes").Size()-1);
         SelectionText().Text(L"新建 Tap · "+to_hstring(beat)+L" 拍");
         UpdateSummary();RenderChart();
@@ -248,7 +249,7 @@ namespace winrt::Ez::PhiEdit::implementation
     void MainPage::DeleteNote_Click(IInspectable const&,RoutedEventArgs const&)
     {
         if(m_selectedLine<0||m_selectedNote<0)return;
-        PushHistory();m_document.RemoveNote(m_selectedLine,m_selectedNote);
+        m_document.RemoveNote(m_selectedLine,m_selectedNote);PushHistory();
         m_selectedLine=-1;m_selectedNote=-1;SelectionText().Text(L"无");UpdateSummary();RenderChart();
     }
     void MainPage::Undo_Click(IInspectable const&,RoutedEventArgs const&)
@@ -264,7 +265,7 @@ namespace winrt::Ez::PhiEdit::implementation
     void MainPage::TimelineSlider_ValueChanged(IInspectable const&,Windows::UI::Xaml::Controls::Primitives::RangeBaseValueChangedEventArgs const& args)
     {
         if(m_loading)return;
-        if(m_audioPlayer)m_audioPlayer.PlaybackSession().Position(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::duration<double>(args.NewValue)));
+        if(m_audioPlayer)m_audioPlayer.PlaybackSession().Position(std::chrono::duration_cast<Windows::Foundation::TimeSpan>(std::chrono::duration<double>(args.NewValue)));
         TimeText().Text(FormatTime(args.NewValue));RenderChart();
     }
 
