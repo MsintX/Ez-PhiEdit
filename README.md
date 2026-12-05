@@ -16,20 +16,17 @@
 
 ```text
 Ez-PhiEdit/
-├─ Ez-PhiEdit.sln
-├─ src/
-│  └─ Ez.PhiEdit.App/
-│     ├─ Assets/
-│     ├─ Core/
-│     │  └─ Beats.h
-│     ├─ App.xaml
-│     ├─ App.xaml.h / App.xaml.cpp
-│     ├─ MainPage.xaml
-│     ├─ MainPage.xaml.h / MainPage.xaml.cpp
-│     ├─ main.cpp
-│     ├─ Package.appxmanifest
-│     └─ Ez.PhiEdit.App.vcxproj
-└─ .gitignore
+├─ Assets/
+├─ Core/
+│  └─ Beats.h
+├─ App.xaml
+├─ App.xaml.h / App.xaml.cpp
+├─ MainPage.xaml
+├─ MainPage.xaml.h / MainPage.xaml.cpp
+├─ main.cpp
+├─ Package.appxmanifest
+├─ Ez.PhiEdit.App.vcxproj
+└─ Ez-PhiEdit.sln
 ```
 
 ## 开发环境
