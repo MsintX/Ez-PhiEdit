@@ -7,6 +7,8 @@
 #include <algorithm>
 #include <cwctype>
 #include <string>
+#include <string_view>
+#include <initializer_list>
 #include <vector>
 
 namespace Ez::PhiEdit::Uwp

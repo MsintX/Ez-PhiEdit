@@ -5,6 +5,7 @@
   </ItemGroup>
   <PropertyGroup>
     <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <_EnablePackageReferencesInVCProjects>true</_EnablePackageReferencesInVCProjects>
     <ProjectAssetsFile Condition="'$(ProjectAssetsFile)' == ''">$(MSBuildProjectExtensionsPath)/project.assets.json</ProjectAssetsFile>
     <ProjectAssetsFile>$([MSBuild]::NormalizePath($(MSBuildProjectDirectory), $(ProjectAssetsFile)))</ProjectAssetsFile>
     <ResolveNuGetPackages>false</ResolveNuGetPackages>

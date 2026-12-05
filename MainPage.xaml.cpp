@@ -131,7 +131,9 @@ namespace winrt::Ez::PhiEdit::implementation
 
     void MainPage::RenderChart()
     {
-        ChartCanvas().Children().Clear();\n        ChartCanvas().Background(m_backgroundBrush?Windows::UI::Xaml::Media::Brush(m_backgroundBrush):Windows::UI::Xaml::Media::Brush(SolidColorBrush(Windows::UI::Color{255,23,26,32})));
+        ChartCanvas().Children().Clear();
+        if(m_backgroundBrush)ChartCanvas().Background(m_backgroundBrush);
+        else ChartCanvas().Background(SolidColorBrush(Windows::UI::Color{255,23,26,32}));
         const double width=std::max(ChartCanvas().ActualWidth(),200.0);
         const double height=std::max(ChartCanvas().ActualHeight(),200.0);
         const double currentSeconds=CurrentSeconds();
