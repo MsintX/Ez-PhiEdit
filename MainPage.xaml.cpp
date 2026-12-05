@@ -200,17 +200,18 @@ namespace winrt::Ez::PhiEdit::implementation
                     const double noteSeconds=m_document.SecondsAtBeat(nb);
                     const double noteFloor=transform.FloorPosition(line,noteSeconds);
                     const double currentFloor=pose.floorPosition;
-                    const double localX=std::clamp(px,-1.0,1.0)*width*0.38;
-                    const double localY=note.HasKey(L"yOffset")?note.GetNamedNumber(L"yOffset"):0.0;
+                    const double localX=std::clamp(px,-1.0,1.0)*width*0.38*pose.scaleX;
+                    const double localY=(note.HasKey(L"yOffset")?note.GetNamedNumber(L"yOffset"):0.0)*height*0.01;
                     const double scrollY=(noteFloor-currentFloor)/600.0*(height/16.0);
-                    const double x=cx+localX*std::cos(rot)-localY*std::sin(rot);
-                    const double y=yForBeat(beatNow)-scrollY+localX*std::sin(rot)+localY*std::cos(rot);
+                    const double localTimeOffset=-scrollY+localY;
+                    const double x=cx+localX*std::cos(rot)-localTimeOffset*std::sin(rot);
+                    const double y=yForBeat(beatNow)+localX*std::sin(rot)+localTimeOffset*std::cos(rot);
                     if(y<-40||y>height+40)continue;
                     int type=note.HasKey(L"type")?static_cast<int>(note.GetNamedNumber(L"type")):1;
                     bool selected=m_multiSelection.Contains({li,ni})||(li==static_cast<std::uint32_t>(m_selectedLine)&&ni==static_cast<std::uint32_t>(m_selectedNote));
                     Windows::UI::Color color=type==2?Windows::UI::Color{255,80,210,170}:type==3?Windows::UI::Color{255,255,170,70}:type==4?Windows::UI::Color{255,100,170,255}:Windows::UI::Color{255,74,190,255};
                     if(selected)color=Windows::UI::Colors::Orange();
-                    double size=std::clamp(note.HasKey(L"size")?note.GetNamedNumber(L"size"):1.0,0.25,4.0)*12.0;
+                    double size=std::clamp(note.HasKey(L"size")?note.GetNamedNumber(L"size"):1.0,0.25,4.0)*12.0*std::max(.1,(pose.scaleX+pose.scaleY)*.5);
                     if(type==2){
                         const double endSeconds=m_document.SecondsAtBeat(endBeat);
                         const double endFloor=transform.FloorPosition(line,endSeconds);
@@ -220,7 +221,7 @@ namespace winrt::Ez::PhiEdit::implementation
                         Canvas::SetLeft(hold,x-size/2);Canvas::SetTop(hold,std::min(y,endY));ChartCanvas().Children().Append(hold);
                     }
                     Ellipse dot;dot.Width(size);dot.Height(size);dot.Fill(SolidColorBrush(color));
-                    dot.Stroke(SolidColorBrush(Windows::UI::Colors::White()));dot.StrokeThickness(selected?2.0:1.0);
+                    dot.Stroke(SolidColorBrush(Windows::UI::Colors::White()));dot.StrokeThickness(selected?2.0:1.0);dot.Opacity(pose.alpha*(note.HasKey(L"alpha")?note.GetNamedNumber(L"alpha"):255)/255.0);
                     Canvas::SetLeft(dot,x-size/2);Canvas::SetTop(dot,y-size/2);ChartCanvas().Children().Append(dot);
                 }
             }

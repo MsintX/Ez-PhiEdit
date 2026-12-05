@@ -31,11 +31,16 @@ inline Polygon EvaluateBlockAreaAtTime(winrt::Windows::Data::Json::JsonObject co
  using namespace winrt::Windows::Data::Json;auto bl=area.GetNamedObject(L"bottomLeft"),tr=area.GetNamedObject(L"topRight");
  Math::Point bottom{bl.GetNamedNumber(L"x"),bl.GetNamedNumber(L"y")},top{tr.GetNamedNumber(L"x"),tr.GetNamedNumber(L"y")};
  Math::Point base{(bottom.x+top.x)/2,(bottom.y+top.y)/2},center=base;
+ auto anchorOf=[&](JsonObject const&e){if(RpeSchema::IsObject(e,L"anchor")){auto a=e.GetNamedObject(L"anchor");return Math::Point{a.GetNamedNumber(L"x"),a.GetNamedNumber(L"y")};}if(RpeSchema::IsArray(e,L"anchor")){auto a=e.GetNamedArray(L"anchor");if(a.Size()==2)return Math::Point{a.GetAt(0).GetNumber(),a.GetAt(1).GetNumber()};}return base;};
  auto sample=[&](wchar_t const*key,double fallback){if(!RpeSchema::IsArray(area,key))return fallback;auto events=area.GetNamedArray(key);double v=fallback;for(std::uint32_t i=0;i<events.Size();++i){auto e=events.GetAt(i).GetObject();if(RpeSchema::IsBool(e,L"isDisabled")&&e.GetNamedBoolean(L"isDisabled"))continue;double s=toSeconds(e.GetNamedArray(L"startTime")),t=toSeconds(e.GetNamedArray(L"endTime"));if(seconds<s)break;if(seconds>=t)v=e.GetNamedNumber(L"end");else return RpeSchema::SampleNumberEvent(e,t>s?(seconds-s)/(t-s):1,v);}return v;};
+ auto accumulate=[&](wchar_t const*key,int kind){if(!RpeSchema::IsArray(area,key))return;auto events=area.GetNamedArray(key);for(std::uint32_t i=0;i<events.Size();++i){auto e=events.GetAt(i).GetObject();if(RpeSchema::IsBool(e,L"isDisabled")&&e.GetNamedBoolean(L"isDisabled"))continue;double s=toSeconds(e.GetNamedArray(L"startTime")),t=toSeconds(e.GetNamedArray(L"endTime"));if(seconds<s)break;double from=RpeSchema::IsNumber(e,L"transformStart")?e.GetNamedNumber(L"transformStart"):e.GetNamedNumber(L"start");double to=RpeSchema::IsNumber(e,L"transformEnd")?e.GetNamedNumber(L"transformEnd"):e.GetNamedNumber(L"end");double current=seconds>=t?to:RpeSchema::SampleNumberEvent(e,t>s?(seconds-s)/(t-s):1,from);auto anchor=anchorOf(e);if(kind==2){double r=(current-from)*Math::DegToRad,c=std::cos(r),sn=std::sin(r),dx=center.x-anchor.x,dy=center.y-anchor.y;center={anchor.x+dx*c+dy*sn,anchor.y-dx*sn+dy*c};}else{double ratio=std::abs(from)<1e-12?1:current/from;if(!std::isfinite(ratio))ratio=1;if(kind==0)center.x=anchor.x+(center.x-anchor.x)*ratio;else center.y=anchor.y+(center.y-anchor.y)*ratio;}if(seconds<t)break;}};
+ accumulate(L"scaleXEvents",0);accumulate(L"scaleYEvents",1);accumulate(L"rotateEvents",2);
  center.x+=sample(L"moveXEvents",0);center.y+=sample(L"moveYEvents",0);
  Math::Point scale{sample(L"scaleXEvents",1),sample(L"scaleYEvents",1)};double rotation=sample(L"rotateEvents",0);
  Polygon p{{bottom,{top.x,bottom.y},top,{bottom.x,top.y}}};
- for(auto&v:p.points){v={center.x+(v.x-base.x)*scale.x,center.y+(v.y-base.y)*scale.y};v=RotateAround(v,center,rotation);}return p;
+ for(auto&v:p.points){v={base.x+(v.x-base.x)*scale.x,base.y+(v.y-base.y)*scale.y};v=RotateAround(v,base,rotation);v.x+=center.x-base.x;v.y+=center.y-base.y;}
+ return p;
+}
 }
 
 }
