@@ -21,3 +21,13 @@ jobs:
         run: g++ -std=c++20 -Wall -Wextra -Wpedantic -I. tests/CoreSmoke.cpp -o core-smoke
       - name: Run smoke tests
         run: ./core-smoke
+      - name: Compile vendored miniz
+        run: |
+          gcc -std=c11 -IThirdParty/miniz -c ThirdParty/miniz/miniz.c -o miniz.o
+          gcc -std=c11 -IThirdParty/miniz -c ThirdParty/miniz/miniz_tdef.c -o miniz_tdef.o
+          gcc -std=c11 -IThirdParty/miniz -c ThirdParty/miniz/miniz_tinfl.c -o miniz_tinfl.o
+          gcc -std=c11 -IThirdParty/miniz -c ThirdParty/miniz/miniz_zip.c -o miniz_zip.o
+      - name: Run ZIP round-trip smoke test
+        run: |
+          g++ -std=c++20 -I. tests/ZipSmoke.cpp miniz.o miniz_tdef.o miniz_tinfl.o miniz_zip.o -o zip-smoke
+          ./zip-smoke

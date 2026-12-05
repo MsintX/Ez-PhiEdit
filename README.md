@@ -108,3 +108,5 @@ RPE 加载现在会对缺失的常见顶层字段、META 字段、判定线属�
 - Added ZIP archive extraction through vendored miniz 3.x (Unlicense/public domain), with traversal protection, entry-count limit and per-file extraction limit.
 
 These are core migration modules. Their existence does not imply the XAML renderer, pointer gesture pipeline, texture/shader system or all gameplay effects are fully integrated yet.
+
+- CI 增加 miniz ZIP 写入/读取往返测试，验证压缩库本身可用，而不只检查 UWP 包装层接口。
