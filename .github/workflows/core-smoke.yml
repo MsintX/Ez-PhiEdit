@@ -2,15 +2,8 @@ name: Core smoke tests
 
 on:
   push:
-    paths:
-      - "Core/**"
-      - "tests/**"
-      - ".github/workflows/core-smoke.yml"
   pull_request:
-    paths:
-      - "Core/**"
-      - "tests/**"
-      - ".github/workflows/core-smoke.yml"
+  workflow_dispatch:
 
 jobs:
   core:
