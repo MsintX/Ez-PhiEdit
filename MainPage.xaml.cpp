@@ -243,6 +243,13 @@ namespace winrt::Ez::PhiEdit::implementation
         addLine(12,yForBeat(beatNow),width-12,yForBeat(beatNow),Windows::UI::Colors::Orange(),1.5);
     }
 
+    void MainPage::Undo_Click(IInspectable const&,RoutedEventArgs const&){if(m_historyIndex>0){--m_historyIndex;RestoreHistory();SetStatus(L"已撤销",L"已恢复到上一个谱面快照。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Informational);}}
+    void MainPage::Redo_Click(IInspectable const&,RoutedEventArgs const&){if(m_historyIndex+1<m_history.size()){++m_historyIndex;RestoreHistory();SetStatus(L"已重做",L"已恢复到下一个谱面快照。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Informational);}}
+    void MainPage::Play_Click(IInspectable const&,RoutedEventArgs const&){if(!m_audioPlayer){SetStatus(L"尚未加载音乐",L"请先加载谱面音乐，再启动同步播放。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Warning);return;}m_audioPlayer.Play();m_playbackTimer.Start();}
+    void MainPage::Stop_Click(IInspectable const&,RoutedEventArgs const&){if(m_audioPlayer){m_audioPlayer.Pause();m_audioPlayer.PlaybackSession().Position(Windows::Foundation::TimeSpan{0});}m_playbackTimer.Stop();m_judgement.ResetJudgements();m_loading=true;TimelineSlider().Value(0);m_loading=false;TimeText().Text(L"00:00.000");RenderChart();}
+    void MainPage::Judge_Click(IInspectable const&,RoutedEventArgs const&){auto grade=m_judgement.HitNearest(CurrentSeconds());hstring label=L"未命中";switch(grade){case Ez::PhiEdit::Core::JudgementGrade::Perfect:label=L"PERFECT";break;case Ez::PhiEdit::Core::JudgementGrade::Good:label=L"GOOD";break;case Ez::PhiEdit::Core::JudgementGrade::Bad:label=L"BAD";break;case Ez::PhiEdit::Core::JudgementGrade::Fake:label=L"FAKE";break;case Ez::PhiEdit::Core::JudgementGrade::AlreadyHit:label=L"已判定";break;default:break;}JudgeResultText().Text(label);}
+    void MainPage::AutoPlay_Click(IInspectable const&,RoutedEventArgs const&){m_autoPlay=!m_autoPlay;AutoPlayButton().Label(m_autoPlay?L"自动游玩：开":L"自动游玩：关");m_judgement.ResetJudgements();SetStatus(L"自动游玩",m_autoPlay?L"播放期间将自动判定音符。":L"自动游玩已关闭。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Informational);}
+    void MainPage::TimelineSlider_ValueChanged(IInspectable const&,Windows::UI::Xaml::Controls::Primitives::RangeBaseValueChangedEventArgs const&args){if(m_loading)return;const double seconds=args.NewValue();if(m_audioPlayer)m_audioPlayer.PlaybackSession().Position(std::chrono::duration_cast<Windows::Foundation::TimeSpan>(std::chrono::duration<double>(seconds)));TimeText().Text(FormatTime(seconds));m_judgement.Tick(seconds,m_autoPlay);RenderChart();}
     double MainPage::CurrentSeconds() const
     {
         if(m_audioPlayer) return m_audioPlayer.PlaybackSession().Position().count()/10000000.0;

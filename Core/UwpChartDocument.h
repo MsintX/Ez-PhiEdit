@@ -89,7 +89,7 @@ namespace Ez::PhiEdit::Uwp
                 line.Insert(L"notes",noteArray);
                 if(!line.HasKey(L"eventLayers")||line.GetNamedValue(L"eventLayers").ValueType()!=JsonValueType::Array)line.Insert(L"eventLayers",JsonArray());
                 auto layers=line.GetNamedArray(L"eventLayers");
-                while(layers.Size()<4)layers.Append(JsonObject());
+                if(layers.Size()==0)layers.Append(JsonObject());
                 line.Insert(L"eventLayers",layers);
                 if(!line.HasKey(L"extended")||line.GetNamedValue(L"extended").ValueType()!=JsonValueType::Object)line.Insert(L"extended",JsonObject());
                 for(auto key:{L"alphaControl",L"posControl",L"sizeControl",L"skewControl",L"yControl"})
