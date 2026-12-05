@@ -13,9 +13,6 @@ namespace Ez::PhiEdit::Core
 {
     struct NoteLocation final { std::size_t line{0}, note{0}; };
 
-    inline void SetEventDisabled(Chart& chart, const std::vector<NoteLocation>& /*unused*/,
-        bool /*disabled*/) = delete;
-
     template<class T>
     inline std::size_t SetEventsDisabled(std::vector<Event<T>>& events, bool disabled)
     {

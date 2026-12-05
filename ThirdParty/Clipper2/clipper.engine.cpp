@@ -8,7 +8,6 @@
 *******************************************************************************/
 
 #include "clipper2/clipper.engine.h"
-#include "clipper2/clipper.h"
 #include <stdexcept>
 
 // https://github.com/AngusJohnson/Clipper2/discussions/334

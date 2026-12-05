@@ -64,6 +64,7 @@ int main(){
  JudgementEngine judge;judge.Reset({JudgementNote{1,1.0,1.0,false}});assert(judge.HitNearest(1.0)==JudgementGrade::Perfect);assert(judge.Stats().perfect==1);
  JudgementEngine holdJudge;holdJudge.Reset({JudgementNote{2,1.0,3.0,false}});assert(holdJudge.HitNearest(1.0)==JudgementGrade::Perfect);holdJudge.Tick(2.7);assert(holdJudge.Stats().perfect==0);holdJudge.Tick(2.78);assert(holdJudge.Stats().perfect==1);
  OfficialChart official; official.BPMList.push_back({120,0}); assert(official.BPMList.size()==1);
+ Note note; note.cachedStartSeconds=10; assert(note.Hit(10)=="SUCCESS"); assert(note.GetJudgement()=="perfect");
  auto shader=CreateDefaultShaderEffect("chromatic",{0,0,1},{4,0,1}); assert(shader.vars.size()==2);
  assert(IsShaderVariableValid("vignette","color")); assert(!IsShaderVariableValid("vignette","unknown"));
  Event<double> speed; speed.start=10; speed.end=10; speed.cachedStartSeconds=0; speed.cachedEndSeconds=10;
@@ -76,7 +77,6 @@ int main(){
  auto fillCount=FillNotes(renderChart,0,renderChart.judgeLineList.front().notes.front(),2,3,0.5); assert(fillCount==3);
  assert(renderChart.judgeLineList.front().notes.size()==4);
  auto deleted=DeleteNotes(renderChart,{{0,1},{0,2}}); assert(deleted==2); assert(renderChart.judgeLineList.front().notes.size()==2);
- Note note; note.cachedStartSeconds=10; assert(note.Hit(10)=="SUCCESS"); assert(note.GetJudgement()=="perfect");
  Chart chart; chart.BPMList=bpms; chart.judgeLineList.emplace_back(); chart.judgeLineList.front().notes.push_back(note); chart.CalculateSeconds();
  return 0;
 }
