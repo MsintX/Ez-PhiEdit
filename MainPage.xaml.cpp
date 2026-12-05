@@ -3,6 +3,8 @@
 #include <winrt/Windows.Data.Json.h>
 #include <winrt/Windows.Storage.h>
 #include <winrt/Windows.Storage.Pickers.h>
+#include <winrt/Windows.Media.Core.h>
+#include <winrt/Windows.Media.Playback.h>
 #include <winrt/Windows.UI.Xaml.Controls.h>
 #include <string>
 
@@ -111,6 +113,41 @@ namespace winrt::Ez::PhiEdit::implementation
             ChartInfoBar().Severity(InfoBarSeverity::Error);
             ChartInfoBar().IsOpen(true);
             SaveButton().IsEnabled(false);
+        }
+    }
+
+    fire_and_forget MainPage::OpenAudio_Click(
+        IInspectable const&, RoutedEventArgs const&)
+    {
+        auto lifetime = get_strong();
+        FileOpenPicker picker;
+        picker.SuggestedStartLocation(PickerLocationId::MusicLibrary);
+        for (auto const& extension : { L".mp3", L".wav", L".m4a", L".aac", L".flac", L".ogg" })
+        {
+            picker.FileTypeFilter().Append(extension);
+        }
+
+        auto file = co_await picker.PickSingleFileAsync();
+        if (!file) co_return;
+
+        try
+        {
+            m_audioFile = file;
+            m_audioPlayer = Windows::Media::Playback::MediaPlayer();
+            m_audioPlayer.AutoPlay(false);
+            m_audioPlayer.Source(Windows::Media::Core::MediaSource::CreateFromStorageFile(file));
+            AudioPlayerElement().SetMediaPlayer(m_audioPlayer);
+            ChartInfoBar().Title(L"音乐已加载");
+            ChartInfoBar().Message(L"已加载音频文件：" + file.Name() + L"。当前为独立试听，尚未与谱面偏移和时间轴同步。");
+            ChartInfoBar().Severity(InfoBarSeverity::Informational);
+            ChartInfoBar().IsOpen(true);
+        }
+        catch (hresult_error const& error)
+        {
+            ChartInfoBar().Title(L"无法加载音乐");
+            ChartInfoBar().Message(error.message());
+            ChartInfoBar().Severity(InfoBarSeverity::Error);
+            ChartInfoBar().IsOpen(true);
         }
     }
 

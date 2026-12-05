@@ -24,7 +24,7 @@
             <AppBarButton Icon="Undo" Label="撤销" />
             <AppBarButton Icon="Redo" Label="重做" />
             <AppBarSeparator />
-            <AppBarButton Icon="Play" Label="播放" />
+            <AppBarButton Icon="Audio" Label="加载音乐" Click="OpenAudio_Click" />
         </CommandBar>
 
         <Border Grid.Row="1" Grid.Column="0"
@@ -99,10 +99,10 @@
                         Value="0" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="2" Text="00:00.000"
                            VerticalAlignment="Center" Margin="16,0,0,0" />
-                <TextBlock Grid.Row="1" Grid.Column="1"
-                           Text="拍数定位 · 时间缩放"
-                           Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
-                           FontSize="12" VerticalAlignment="Center" />
+                <MediaPlayerElement x:Name="AudioPlayerElement" Grid.Row="1" Grid.Column="1"
+                                    AreTransportControlsEnabled="True"
+                                    AutoPlay="False" Height="42"
+                                    HorizontalAlignment="Stretch" />
             </Grid>
         </Border>
     </Grid>
