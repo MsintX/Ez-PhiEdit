@@ -31,3 +31,11 @@ jobs:
         run: |
           g++ -std=c++20 -I. tests/ZipSmoke.cpp miniz.o miniz_tdef.o miniz_tinfl.o miniz_zip.o -o zip-smoke
           ./zip-smoke
+
+  uwp-build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Restore and build UWP application
+        run: msbuild Ez.PhiEdit.App.vcxproj /restore /m /p:Configuration=Debug /p:Platform=x64 /p:AppxPackageSigningEnabled=false
