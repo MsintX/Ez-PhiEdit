@@ -83,6 +83,15 @@
     <ClInclude Include="Core\Beats.h" />
     <ClInclude Include="Core\RpeModel.h" />
     <ClInclude Include="Core\Easing.h" />
+    <ClInclude Include="Core\Math.h" />
+    <ClInclude Include="Core\Color.h" />
+    <ClInclude Include="Core\Algorithm.h" />
+    <ClInclude Include="Core\History.h" />
+    <ClInclude Include="Core\EventEmitter.h" />
+    <ClInclude Include="Core\OfficialModel.h" />
+    <ClInclude Include="Core\BlockAreaGeometry.h" />
+    <ClInclude Include="Core\Validation.h" />
+    <ClInclude Include="Core\Selection.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
