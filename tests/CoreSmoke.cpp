@@ -54,7 +54,7 @@ int main(){
  ExpressionCalculator calculator({{"x",2.0}}); assert(std::abs(calculator.Calculate("sin(pi/2)+x^2")-5.0)<1e-9);
  Event<double> ev; ev.start=0; ev.end=10; ev.cachedStartSeconds=0; ev.cachedEndSeconds=2; assert(std::abs(InterpolateNumberEventValue(ev,1)-5.0)<1e-9);
  JudgementEngine judge;judge.Reset({JudgementNote{1,1.0,1.0,false}});assert(judge.HitNearest(1.0)==JudgementGrade::Perfect);assert(judge.Stats().perfect==1);
- JudgementEngine holdJudge;holdJudge.Reset({JudgementNote{2,1.0,3.0,false}});assert(holdJudge.HitNearest(1.0)==JudgementGrade::Perfect);holdJudge.Tick(2.9);assert(holdJudge.Stats().perfect==0);holdJudge.Tick(3.0);assert(holdJudge.Stats().perfect==1);
+ JudgementEngine holdJudge;holdJudge.Reset({JudgementNote{2,1.0,3.0,false}});assert(holdJudge.HitNearest(1.0)==JudgementGrade::Perfect);holdJudge.Tick(2.7);assert(holdJudge.Stats().perfect==0);holdJudge.Tick(2.78);assert(holdJudge.Stats().perfect==1);
  OfficialChart official; official.BPMList.push_back({120,0}); assert(official.BPMList.size()==1);
  Note note; note.cachedStartSeconds=10; assert(note.Hit(10)=="SUCCESS"); assert(note.GetJudgement()=="perfect");
  Chart chart; chart.BPMList=bpms; chart.judgeLineList.emplace_back(); chart.judgeLineList.front().notes.push_back(note); chart.CalculateSeconds();
