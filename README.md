@@ -2,7 +2,7 @@
 
 一个使用 C++/WinRT 构建的 UWP Phi 自制谱编辑器（制谱器）。
 
-> 当前状态：项目初始化阶段。此仓库目前包含 UWP 应用骨架与独立于 UI 的基础谱面时间类型，尚不具备实际制谱功能。
+> 当前状态：项目初始化阶段。此仓库目前包含 UWP 应用骨架与独立于 UI 的基础谱面时间类型与 RPE 领域模型，尚不具备实际制谱功能，也尚未实现 RPE JSON 读写。
 
 ## 技术方向
 
@@ -18,7 +18,8 @@
 Ez-PhiEdit/
 ├─ Assets/
 ├─ Core/
-│  └─ Beats.h
+│  ├─ Beats.h
+│  └─ RpeModel.h
 ├─ App.xaml
 ├─ App.xaml.h / App.xaml.cpp
 ├─ MainPage.xaml
