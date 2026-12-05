@@ -12,6 +12,7 @@
 
 namespace Ez::PhiEdit::Uwp
 {
+    using namespace winrt;
     struct ResourcePackage final
     {
         static Windows::Foundation::IAsyncAction CopyFolderRecursiveAsync(

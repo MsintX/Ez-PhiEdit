@@ -21,8 +21,10 @@
 #include <winrt/Windows.UI.Xaml.Shapes.h>
 #include <winrt/Windows.UI.Xaml.Media.h>
 #include <winrt/Windows.UI.Xaml.Media.Animation.h>
-#include <winrt/Windows.UI.Xaml.Threading.h>
+#include <winrt/Windows.UI.Xaml.h>
 #include <vector>
+
+using namespace winrt;
 
 namespace winrt::Ez::PhiEdit::implementation
 {

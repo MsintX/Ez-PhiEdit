@@ -5,6 +5,8 @@
 #endif
 #include "App.xaml.g.h"
 
+using namespace winrt;
+
 namespace winrt::Ez::PhiEdit::implementation
 {
     struct App : AppT<App>
