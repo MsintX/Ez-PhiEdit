@@ -18,4 +18,5 @@
     <MicrosoftDotNetNuGetTargets Condition="'$(MicrosoftDotNetNuGetTargets)' == ''">Sdk.NuGet.targets</MicrosoftDotNetNuGetTargets>
   </PropertyGroup>
   <Import Sdk="Microsoft.NET.Sdk" Project="$(MicrosoftDotNetNuGetTargets)" />
+  <Import Project="$(MSBuildSDKsPath)\\Microsoft.NET.Sdk\\targets\\Microsoft.PackageDependencyResolution.targets" Condition="Exists('$(MSBuildSDKsPath)\\Microsoft.NET.Sdk\\targets\\Microsoft.PackageDependencyResolution.targets')" />
 </Project>
