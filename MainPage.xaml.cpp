@@ -1,5 +1,6 @@
 #include "MainPage.xaml.h"
 #include "Core/Easing.h"
+#include "Core/ZipPackage.h"
 #include <winrt/Windows.Data.Json.h>
 #include <winrt/Windows.Storage.Pickers.h>
 #include <winrt/Windows.Storage.h>
@@ -247,6 +248,22 @@ namespace winrt::Ez::PhiEdit::implementation
         RenderChart();
     }
 
+    fire_and_forget MainPage::ImportZip_Click(IInspectable const&,RoutedEventArgs const&)
+    {
+        auto lifetime=get_strong();
+        FileOpenPicker picker;picker.SuggestedStartLocation(PickerLocationId::Downloads);picker.FileTypeFilter().Append(L".zip");
+        auto archive=co_await picker.PickSingleFileAsync();if(!archive)co_return;
+        try{
+            auto local=ApplicationData::Current().LocalFolder();
+            auto root=co_await local.CreateFolderAsync(L"PhiEditPackages",CreationCollisionOption::OpenIfExists);
+            auto folder=co_await root.CreateFolderAsync(L"Package_"+to_hstring(std::chrono::steady_clock::now().time_since_epoch().count()),CreationCollisionOption::GenerateUniqueName);
+            co_await Ez::PhiEdit::Uwp::ZipPackage::ExtractAsync(archive,folder);
+            auto chart=co_await Ez::PhiEdit::Uwp::ZipPackage::FindChartAsync(folder);
+            if(chart){auto content=co_await FileIO::ReadTextAsync(chart);auto doc=Ez::PhiEdit::Uwp::ChartDocument::Parse(content);m_currentFile=chart;SetDocument(doc);
+                SetStatus(L"ZIP 谱包已导入",L"已解压谱包并载入 RPE JSON；资源文件保留在应用本地包目录。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);}
+            else SetStatus(L"资源包已解压",L"ZIP 已解压，但没有找到包含 BPMList 与 judgeLineList 的 RPE JSON。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Warning);
+        }catch(hresult_error const&e){SetStatus(L"ZIP 导入失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
+    }
     fire_and_forget MainPage::OpenChart_Click(IInspectable const&,RoutedEventArgs const&)
     {
         auto lifetime=get_strong();

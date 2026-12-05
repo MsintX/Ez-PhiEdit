@@ -19,6 +19,7 @@ namespace winrt::Ez::PhiEdit::implementation
     struct MainPage : MainPageT<MainPage>
     {
         MainPage();
+        winrt::fire_and_forget ImportZip_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         winrt::fire_and_forget OpenChart_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         winrt::fire_and_forget SaveChart_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         winrt::fire_and_forget OpenAudio_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
