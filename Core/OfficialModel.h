@@ -1,5 +1,6 @@
 #pragma once
 #include "Color.h"
+#include "Math.h"
 #include <array>
 #include <cstdint>
 #include <string>

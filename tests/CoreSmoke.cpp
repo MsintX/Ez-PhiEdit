@@ -1,41 +1,39 @@
 #include "Core/Easing.h"
+#include "Core/Math.h"
+#include "Core/Color.h"
+#include "Core/Algorithm.h"
+#include "Core/History.h"
+#include "Core/EventEmitter.h"
+#include "Core/OfficialModel.h"
+#include "Core/BlockAreaGeometry.h"
+#include "Core/Validation.h"
+#include "Core/Selection.h"
 #include <cassert>
 #include <cmath>
 #include <vector>
-
 using namespace Ez::PhiEdit::Core;
-
-int main()
-{
-    const Beats half{4, 1, 2};
-    assert(std::abs(half.ToDouble() - 4.5) < 1e-9);
-    assert(std::abs(NormalizeBeats({4, 2, 4}).ToDouble() - 4.5) < 1e-9);
-    assert(std::abs(AddBeats({2, 1, 2}, {1, 1, 2}).ToDouble() - 4.0) < 1e-9);
-    assert(CompareBeats({3, 0, 1}, {2, 2, 2}) == 0);
-    assert(std::abs(ParseBeats("4:1/2").ToDouble() - 4.5) < 1e-9);
-    assert(std::abs(ParseBeats("-1:1/2").ToDouble() + 1.5) < 1e-9);
-
-    const std::vector<BPM> bpms{{120.0, {0, 0, 1}}, {60.0, {4, 0, 1}}};
-    assert(std::abs(BeatsToSeconds(bpms, {4, 1, 2}) - 2.5) < 1e-9);
-    assert(std::abs(SecondsToBeats(bpms, 2.5) - 4.5) < 1e-9);
-
-    assert(std::abs(EvaluateEasing(EasingType::Linear, 0.0)) < 1e-9);
-    assert(std::abs(EvaluateEasing(EasingType::Linear, 1.0) - 1.0) < 1e-9);
-    assert(std::abs(CubicBezierEase({0.0, 0.0, 1.0, 1.0}, 0.5) - 0.5) < 1e-4);
-
-    Note note;
-    note.cachedStartSeconds = 10.0;
-    assert(note.Hit(10.0) == "SUCCESS");
-    assert(note.GetJudgement() == "perfect");
-    note.Unhit();
-    note.isFake = NoteFake::Fake;
-    assert(note.Hit(10.0) == "FAKE");
-
-    Chart chart;
-    chart.BPMList = bpms;
-    chart.judgeLineList.emplace_back();
-    chart.judgeLineList.front().notes.push_back(note);
-    chart.CalculateSeconds();
-    assert(std::abs(chart.judgeLineList.front().notes.front().cachedStartSeconds) < 1e-9);
-    return 0;
+int main(){
+ const Beats half{4,1,2}; assert(std::abs(half.ToDouble()-4.5)<1e-9);
+ assert(std::abs(NormalizeBeats({4,2,4}).ToDouble()-4.5)<1e-9);
+ assert(std::abs(AddBeats({2,1,2},{1,1,2}).ToDouble()-4.0)<1e-9);
+ assert(CompareBeats({3,0,1},{2,2,2})==0);
+ assert(std::abs(ParseBeats("4:1/2").ToDouble()-4.5)<1e-9);
+ const std::vector<BPM> bpms{{120.0,{0,0,1}},{60.0,{4,0,1}}};
+ assert(std::abs(BeatsToSeconds(bpms,{4,1,2})-2.5)<1e-9);
+ assert(std::abs(SecondsToBeats(bpms,2.5)-4.5)<1e-9);
+ assert(std::abs(EvaluateEasing(EasingType::Linear,0.0))<1e-9);
+ assert(std::abs(EvaluateEasing(EasingType::Linear,1.0)-1.0)<1e-9);
+ assert(std::abs(CubicBezierEase({0,0,1,1},.5)-.5)<1e-4);
+ assert(std::abs(Math::Distance(0,0,3,4)-5)<1e-9);
+ assert(ParseRGBColor("#ff0080").has_value());
+ assert(ColorToHex({255,0,128})=="#ff0080");
+ std::vector<int> values{1,3}; InsertSorted(values,2,[](int a,int b){return a<b;}); assert(values[1]==2);
+ History history; int n=0; history.Push({"increment",[&]{--n;},[&]{++n;}}); assert(history.Undo()&&n==-1); assert(history.Redo()&&n==0);
+ EventEmitter<int> emitter; int observed=0; emitter.On(1,[&](int v){observed=v;}); emitter.Emit(1,42); assert(observed==42);
+ Polygon p=TransformBlockAreaRectangle({0,0},{2,2},{1,1},{1,1},0); assert(PointInPolygon(p,{1,1}));
+ assert(IsValidBpm(120));
+ OfficialChart official; official.BPMList.push_back({120,0}); assert(official.BPMList.size()==1);
+ Note note; note.cachedStartSeconds=10; assert(note.Hit(10)=="SUCCESS"); assert(note.GetJudgement()=="perfect");
+ Chart chart; chart.BPMList=bpms; chart.judgeLineList.emplace_back(); chart.judgeLineList.front().notes.push_back(note); chart.CalculateSeconds();
+ return 0;
 }

@@ -1,5 +1,7 @@
 #pragma once
 #include <cmath>
+#include <array>
+#include <utility>
 #include <cstdint>
 #include <string>
 #include <vector>
