@@ -3,6 +3,7 @@
 // UWP JSON document adapter. Keeps unknown RPE properties intact by editing
 // the original JsonObject rather than rebuilding the document from a partial model.
 #include "Beats.h"
+#include "RpeSchema.h"
 #include <winrt/Windows.Data.Json.h>
 #include <algorithm>
 #include <cmath>
@@ -23,6 +24,7 @@ namespace Ez::PhiEdit::Uwp
         JsonObject root{ nullptr };
 
         std::vector<winrt::hstring> recoveryMessages;
+        std::vector<winrt::hstring> validationMessages;
 
         void RepairDefaults()
         {
@@ -105,6 +107,7 @@ namespace Ez::PhiEdit::Uwp
             ChartDocument document;
             document.root = value.GetObject();
             document.RepairDefaults();
+            Ez::PhiEdit::Core::RpeSchema::Normalize(document.root, document.validationMessages);
             return document;
         }
 

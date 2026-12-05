@@ -98,3 +98,13 @@ RPE 模型与可移植算法迁移自 [PhiEdit-2573](https://github.com/Chengxux
 RPE 加载现在会对缺失的常见顶层字段、META 字段、判定线属性、音符属性及事件层数组执行默认值恢复。判定引擎已加入播放驱动的自动游玩和分类型判定窗口。该恢复器并非官方 RPE 全量 schema 校验器，遇到结构异常或未知扩展字段仍应以原始 JSON 备份为准。
 
 - 判定模拟在每次谱面编辑后重建音符时间表，避免编辑后仍使用旧判定数据。
+
+
+## Native C++ source-port pass
+
+- Added a schema normalization layer based on PhiEdit-2573 RPE chart, META, note, event, event-layer, judge-line and block-area models. Unknown JSON properties remain intact; known fields, defaults, event tracks, BPM ordering and note ordering are normalized.
+- Added parent judge-line transform and multi-selection / relative clipboard core services based on the upstream renderer managers.
+- Updated the judgement core to use upstream Tap/Hold/Drag/Flick timing windows, hold completion timing, rewind recovery, combo and score calculation.
+- Added ZIP archive extraction through vendored miniz 3.x (Unlicense/public domain), with traversal protection, entry-count limit and per-file extraction limit.
+
+These are core migration modules. Their existence does not imply the XAML renderer, pointer gesture pipeline, texture/shader system or all gameplay effects are fully integrated yet.

@@ -97,12 +97,24 @@
     <ClInclude Include="Core\UwpChartDocument.h" />
     <ClInclude Include="Core\UwpResourcePackage.h" />
     <ClInclude Include="Core\Judgement.h" />
-    <ClInclude Include="Core\Judgement.h" />
+    <ClInclude Include="ThirdParty\miniz\miniz_zip.h" />
+    <ClInclude Include="ThirdParty\miniz\miniz_tinfl.h" />
+    <ClInclude Include="ThirdParty\miniz\miniz_tdef.h" />
+    <ClInclude Include="ThirdParty\miniz\miniz_common.h" />
+    <ClInclude Include="ThirdParty\miniz\miniz.h" />
+    <ClInclude Include="Core\ZipPackage.h" />
+    <ClInclude Include="Core\EditorOperations.h" />
+    <ClInclude Include="Core\JudgeLineTransform.h" />
+    <ClInclude Include="Core\RpeSchema.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="App.xaml.cpp" />
     <ClCompile Include="MainPage.xaml.cpp" />
+    <ClCompile Include="ThirdParty\miniz\miniz_zip.c" />
+    <ClCompile Include="ThirdParty\miniz\miniz_tinfl.c" />
+    <ClCompile Include="ThirdParty\miniz\miniz_tdef.c" />
+    <ClCompile Include="ThirdParty\miniz\miniz.c" />
   </ItemGroup>
   <ItemGroup>
     <AppxManifest Include="Package.appxmanifest" />

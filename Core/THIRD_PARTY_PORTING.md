@@ -44,3 +44,10 @@ Added a UWP-side RPE default recovery pass for missing top-level and judge-line 
 The JSON adapter now performs default recovery for common missing chart, metadata, judge-line, event-layer and note properties. This is intentionally non-destructive for unknown keys, but is not a complete schema validator or exact upstream object-model port.
 
 Color and text extended events can now be authored in the UWP JSON adapter; the preview evaluator applies easing and cubic Bezier to numeric lane events.
+
+
+## Direct source-port batch
+
+Reference: PhiEdit-2573 master, particularly src/models/rpe/chart.ts, chartMeta.ts, note.ts, event.ts, eventLayer.ts, judgeLine.ts, blockArea.ts and src/managers/renderer/judge.ts, autoplay.ts, clipboard.ts, selection.ts, coordinate.ts, chartPackageLoader.ts and resourcePackageLoader.ts. Native ports: Core/RpeSchema.h, Core/JudgeLineTransform.h, Core/EditorOperations.h, Core/Judgement.h and Core/ZipPackage.h.
+
+The RPE adapter preserves unknown fields while normalizing the known upstream schema. ZIP extraction uses miniz 3.x, distributed under the Unlicense/public-domain dedication; its source notices are retained in ThirdParty/miniz. Archive extraction rejects path traversal, limits entries to 20,000 and limits each extracted file to 256 MiB. The native transform and editor-operation modules are separated from XAML to allow independent testing. Full UI and GPU integration are still required.
