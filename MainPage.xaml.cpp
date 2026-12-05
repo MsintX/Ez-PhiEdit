@@ -392,18 +392,25 @@ namespace winrt::Ez::PhiEdit::implementation
 
     void MainPage::ApplyNote_Click(IInspectable const&,RoutedEventArgs const&)
     {
-        if(m_selectedLine<0||m_selectedNote<0)return;
+        std::vector<Ez::PhiEdit::Core::NoteAddress> targets(m_multiSelection.Items().begin(),m_multiSelection.Items().end());
+        if(targets.empty()&&m_selectedLine>=0&&m_selectedNote>=0)targets.push_back({static_cast<std::uint32_t>(m_selectedLine),static_cast<std::uint32_t>(m_selectedNote)});
+        if(targets.empty())return;
         try{
-            auto number=[](hstring const& text,double fallback){ wchar_t* end=nullptr; double v=std::wcstod(text.c_str(),&end); return end==text.c_str()?fallback:v; };
-            double start=number(NoteStartBox().Text(),0),end=number(NoteEndBox().Text(),start);
-            m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"positionX",number(NotePositionBox().Text(),0));
-            m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"size",number(NoteSizeBox().Text(),1));
-            m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"alpha",number(NoteAlphaBox().Text(),255));
-            m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"speed",number(NoteSpeedBox().Text(),1));
-            m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"type",NoteTypeBox().SelectedIndex()+1);
-            m_document.SetNoteTime(m_selectedLine,m_selectedNote,start,end);
-            PushHistory();
-            UpdateSummary();RenderChart();SetStatus(L"音符属性已更新",L"已应用所选音符的类型、位置、大小、透明度、速度和时间。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
+            auto number=[](hstring const& text,double fallback){wchar_t* end=nullptr;double v=std::wcstod(text.c_str(),&end);return end==text.c_str()?fallback:v;};
+            const double startBeat=number(NoteStartBox().Text(),0),endBeat=number(NoteEndBox().Text(),startBeat);
+            const double position=number(NotePositionBox().Text(),0),size=number(NoteSizeBox().Text(),1);
+            const double alpha=number(NoteAlphaBox().Text(),255),speed=number(NoteSpeedBox().Text(),1);
+            const double type=NoteTypeBox().SelectedIndex()+1;
+            for(auto const&target:targets){
+                m_document.SetNoteNumber(target.line,target.note,L"positionX",position);
+                m_document.SetNoteNumber(target.line,target.note,L"size",size);
+                m_document.SetNoteNumber(target.line,target.note,L"alpha",alpha);
+                m_document.SetNoteNumber(target.line,target.note,L"speed",speed);
+                m_document.SetNoteNumber(target.line,target.note,L"type",type);
+                m_document.SetNoteTime(target.line,target.note,startBeat,endBeat);
+            }
+            PushHistory();UpdateSummary();RenderChart();
+            SetStatus(L"批量属性已应用",L"已将属性应用到 "+to_hstring(targets.size())+L" 个音符。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
         }catch(hresult_error const&e){SetStatus(L"属性更新失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
     }
 
