@@ -33,6 +33,16 @@ int main(){
  History history; int n=0; history.Push({"increment",[&]{--n;},[&]{++n;}}); assert(history.Undo()&&n==-1); assert(history.Redo()&&n==0);
  EventEmitter<int> emitter; int observed=0; emitter.On(1,[&](int v){observed=v;}); emitter.Emit(1,42); assert(observed==42);
  Polygon p=TransformBlockAreaRectangle({0,0},{2,2},{1,1},{1,1},0); assert(PointInPolygon(p,{1,1}));
+ Polygon q=TransformBlockAreaRectangle({1,1},{3,3},{2,2},{1,1},0); assert(PolygonsIntersect(p,q));
+ auto clipped=IntersectConvexPolygons(p,q); assert(clipped.points.size()>=3);
+ assert(std::abs(PolygonArea(clipped)-1.0)<1e-9);
+ std::array<Math::Point,4> quad{{{0,2},{2,2},{2,0},{0,0}}};
+ assert(IsPointInConvexQuad({1,1},quad)); assert(!IsPointInConvexQuad({3,1},quad));
+ BlockAreaGeometryEvent scaleEvent; scaleEvent.cachedStartSeconds=0; scaleEvent.start=1; scaleEvent.end=2;
+ scaleEvent.sampler=[](double){return 2.0;};
+ std::vector<BlockAreaGeometryEvent> sx{scaleEvent}, empty;
+ auto corners=GetBlockAreaCorners(1,{0,0},{1,1},{0,0},0,{1,1},sx,empty,empty);
+ assert(std::abs(corners[1].x-2.0)<1e-9);
  assert(IsValidBpm(120));
  ExpressionCalculator calculator({{"x",2.0}}); assert(std::abs(calculator.Calculate("sin(pi/2)+x^2")-5.0)<1e-9);
  Event<double> ev; ev.start=0; ev.end=10; ev.cachedStartSeconds=0; ev.cachedEndSeconds=2; assert(std::abs(InterpolateNumberEventValue(ev,1)-5.0)<1e-9);

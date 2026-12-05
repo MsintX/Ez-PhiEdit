@@ -4,6 +4,7 @@
 #include "Core/UwpResourcePackage.h"
 #include "Core/Judgement.h"
 #include "Core/EditorOperations.h"
+#include "Core/UwpBlockAreaGeometry.h"
 #include <winrt/Windows.Storage.h>
 #include <winrt/Windows.Media.Playback.h>
 #include <winrt/Windows.UI.Xaml.Controls.h>
