@@ -4,105 +4,101 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
-
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="116" />
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="132"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="260" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="280" />
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="270"/>
         </Grid.ColumnDefinitions>
 
         <CommandBar Grid.Row="0" Grid.ColumnSpan="3" DefaultLabelPosition="Right">
-            <AppBarButton Icon="OpenFile" Label="打开谱面" Click="OpenChart_Click" />
-            <AppBarButton x:Name="SaveButton" Icon="Save" Label="另存为" IsEnabled="False" Click="SaveChart_Click" />
-            <AppBarSeparator />
-            <AppBarButton Icon="Undo" Label="撤销" />
-            <AppBarButton Icon="Redo" Label="重做" />
-            <AppBarSeparator />
-            <AppBarButton Icon="Audio" Label="加载音乐" Click="OpenAudio_Click" />
+            <AppBarButton Icon="OpenFile" Label="打开 RPE" Click="OpenChart_Click"/>
+            <AppBarButton Icon="OpenFolder" Label="导入资源文件夹" Click="ImportResources_Click"/>
+            <AppBarButton x:Name="SaveButton" Icon="Save" Label="保存" IsEnabled="False" Click="SaveChart_Click"/>
+            <AppBarSeparator/>
+            <AppBarButton Icon="Undo" Label="撤销" Click="Undo_Click"/>
+            <AppBarButton Icon="Redo" Label="重做" Click="Redo_Click"/>
+            <AppBarButton Icon="Delete" Label="删除音符" Click="DeleteNote_Click"/>
+            <AppBarSeparator/>
+            <AppBarButton Icon="Audio" Label="加载音乐" Click="OpenAudio_Click"/>
+            <AppBarButton Icon="Play" Label="播放" Click="Play_Click"/>
+            <AppBarButton Icon="Stop" Label="停止" Click="Stop_Click"/>
+            <AppBarButton Icon="Accept" Label="判定测试" Click="Judge_Click"/>
         </CommandBar>
 
         <Border Grid.Row="1" Grid.Column="0"
                 BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
                 BorderThickness="0,1,1,0"
-                Background="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
-                Padding="14">
-            <StackPanel Spacing="10">
-                <TextBlock Text="属性" FontSize="18" FontWeight="SemiBold" />
-                <TextBlock Text="当前对象" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
-                <TextBlock Text="尚未选择音符或事件" TextWrapping="Wrap" />
+                Background="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}" Padding="14">
+            <StackPanel Spacing="8">
+                <TextBlock Text="属性" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock x:Name="ChartNameText" Text="尚未加载谱面" TextWrapping="Wrap"/>
+                <TextBlock Text="选中音符" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                <TextBlock x:Name="SelectionText" Text="无" TextWrapping="Wrap"/>
+                <TextBlock Text="编辑提示" FontWeight="SemiBold" Margin="0,12,0,0"/>
+                <TextBlock Text="在中央画布点击空白位置添加 Tap；点击音符可选中。删除和撤销操作可恢复谱面数据。"
+                           TextWrapping="Wrap" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                <TextBlock x:Name="ResourceText" Text="资源：未导入" TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
 
-        <Grid Grid.Row="1" Grid.Column="1"
-              Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <StackPanel HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Spacing="8">
-                <TextBlock Text="Ez:PhiEdit" FontSize="28"
-                           FontWeight="Light"
-                           HorizontalAlignment="Center" />
-                <TextBlock Text="编辑器工作区"
-                           Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
-                           HorizontalAlignment="Center" />
-                <muxc:InfoBar Title="尚未加载谱面"
-                              Message="打开一个 RPE 谱面后，编辑画布将在此处显示。"
-                              Severity="Informational"
-                              IsOpen="True"
-                              IsClosable="False"
-                              Margin="24,12,24,0" />
-            </StackPanel>
+        <Grid Grid.Row="1" Grid.Column="1" Background="#171A20">
+            <Canvas x:Name="ChartCanvas" Background="#171A20"
+                    PointerPressed="ChartCanvas_PointerPressed"
+                    SizeChanged="ChartCanvas_SizeChanged"/>
+            <muxc:InfoBar x:Name="ChartInfoBar" VerticalAlignment="Top"
+                          Title="Ez:PhiEdit" Message="打开 RPE 谱面开始编辑。"
+                          Severity="Informational" IsOpen="True"
+                          IsClosable="False" Margin="12"/>
+            <TextBlock x:Name="CanvasHint" Text="点击画布空白处添加 Tap 音符"
+                       VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                       Foreground="#AAB7C4" Margin="8"/>
         </Grid>
 
         <Border Grid.Row="1" Grid.Column="2"
                 BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
                 BorderThickness="1,1,0,0"
-                Background="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
-                Padding="14">
+                Background="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}" Padding="14">
             <StackPanel Spacing="10">
-                <TextBlock Text="管理" FontSize="18" FontWeight="SemiBold" />
-                <Button Content="BPM 列表" HorizontalAlignment="Stretch" />
-                <Button Content="判定线" HorizontalAlignment="Stretch" />
-                <Button Content="事件层级" HorizontalAlignment="Stretch" />
-                <Button Content="历史记录" HorizontalAlignment="Stretch" />
-                <Button Content="剪贴板" HorizontalAlignment="Stretch" />
+                <TextBlock Text="谱面管理" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock x:Name="BpmSummary" Text="BPM：—"/>
+                <TextBlock x:Name="LineSummary" Text="判定线：—"/>
+                <TextBlock x:Name="NoteSummary" Text="音符：—"/>
+                <TextBlock x:Name="BlockSummary" Text="噪域：—"/>
+                <TextBlock Text="当前判定" FontWeight="SemiBold" Margin="0,14,0,0"/>
+                <TextBlock x:Name="JudgeResultText" Text="等待模拟输入" TextWrapping="Wrap"/>
+                <TextBlock Text="播放状态" FontWeight="SemiBold" Margin="0,14,0,0"/>
+                <TextBlock x:Name="PlaybackText" Text="00:00.000"/>
             </StackPanel>
         </Border>
 
         <Border Grid.Row="2" Grid.ColumnSpan="3"
                 BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
                 BorderThickness="0,1,0,0"
-                Background="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
-                Padding="14,10">
+                Background="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}" Padding="14,8">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="时间轴" VerticalAlignment="Center"
-                           FontWeight="SemiBold" Margin="0,0,16,0" />
-                <Slider Grid.Column="1" Minimum="0" Maximum="100"
-                        Value="0" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="2" Text="00:00.000"
-                           VerticalAlignment="Center" Margin="16,0,0,0" />
-                <MediaPlayerElement x:Name="AudioPlayerElement" Grid.Row="1" Grid.Column="1"
-                                    AreTransportControlsEnabled="True"
-                                    AutoPlay="False" Height="42"
-                                    HorizontalAlignment="Stretch" />
+                <TextBlock Text="时间轴" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,14,0"/>
+                <Slider x:Name="TimelineSlider" Grid.Column="1" Minimum="0" Maximum="180"
+                        Value="0" StepFrequency="0.01" ValueChanged="TimelineSlider_ValueChanged"
+                        VerticalAlignment="Center"/>
+                <TextBlock x:Name="TimeText" Grid.Column="2" Text="00:00.000"
+                           VerticalAlignment="Center" Margin="14,0,0,0"/>
+                <MediaPlayerElement x:Name="AudioPlayerElement" Grid.Row="1" Grid.ColumnSpan="3"
+                                    AreTransportControlsEnabled="True" AutoPlay="False" Height="48"/>
             </Grid>
         </Border>
     </Grid>

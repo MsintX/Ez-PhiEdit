@@ -22,3 +22,10 @@ The files in this directory are a C++ port/reimplementation, not a byte-for-byte
 | Electron 主进程与 preload | UWP 页面、服务层与 WinRT API | 不直接移植，逐项重写 |
 
 文件选择和文本读写是第一批平台适配，不代表导入、编辑、保存完整谱面流程已经完成。
+
+
+## UWP rewrite implementation notes
+
+The first application-layer pass adds a WinRT JSON document adapter, folder-based resource import, XAML Canvas chart preview/editing, basic note selection/deletion/history, and MediaPlayer timeline synchronization with a simplified judgement probe. These are functional first-pass replacements, not full equivalents of the upstream managers or renderer.
+
+ZIP package handling is not implemented: the UWP folder importer copies only top-level files. Full recursive resource indexing, ZIP central-directory handling, complete RPE object validation/serialization, event-driven judge-line transforms, Direct3D shaders, and autoplay remain future work.
