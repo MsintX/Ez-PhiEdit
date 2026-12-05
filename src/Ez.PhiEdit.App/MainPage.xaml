@@ -1,0 +1,109 @@
+<Page
+    x:Class="Ez.PhiEdit.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="116" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="280" />
+        </Grid.ColumnDefinitions>
+
+        <CommandBar Grid.Row="0" Grid.ColumnSpan="3" DefaultLabelPosition="Right">
+            <AppBarButton Icon="OpenFile" Label="打开谱面" />
+            <AppBarButton Icon="Save" Label="保存" />
+            <AppBarSeparator />
+            <AppBarButton Icon="Undo" Label="撤销" />
+            <AppBarButton Icon="Redo" Label="重做" />
+            <AppBarSeparator />
+            <AppBarButton Icon="Play" Label="播放" />
+        </CommandBar>
+
+        <Border Grid.Row="1" Grid.Column="0"
+                BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
+                BorderThickness="0,1,1,0"
+                Background="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
+                Padding="14">
+            <StackPanel Spacing="10">
+                <TextBlock Text="属性" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Text="当前对象" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                <TextBlock Text="尚未选择音符或事件" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Grid.Column="1"
+              Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="8">
+                <TextBlock Text="Ez:PhiEdit" FontSize="28"
+                           FontWeight="Light"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="编辑器工作区"
+                           Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                           HorizontalAlignment="Center" />
+                <muxc:InfoBar Title="尚未加载谱面"
+                              Message="打开一个 RPE 谱面后，编辑画布将在此处显示。"
+                              Severity="Informational"
+                              IsOpen="True"
+                              IsClosable="False"
+                              Margin="24,12,24,0" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Grid.Column="2"
+                BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
+                BorderThickness="1,1,0,0"
+                Background="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
+                Padding="14">
+            <StackPanel Spacing="10">
+                <TextBlock Text="管理" FontSize="18" FontWeight="SemiBold" />
+                <Button Content="BPM 列表" HorizontalAlignment="Stretch" />
+                <Button Content="判定线" HorizontalAlignment="Stretch" />
+                <Button Content="事件层级" HorizontalAlignment="Stretch" />
+                <Button Content="历史记录" HorizontalAlignment="Stretch" />
+                <Button Content="剪贴板" HorizontalAlignment="Stretch" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Grid.ColumnSpan="3"
+                BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
+                BorderThickness="0,1,0,0"
+                Background="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
+                Padding="14,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="时间轴" VerticalAlignment="Center"
+                           FontWeight="SemiBold" Margin="0,0,16,0" />
+                <Slider Grid.Column="1" Minimum="0" Maximum="100"
+                        Value="0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="00:00.000"
+                           VerticalAlignment="Center" Margin="16,0,0,0" />
+                <TextBlock Grid.Row="1" Grid.Column="1"
+                           Text="拍数定位 · 时间缩放"
+                           Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                           FontSize="12" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

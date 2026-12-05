@@ -1,0 +1,21 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{BC8A1FFA-BEE3-4634-8014-F334798102B3}") = "Ez.PhiEdit.App", "src\Ez.PhiEdit.App\Ez.PhiEdit.App.vcxproj", "{A7C61F27-98B4-4D2B-8D1A-37C4D5A17B20}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A7C61F27-98B4-4D2B-8D1A-37C4D5A17B20}.Debug|x64.ActiveCfg = Debug|x64
+		{A7C61F27-98B4-4D2B-8D1A-37C4D5A17B20}.Debug|x64.Build.0 = Debug|x64
+		{A7C61F27-98B4-4D2B-8D1A-37C4D5A17B20}.Release|x64.ActiveCfg = Release|x64
+		{A7C61F27-98B4-4D2B-8D1A-37C4D5A17B20}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

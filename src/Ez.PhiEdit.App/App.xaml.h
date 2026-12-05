@@ -1,0 +1,24 @@
+#pragma once
+
+#include "App.g.h"
+
+namespace winrt::Ez::PhiEdit::implementation
+{
+    struct App : AppT<App>
+    {
+        App();
+
+        void OnLaunched(
+            winrt::Windows::ApplicationModel::Activation::LaunchActivatedEventArgs const& args);
+
+    private:
+        winrt::Windows::UI::Xaml::Window m_window{ nullptr };
+    };
+}
+
+namespace winrt::Ez::PhiEdit::factory_implementation
+{
+    struct App : AppT<App, implementation::App>
+    {
+    };
+}
