@@ -171,8 +171,8 @@ namespace Ez::PhiEdit::Core
                 if(event.startTime>event.endTime)continue;
                 double sx,sy,ex,ey;
                 if(formatVersion==1){
-                    sx=std::floor(event.start/1000.0);sy=std::fmod(event.start,1000.0);
-                    ex=std::floor(event.end/1000.0);ey=std::fmod(event.end,1000.0);
+                    sx=(event.start-std::fmod(event.start,1000.0))/1000.0;sy=std::fmod(event.start,1000.0);
+                    ex=(event.end-std::fmod(event.end,1000.0))/1000.0;ey=std::fmod(event.end,1000.0);
                     sx=sx*RpeWidth/880.0-RpeWidth/2.0;ex=ex*RpeWidth/880.0-RpeWidth/2.0;
                     sy=sy*RpeHeight/520.0-RpeHeight/2.0;ey=ey*RpeHeight/520.0-RpeHeight/2.0;
                 }else{
@@ -199,6 +199,7 @@ namespace Ez::PhiEdit::Core
             for(auto const&note:source.notesAbove)line.notes.push_back(ConvertNote(note,NoteAbove::Above,secondsPerUnit,globalBpm,lineIndex,line.notes.size()));
             for(auto const&note:source.notesBelow)line.notes.push_back(ConvertNote(note,NoteAbove::Below,secondsPerUnit,globalBpm,lineIndex,line.notes.size()));
             std::stable_sort(line.notes.begin(),line.notes.end(),[](auto const&a,auto const&b){return CompareBeats(a.startTime,b.startTime)<0;});
+            for(std::size_t i=0;i<line.notes.size();++i)line.notes[i].noteNumber=static_cast<std::int32_t>(i);
             return line;
         }
         static BlockArea ConvertBlockArea(OfficialBlockArea const& source,double globalBpm,std::size_t index,std::set<std::int32_t>& unknown)
@@ -256,7 +257,9 @@ namespace Ez::PhiEdit::Core
         [[nodiscard]] static OfficialConvertResult Convert(OfficialChart const& official,OfficialConvertOptions const& options={})
         {
             OfficialConvertResult result;
-            const double globalBpm=PickGlobalBpm(official);\n            std::int32_t formatVersion=official.formatVersion;\n            if(formatVersion!=1&&formatVersion!=3){result.errorMessages.push_back("不支持的官方 formatVersion："+std::to_string(formatVersion)+"，已按 3 解析移动事件。");formatVersion=3;}
+            const double globalBpm=PickGlobalBpm(official);
+            std::int32_t formatVersion=official.formatVersion;
+            if(formatVersion!=1&&formatVersion!=3){result.errorMessages.push_back("不支持的官方 formatVersion："+std::to_string(formatVersion)+"，已按 3 解析移动事件。");formatVersion=3;}
             if(official.judgeLineList.empty())result.errorMessages.push_back("官方谱面中没有任何判定线，转换后的谱面将没有判定线。");
             result.chart.BPMList={{globalBpm,ZeroBeats}};
             result.chart.META.name=options.meta.name.empty()?"unknown":options.meta.name;

@@ -77,7 +77,7 @@ int main(){
  OfficialBlockArea officialArea; officialArea.bottomLeftPercentage={0.1,0.2}; officialArea.topRightPercentage={0.9,0.8};
  officialArea.appearTime=0; officialArea.enableTime=0.1; officialArea.disableTime=1.5; officialArea.disappearTime=2; officialArea.isSubtract=true;
  officialArea.moveEvents.push_back({{0.5,0.5},0,0,0}); officialArea.moveEvents.push_back({{0.75,0.75},1,0,0});
- officialArea.scaleEvents.push_back({{0.5,0.5},0,0,0,{1,1}}); officialArea.scaleEvents.push_back({{0.5,0.5},1,13,13,{2,2}});
+ officialArea.scaleEvents.push_back({{0.5,0.5},0,13,13,{1,1}}); officialArea.scaleEvents.push_back({{0.5,0.5},1,0,0,{2,2}}); officialArea.scaleEvents.push_back({{0.5,0.5},2,0,0,{3,3}});
  officialArea.rotateEvents.push_back({{0.5,0.5},0,0,0}); officialArea.rotateEvents.push_back({{0.5,0.5},1,0,90});
  officialSource.blockAreaList.push_back(officialArea);
  OfficialConvertOptions convertOptions; convertOptions.version="0.2.2"; convertOptions.meta.name="Converted";
@@ -96,7 +96,7 @@ int main(){
  assert(convertedLine.eventLayers.front().alphaEvents.front().start==255);
  assert(converted.chart.blockAreaList.size()==1); auto const&convertedArea=converted.chart.blockAreaList.front();
  assert(convertedArea.isInvert); assert(convertedArea.activeIntervals.size()==1);
- assert(convertedArea.moveXEvents.size()==2); assert(convertedArea.scaleXEvents.size()==2);
+ assert(convertedArea.moveXEvents.size()==2); assert(convertedArea.scaleXEvents.size()==3);
  assert(convertedArea.scaleXEvents.front().transformStart.has_value());
  assert(convertedArea.scaleXEvents.front().transformEnd.has_value());
 

@@ -1,5 +1,0 @@
-<Project>
-  <!-- C++ .vcxproj projects need explicit imports for NuGet-generated PackageReference props. -->
-  <Import Project="$(MSBuildProjectExtensionsPath)$(MSBuildProjectFile).*.props"
-          Condition="Exists('$(MSBuildProjectExtensionsPath)$(MSBuildProjectFile).nuget.g.props')" />
-</Project>

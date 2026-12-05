@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <ProjectCapability Include="PackageReferences" />
   </ItemGroup>
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -23,12 +22,6 @@
     <WindowsTargetPlatformMinVersion>10.0.17763.0</WindowsTargetPlatformMinVersion>
     <ApplicationType>Windows Store</ApplicationType>
     <ApplicationTypeRevision>10.0</ApplicationTypeRevision>
-    <TargetFrameworks>UAP,Version=v10.0</TargetFrameworks>
-    <TargetFrameworkMoniker>UAP,Version=v10.0</TargetFrameworkMoniker>
-    <TargetFrameworkIdentifier>UAP</TargetFrameworkIdentifier>
-    <TargetFrameworkVersion>v10.0</TargetFrameworkVersion>
-    <TargetFrameworks>UAP,Version=v10.0</TargetFrameworks>
-    <TargetFramework>UAP,Version=v10.0</TargetFramework>
     <TargetPlatformIdentifier>UAP</TargetPlatformIdentifier>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -102,6 +95,7 @@
     <ClInclude Include="Core\History.h" />
     <ClInclude Include="Core\EventEmitter.h" />
     <ClInclude Include="Core\OfficialModel.h" />
+    <ClInclude Include="Core\OfficialConverter.h" />
     <ClInclude Include="Core\BlockAreaGeometry.h" />
     <ClInclude Include="Core\Validation.h" />
     <ClInclude Include="Core\Selection.h" />
