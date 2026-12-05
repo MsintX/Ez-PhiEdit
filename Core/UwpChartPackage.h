@@ -1,5 +1,6 @@
 #pragma once
 // RPE package resource indexing and metadata resolution for UWP.
+#include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Data.Json.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Storage.h>

@@ -2,6 +2,7 @@
 // Ported from PhiEdit-2573 src/models/rpe/{chart,chartMeta,note,event,eventLayer,judgeLine,blockArea}.ts
 // Copyright (c) 2025 程序小袁_2573. Licensed under the MIT License.
 #include "Easing.h"
+#include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Data.Json.h>
 #include <algorithm>
 #include <array>
