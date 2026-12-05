@@ -151,6 +151,29 @@ namespace winrt::Ez::PhiEdit::implementation
             overlay.Fill(SolidColorBrush(Windows::UI::Color{255,0,0,0}));overlay.Opacity(0.58);
             ChartCanvas().Children().Append(overlay);
         }
+        if(m_document.root&&m_document.root.HasKey(L"blockAreaList")){
+            auto toSeconds=[&](Windows::Data::Json::JsonArray const&tuple){
+                if(tuple.Size()!=3)return 0.0;
+                auto b=Ez::PhiEdit::Core::NormalizeBeats({
+                    static_cast<std::int64_t>(tuple.GetAt(0).GetNumber()),
+                    static_cast<std::int64_t>(tuple.GetAt(1).GetNumber()),
+                    static_cast<std::int64_t>(tuple.GetAt(2).GetNumber())});
+                return Ez::PhiEdit::Core::BeatsToSeconds(m_coreChart.BPMList,b);
+            };
+            Ez::PhiEdit::Core::Polygon viewport;
+            viewport.points={{-675,-450},{675,-450},{675,450},{-675,450}};
+            auto mask=Ez::PhiEdit::Uwp::EvaluateBlockAreaMaskAtTime(
+                m_document.root.GetNamedArray(L"blockAreaList"),currentSeconds,toSeconds,viewport);
+            for(auto const&polygon:mask){
+                Windows::UI::Xaml::Shapes::Polygon shape;
+                Windows::UI::Xaml::Media::PointCollection points;
+                for(auto const&point:polygon.points)
+                    points.Append(Windows::Foundation::Point{width*0.5+point.x*width/1350.0,height*0.5-point.y*height/900.0});
+                shape.Points(points);shape.Fill(SolidColorBrush(Windows::UI::Color{34,85,125,245}));
+                shape.Stroke(SolidColorBrush(Windows::UI::Color{115,110,150,255}));shape.StrokeThickness(1.25);
+                shape.IsHitTestVisible(false);ChartCanvas().Children().Append(shape);
+            }
+        }
         auto yForBeat=[&](double beat){return height-30.0-(height-70.0)*(beat/16.0);};
         auto eventValue=[&](JsonObject const& line,wchar_t const* key,double beat,double fallback){
             if(!line.HasKey(L"eventLayers")||line.GetNamedArray(L"eventLayers").Size()==0)return fallback;
