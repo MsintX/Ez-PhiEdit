@@ -51,7 +51,9 @@ RPE 模型与可移植算法迁移自 [PhiEdit-2573](https://github.com/Chengxux
 
 ## UWP 平台迁移进度
 
-- 已开始将 Electron 文件对话框与 Node.js 文件读写迁移为 UWP `FileOpenPicker`、`FileSavePicker` 和 `Windows.Storage.FileIO`。
+- 已将 Electron 文件对话框与 Node.js 文件读写迁移为 UWP `FileOpenPicker`、`FileSavePicker` 和 `Windows.Storage.FileIO`。
+- 已接入 UWP `MediaPlayer` / `MediaPlayerElement`，支持选择本地音频并独立试听。
 - 当前可选择并解析 RPE JSON，检查核心顶层字段，显示谱面元数据与 BPM / 判定线 / 噪域数量，并将原始 JSON 保存到用户选择的位置。
 - 目前保存的是原始 JSON 文本，不代表已完成 RPE 模型反序列化、编辑或重新序列化；导入 ZIP 谱包、资源管理、音频播放和渲染仍未完成。
-- UWP 文件选择器与页面交互尚未经过 Visual Studio 实机编译验证。
+- 当前音频试听尚未与谱面偏移、时间轴和自动播放同步。
+- UWP 文件选择器、MediaPlayer 与页面交互尚未经过 Visual Studio 实机编译验证。

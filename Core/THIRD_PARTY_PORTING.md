@@ -16,7 +16,7 @@ The files in this directory are a C++ port/reimplementation, not a byte-for-byte
 | JSON 解析入口 | `Windows.Data.Json.JsonObject` | 已做顶层字段检查与摘要读取 |
 | Electron 用户数据目录 | `ApplicationData.Current.LocalFolder` / `LocalSettings` | 待迁移 |
 | JSZip 谱包导入导出 | UWP ZIP API / `System.IO.Compression` 可用性评估 | 待迁移 |
-| HTML Audio / WebAudio | `MediaPlayer` / `MediaPlayerElement` | 待迁移 |
+| HTML Audio / WebAudio | `MediaPlayer` / `MediaPlayerElement` | 已接入本地音频选择与独立试听；同步、音效与混音待迁移 |
 | Canvas 2D | Win2D 或 Direct2D | 待实现 |
 | WebGL Shader | Direct3D / HLSL | 待实现 |
 | Electron 主进程与 preload | UWP 页面、服务层与 WinRT API | 不直接移植，逐项重写 |
