@@ -110,3 +110,5 @@ RPE 加载现在会对缺失的常见顶层字段、META 字段、判定线属�
 These are core migration modules. Their existence does not imply the XAML renderer, pointer gesture pipeline, texture/shader system or all gameplay effects are fully integrated yet.
 
 - CI 增加 miniz ZIP 写入/读取往返测试，验证压缩库本身可用，而不只检查 UWP 包装层接口。
+
+- 噪域任意多边形并集、交集、差集与异或运算现通过 Clipper2 C++ 引擎提供，坐标以 1e-6 精度量化；原有快速凸多边形相交工具仍保留用于简单检测。

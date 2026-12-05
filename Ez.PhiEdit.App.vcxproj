@@ -107,6 +107,10 @@
     <ClInclude Include="Core\JudgeLineTransform.h" />
     <ClInclude Include="Core\RpeSchema.h" />
     <ClInclude Include="Core\UwpBlockAreaGeometry.h" />
+    <ClInclude Include="Core\PolygonBoolean.h" />
+    <ClInclude Include="ThirdParty\Clipper2\clipper2\clipper.version.h" />
+    <ClInclude Include="ThirdParty\Clipper2\clipper2\clipper.engine.h" />
+    <ClInclude Include="ThirdParty\Clipper2\clipper2\clipper.core.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
@@ -116,6 +120,7 @@
     <ClCompile Include="ThirdParty\miniz\miniz_tinfl.c" />
     <ClCompile Include="ThirdParty\miniz\miniz_tdef.c" />
     <ClCompile Include="ThirdParty\miniz\miniz.c" />
+    <ClCompile Include="ThirdParty\Clipper2\clipper.engine.cpp" />
   </ItemGroup>
   <ItemGroup>
     <AppxManifest Include="Package.appxmanifest" />
