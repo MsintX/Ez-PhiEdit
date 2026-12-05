@@ -9,7 +9,6 @@
   <!-- CppWinRT 2.0.240405 quotes a directory ending in a backslash before appending cppwinrt. -->
   <PropertyGroup Condition="'$(CppWinRTPackageDir)' != ''">
     <CppWinRTPackage>true</CppWinRTPackage>
-    <CppWinRTPackageDir>$([System.IO.Path]::GetFullPath('$(CppWinRTPackageDir)../../'))</CppWinRTPackageDir>
-    <CppWinRTPath>$(CppWinRTPackageDir)bin\\</CppWinRTPath>
+    <CppWinRTPath>$(CppWinRTPackageDir)bin/</CppWinRTPath>
   </PropertyGroup>
 </Project>
