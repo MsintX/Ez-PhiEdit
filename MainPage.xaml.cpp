@@ -16,6 +16,7 @@
 #include <sstream>
 #include <limits>
 #include <cstdlib>
+#include <cwchar>
 
 using namespace winrt;
 using namespace Windows::Data::Json;
@@ -105,15 +106,32 @@ namespace winrt::Ez::PhiEdit::implementation
         ChartCanvas().Children().Clear();
         const double width=std::max(ChartCanvas().ActualWidth(),200.0);
         const double height=std::max(ChartCanvas().ActualHeight(),200.0);
+        const double beatNow=m_document.root?m_document.BeatAtSeconds(CurrentSeconds()):0.0;
         auto addLine=[&](double x1,double y1,double x2,double y2,Windows::UI::Color color,double thickness){
-            Line shape; shape.X1(x1);shape.Y1(y1);shape.X2(x2);shape.Y2(y2);
+            Line shape;shape.X1(x1);shape.Y1(y1);shape.X2(x2);shape.Y2(y2);
             shape.Stroke(SolidColorBrush(color));shape.StrokeThickness(thickness);
             ChartCanvas().Children().Append(shape);
         };
-        const double judgeY=height*0.78;
-        addLine(12,judgeY,width-12,judgeY,Windows::UI::Colors::White(),2.0);
+        auto yForBeat=[&](double beat){return height-30.0-(height-70.0)*(beat/16.0);};
+        auto eventValue=[&](JsonObject const& line,wchar_t const* key,double beat,double fallback){
+            if(!line.HasKey(L"eventLayers")||line.GetNamedArray(L"eventLayers").Size()==0)return fallback;
+            auto layer=line.GetNamedArray(L"eventLayers").GetAt(0).GetObject();
+            if(!layer.HasKey(key))return fallback;
+            auto events=layer.GetNamedArray(key);double value=fallback;
+            for(std::uint32_t i=0;i<events.Size();++i){
+                auto ev=events.GetAt(i).GetObject();
+                if(ev.HasKey(L"isDisabled")&&ev.GetNamedBoolean(L"isDisabled"))continue;
+                double a=Ez::PhiEdit::Uwp::ChartDocument::BeatValue(ev.GetNamedArray(L"startTime"));
+                double b=Ez::PhiEdit::Uwp::ChartDocument::BeatValue(ev.GetNamedArray(L"endTime"));
+                double from=ev.GetNamedNumber(L"start"),to=ev.GetNamedNumber(L"end");
+                if(beat<a)break;
+                if(beat>=b)value=to;
+                else {double t=b>a?(beat-a)/(b-a):1.0;value=from+(to-from)*std::clamp(t,0.0,1.0);break;}
+            }
+            return value;
+        };
         for(int beat=0;beat<=16;++beat){
-            const double y=height-30.0-(height-70.0)*(beat/16.0);
+            const double y=yForBeat(beat);
             addLine(12,y,width-12,y,Windows::UI::Color{255,65,73,83},beat%4==0?1.0:0.5);
             TextBlock label;label.Text(to_hstring(beat));label.Foreground(SolidColorBrush(Windows::UI::Color{255,160,170,180}));
             Canvas::SetLeft(label,2);Canvas::SetTop(label,y-9);ChartCanvas().Children().Append(label);
@@ -122,30 +140,66 @@ namespace winrt::Ez::PhiEdit::implementation
             auto lines=m_document.Lines();
             for(std::uint32_t li=0;li<lines.Size();++li){
                 auto line=lines.GetAt(li).GetObject();
-                if(!line.HasKey(L"notes")||line.GetNamedValue(L"notes").ValueType()!=JsonValueType::Array) continue;
+                const double laneX=width*0.5+(static_cast<double>(li)-(lines.Size()-1)*0.5)*std::min(32.0,width*0.045);
+                const double mx=eventValue(line,L"moveXEvents",beatNow,0.0);
+                const double my=eventValue(line,L"moveYEvents",beatNow,0.0);
+                const double rot=eventValue(line,L"rotateEvents",beatNow,0.0)*3.141592653589793/180.0;
+                const double cx=laneX+mx*width*0.22,cy=height*0.78-my*height*0.18,half=width*0.38;
+                addLine(cx-std::cos(rot)*half,cy-std::sin(rot)*half,cx+std::cos(rot)*half,cy+std::sin(rot)*half,
+                    li==static_cast<std::uint32_t>(m_selectedLine)?Windows::UI::Colors::Orange():Windows::UI::Colors::White(),2.0);
+                if(line.HasKey(L"extended")&&line.GetNamedValue(L"extended").ValueType()==JsonValueType::Object){
+                    auto ext=line.GetNamedObject(L"extended");
+                    for(auto key:{L"scaleXEvents",L"scaleYEvents",L"colorEvents",L"paintEvents",L"textEvents"}){
+                        if(!ext.HasKey(key))continue;
+                        auto events=ext.GetNamedArray(key);
+                        for(std::uint32_t ei=0;ei<events.Size();++ei){
+                            auto ev=events.GetAt(ei).GetObject();if(!ev.HasKey(L"startTime"))continue;
+                            double eb=Ez::PhiEdit::Uwp::ChartDocument::BeatValue(ev.GetNamedArray(L"startTime"));
+                            Ellipse marker;marker.Width(5);marker.Height(5);marker.Fill(SolidColorBrush(Windows::UI::Color{255,255,190,80}));
+                            Canvas::SetLeft(marker,width*0.5+(eb/16.0-0.5)*width*0.9-2.5);
+                            Canvas::SetTop(marker,18+li*7);ChartCanvas().Children().Append(marker);
+                        }
+                    }
+                }
+                if(!line.HasKey(L"notes")||line.GetNamedValue(L"notes").ValueType()!=JsonValueType::Array)continue;
                 auto notes=line.GetNamedArray(L"notes");
                 for(std::uint32_t ni=0;ni<notes.Size();++ni){
-                    auto note=notes.GetAt(ni).GetObject();
-                    if(!note.HasKey(L"startTime")) continue;
-                    auto time=note.GetNamedArray(L"startTime");
-                    if(time.Size()!=3) continue;
-                    const double beat=Ez::PhiEdit::Uwp::ChartDocument::BeatValue(time);
-                    const double px=note.HasKey(L"positionX")?note.GetNamedNumber(L"positionX"):0.0;
-                    const double x=width*0.5+std::clamp(px,-1.0,1.0)*width*0.42;
-                    const double y=height-30.0-(height-70.0)*(beat/16.0);
-                    if(y<0||y>height) continue;
-                    Ellipse dot;dot.Width(12);dot.Height(12);
-                    dot.Fill(SolidColorBrush(li==static_cast<std::uint32_t>(m_selectedLine)&&ni==static_cast<std::uint32_t>(m_selectedNote)
-                        ?Windows::UI::Colors::Orange:Windows::UI::Color{255,74,190,255}));
-                    dot.Stroke(SolidColorBrush(Windows::UI::Colors::White()));dot.StrokeThickness(1);
-                    Canvas::SetLeft(dot,x-6);Canvas::SetTop(dot,y-6);ChartCanvas().Children().Append(dot);
+                    auto note=notes.GetAt(ni).GetObject();if(!note.HasKey(L"startTime"))continue;
+                    double nb=Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"startTime"));
+                    double endBeat=note.HasKey(L"endTime")?Ez::PhiEdit::Uwp::ChartDocument::BeatValue(note.GetNamedArray(L"endTime")):nb;
+                    double px=note.HasKey(L"positionX")?note.GetNamedNumber(L"positionX"):0.0;
+                    double x=cx+std::clamp(px,-1.0,1.0)*width*0.38,y=yForBeat(nb);
+                    if(y<-40||y>height+40)continue;
+                    int type=note.HasKey(L"type")?static_cast<int>(note.GetNamedNumber(L"type")):1;
+                    bool selected=li==static_cast<std::uint32_t>(m_selectedLine)&&ni==static_cast<std::uint32_t>(m_selectedNote);
+                    Windows::UI::Color color=type==2?Windows::UI::Color{255,80,210,170}:type==3?Windows::UI::Color{255,255,170,70}:type==4?Windows::UI::Color{255,100,170,255}:Windows::UI::Color{255,74,190,255};
+                    if(selected)color=Windows::UI::Colors::Orange();
+                    double size=std::clamp(note.HasKey(L"size")?note.GetNamedNumber(L"size"):1.0,0.25,4.0)*12.0;
+                    if(type==2){
+                        Rectangle hold;hold.Width(size);hold.Height(std::max(8.0,std::abs(yForBeat(endBeat)-y)));
+                        hold.Fill(SolidColorBrush(color));hold.Opacity(0.65);
+                        Canvas::SetLeft(hold,x-size/2);Canvas::SetTop(hold,std::min(y,yForBeat(endBeat)));ChartCanvas().Children().Append(hold);
+                    }
+                    Ellipse dot;dot.Width(size);dot.Height(size);dot.Fill(SolidColorBrush(color));
+                    dot.Stroke(SolidColorBrush(Windows::UI::Colors::White()));dot.StrokeThickness(selected?2.0:1.0);
+                    Canvas::SetLeft(dot,x-size/2);Canvas::SetTop(dot,y-size/2);ChartCanvas().Children().Append(dot);
+                }
+            }
+            if(m_document.root.HasKey(L"blockAreaList")){
+                auto areas=m_document.root.GetNamedArray(L"blockAreaList");
+                for(std::uint32_t i=0;i<areas.Size();++i){
+                    auto area=areas.GetAt(i).GetObject();if(!area.HasKey(L"bottomLeft")||!area.HasKey(L"topRight"))continue;
+                    auto bl=area.GetNamedObject(L"bottomLeft"),tr=area.GetNamedObject(L"topRight");
+                    double left=width*0.5+bl.GetNamedNumber(L"x")*width*0.4,right=width*0.5+tr.GetNamedNumber(L"x")*width*0.4;
+                    double top=height*0.78-tr.GetNamedNumber(L"y")*height*0.25,bottom=height*0.78-bl.GetNamedNumber(L"y")*height*0.25;
+                    Rectangle areaShape;areaShape.Width(std::max(1.0,std::abs(right-left)));areaShape.Height(std::max(1.0,std::abs(bottom-top)));
+                    areaShape.Stroke(SolidColorBrush(Windows::UI::Color{180,220,90,210}));areaShape.StrokeThickness(1.5);
+                    areaShape.Fill(SolidColorBrush(Windows::UI::Color{35,220,90,210}));
+                    Canvas::SetLeft(areaShape,std::min(left,right));Canvas::SetTop(areaShape,std::min(top,bottom));ChartCanvas().Children().Append(areaShape);
                 }
             }
         }
-        const double seconds=CurrentSeconds();
-        const double beat=m_document.root?m_document.BeatAtSeconds(seconds):0.0;
-        const double playY=height-30.0-(height-70.0)*(beat/16.0);
-        addLine(12,playY,width-12,playY,Windows::UI::Colors::Orange(),1.5);
+        addLine(12,yForBeat(beatNow),width-12,yForBeat(beatNow),Windows::UI::Colors::Orange(),1.5);
     }
 
     double MainPage::CurrentSeconds() const
@@ -159,6 +213,8 @@ namespace winrt::Ez::PhiEdit::implementation
         if(!m_audioPlayer) return;
         const double seconds=CurrentSeconds();
         m_loading=true;
+        if(m_audioPlayer && m_audioPlayer.PlaybackSession().NaturalDuration().count()>0)
+            TimelineSlider().Maximum(std::max(1.0,m_audioPlayer.PlaybackSession().NaturalDuration().count()/10000000.0));
         TimelineSlider().Value(seconds);
         m_loading=false;
         TimeText().Text(FormatTime(seconds));PlaybackText().Text(FormatTime(seconds));
@@ -211,8 +267,8 @@ namespace winrt::Ez::PhiEdit::implementation
         try{
             auto local=ApplicationData::Current().LocalFolder();
             auto target=co_await local.CreateFolderAsync(L"PhiEditResources",CreationCollisionOption::OpenIfExists);
-            auto files=co_await folder.GetFilesAsync();std::uint32_t copied=0;
-            for(auto const& file:files){co_await file.CopyAsync(target,file.Name(),NameCollisionOption::ReplaceExisting);++copied;}
+            co_await Ez::PhiEdit::Uwp::ResourcePackage::CopyFolderRecursiveAsync(folder,target);
+            auto files=co_await target.GetFilesAsync();std::uint32_t copied=files.Size();
             ResourceText().Text(L"资源："+to_hstring(copied)+L" 个文件（已复制到应用本地资源目录）");
             SetStatus(L"资源导入完成",L"已导入所选文件夹的顶层文件；子目录和 ZIP 谱包暂未处理。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
         }catch(hresult_error const&e){SetStatus(L"资源导入失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
@@ -253,7 +309,7 @@ namespace winrt::Ez::PhiEdit::implementation
             NoteEndBox().Text(to_hstring(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(selected.GetNamedArray(L"endTime"))));
             NoteTypeBox().SelectedIndex(static_cast<int>(selected.GetNamedNumber(L"type"))-1);
             RenderChart();return;}
-        PushHistory();m_document.AddNote(0,beat,px,m_noteTool,1.0);m_selectedLine=0;
+        m_document.AddNote(0,beat,px,m_noteTool,1.0);PushHistory();m_selectedLine=0;
         m_selectedNote=static_cast<std::int32_t>(m_document.Lines().GetAt(0).GetObject().GetNamedArray(L"notes").Size()-1);
         SelectionText().Text(L"新建 Tap · "+to_hstring(beat)+L" 拍");
         UpdateSummary();RenderChart();
@@ -266,13 +322,13 @@ namespace winrt::Ez::PhiEdit::implementation
         try{
             auto number=[](hstring const& text,double fallback){ wchar_t* end=nullptr; double v=std::wcstod(text.c_str(),&end); return end==text.c_str()?fallback:v; };
             double start=number(NoteStartBox().Text(),0),end=number(NoteEndBox().Text(),start);
-            PushHistory();
             m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"positionX",number(NotePositionBox().Text(),0));
             m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"size",number(NoteSizeBox().Text(),1));
             m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"alpha",number(NoteAlphaBox().Text(),255));
             m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"speed",number(NoteSpeedBox().Text(),1));
             m_document.SetNoteNumber(m_selectedLine,m_selectedNote,L"type",NoteTypeBox().SelectedIndex()+1);
             m_document.SetNoteTime(m_selectedLine,m_selectedNote,start,end);
+            PushHistory();
             UpdateSummary();RenderChart();SetStatus(L"音符属性已更新",L"已应用所选音符的类型、位置、大小、透明度、速度和时间。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
         }catch(hresult_error const&e){SetStatus(L"属性更新失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
     }
@@ -295,18 +351,18 @@ namespace winrt::Ez::PhiEdit::implementation
             double end=Ez::PhiEdit::Uwp::ChartDocument::BeatValue(copy.GetNamedArray(L"endTime"))+0.25;
             copy.Insert(L"startTime",Ez::PhiEdit::Uwp::ChartDocument::MakeTime(start));
             copy.Insert(L"endTime",Ez::PhiEdit::Uwp::ChartDocument::MakeTime(end));
-            PushHistory();notes.Append(copy);line.Insert(L"notes",notes);lines.SetAt(m_selectedLine,line);m_document.root.Insert(L"judgeLineList",lines);
+            notes.Append(copy);line.Insert(L"notes",notes);lines.SetAt(m_selectedLine,line);m_document.root.Insert(L"judgeLineList",lines);PushHistory();
             m_selectedNote=static_cast<std::int32_t>(notes.Size()-1);UpdateSummary();RenderChart();
         }catch(hresult_error const&e){SetStatus(L"粘贴失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
     }
 
     void MainPage::AddJudgeLine_Click(IInspectable const&,RoutedEventArgs const&)
-    {PushHistory();m_document.AddJudgeLine();UpdateSummary();RenderChart();SetStatus(L"判定线已添加",L"已创建包含四个基础事件层的判定线。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);}
+    {m_document.AddJudgeLine();PushHistory();UpdateSummary();RenderChart();SetStatus(L"判定线已添加",L"已创建包含四个基础事件层的判定线。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);}
 
     void MainPage::RemoveJudgeLine_Click(IInspectable const&,RoutedEventArgs const&)
     {
         if(m_selectedLine<0)return;
-        PushHistory();m_document.RemoveJudgeLine(m_selectedLine);m_selectedLine=-1;m_selectedNote=-1;
+        m_document.RemoveJudgeLine(m_selectedLine);PushHistory();m_selectedLine=-1;m_selectedNote=-1;
         SelectionText().Text(L"无");UpdateSummary();RenderChart();
     }
 
@@ -315,7 +371,6 @@ namespace winrt::Ez::PhiEdit::implementation
         if(!m_document.root)return;
         auto line=m_selectedLine>=0?m_selectedLine:0;
         double beat=m_document.BeatAtSeconds(CurrentSeconds());
-        PushHistory();
         try{
             m_document.AddNumberEvent(line,0,L"moveX",beat,beat+4,-0.2,0.2,1);
             m_document.AddNumberEvent(line,0,L"moveY",beat,beat+4,0,0.15,1);
@@ -324,6 +379,7 @@ namespace winrt::Ez::PhiEdit::implementation
             m_document.AddNumberEvent(line,0,L"speed",beat,beat+4,10,10,1);
             m_document.AddNumberEvent(line,0,L"scaleX",beat,beat+4,1,1.2,1);
             m_document.AddNumberEvent(line,0,L"scaleY",beat,beat+4,1,1.2,1);
+            PushHistory();
             UpdateSummary();RenderChart();
             SetStatus(L"事件组已添加",L"已在当前拍附近创建基础与扩展数值事件示例；可继续在 JSON 中精调事件。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
         }catch(hresult_error const&e){SetStatus(L"事件创建失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
@@ -332,7 +388,7 @@ namespace winrt::Ez::PhiEdit::implementation
     void MainPage::AddBlockArea_Click(IInspectable const&,RoutedEventArgs const&)
     {
         double beat=m_document.root?m_document.BeatAtSeconds(CurrentSeconds()):0;
-        PushHistory();m_document.AddBlockArea(beat,beat+4,-0.5,-0.5,0.5,0.5);UpdateSummary();RenderChart();
+        m_document.AddBlockArea(beat,beat+4,-0.5,-0.5,0.5,0.5);PushHistory();UpdateSummary();RenderChart();
     }
 
     void MainPage::ValidateChart_Click(IInspectable const&,RoutedEventArgs const&)
@@ -347,14 +403,14 @@ namespace winrt::Ez::PhiEdit::implementation
         wchar_t* end=nullptr;double bpm=std::wcstod(BpmInputBox().Text().c_str(),&end);
         if(end==BpmInputBox().Text().c_str()||bpm<=0){SetStatus(L"BPM 无效",L"请输入大于 0 的 BPM 数值。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Warning);return;}
         double beat=m_document.root?m_document.BeatAtSeconds(CurrentSeconds()):0;
-        try{PushHistory();m_document.AddBpm(beat,bpm);UpdateSummary();RenderChart();SetStatus(L"BPM 已添加",L"新 BPM 节点已插入并按拍数排序。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);}
+        try{m_document.AddBpm(beat,bpm);PushHistory();UpdateSummary();RenderChart();SetStatus(L"BPM 已添加",L"新 BPM 节点已插入并按拍数排序。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);}
         catch(hresult_error const&e){SetStatus(L"BPM 添加失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
     }
 
     void MainPage::DeleteNote_Click(IInspectable const&,RoutedEventArgs const&)
     {
         if(m_selectedLine<0||m_selectedNote<0)return;
-        PushHistory();m_document.RemoveNote(m_selectedLine,m_selectedNote);
+        m_document.RemoveNote(m_selectedLine,m_selectedNote);PushHistory();
         m_selectedLine=-1;m_selectedNote=-1;SelectionText().Text(L"无");UpdateSummary();RenderChart();
     }
     void MainPage::Undo_Click(IInspectable const&,RoutedEventArgs const&)

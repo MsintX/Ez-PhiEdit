@@ -29,3 +29,8 @@ The files in this directory are a C++ port/reimplementation, not a byte-for-byte
 The first application-layer pass adds a WinRT JSON document adapter, folder-based resource import, XAML Canvas chart preview/editing, basic note selection/deletion/history, and MediaPlayer timeline synchronization with a simplified judgement probe. These are functional first-pass replacements, not full equivalents of the upstream managers or renderer.
 
 ZIP package handling is not implemented: the UWP folder importer copies only top-level files. Full recursive resource indexing, ZIP central-directory handling, complete RPE object validation/serialization, event-driven judge-line transforms, Direct3D shaders, and autoplay remain future work.
+
+
+## Second UWP editor pass
+
+The UWP editor now exposes note-type and note-property editing, an internal note clipboard, judge-line creation/removal with father-index repair, BPM insertion, basic event creation, block-area creation, structural validation, and event-driven lane preview. Resource folder import now recursively copies nested directories. The editor still does not implement ZIP extraction, the complete upstream rendering pipeline, exact easing/Bezier event rendering, shader execution, full judgement/autoplay, or full polygon-clipping operations.

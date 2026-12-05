@@ -8,11 +8,27 @@
 #include <functional>
 #include <string>
 #include <vector>
+#include <functional>
+#include <winrt/Windows.Foundation.h>
 
 namespace Ez::PhiEdit::Uwp
 {
     struct ResourcePackage final
     {
+        static Windows::Foundation::IAsyncAction CopyFolderRecursiveAsync(
+            Windows::Storage::StorageFolder const& source,
+            Windows::Storage::StorageFolder const& destination)
+        {
+            auto files = co_await source.GetFilesAsync();
+            for (auto const& file : files)
+                co_await file.CopyAsync(destination, file.Name(), Windows::Storage::NameCollisionOption::ReplaceExisting);
+            auto folders = co_await source.GetFoldersAsync();
+            for (auto const& folder : folders)
+            {
+                auto child = co_await destination.CreateFolderAsync(folder.Name(), Windows::Storage::CreationCollisionOption::OpenIfExists);
+                co_await CopyFolderRecursiveAsync(folder, child);
+            }
+        }
         Windows::Storage::StorageFolder chartFolder{ nullptr };
         Windows::Storage::StorageFolder assetsFolder{ nullptr };
         std::vector<Windows::Storage::StorageFile> importedFiles;
@@ -31,14 +47,9 @@ namespace Ez::PhiEdit::Uwp
             assetsFolder = co_await local.CreateFolderAsync(
                 L"PhiEditResources", Windows::Storage::CreationCollisionOption::OpenIfExists);
             importedFiles.clear();
-            auto files = co_await source.GetFilesAsync();
-            for (auto const& file : files)
-            {
-                auto copy = co_await file.CopyAsync(
-                    assetsFolder, file.Name(),
-                    Windows::Storage::NameCollisionOption::ReplaceExisting);
-                importedFiles.push_back(copy);
-            }
+            co_await CopyFolderRecursiveAsync(source, assetsFolder);
+            auto files = co_await assetsFolder.GetFilesAsync();
+            for (auto const& file : files) importedFiles.push_back(file);
             chartFolder = source;
             completed(source, static_cast<std::uint32_t>(importedFiles.size()));
         }
