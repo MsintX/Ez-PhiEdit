@@ -1,6 +1,7 @@
 #pragma once
 #include "BlockAreaGeometry.h"
 #include "RpeSchema.h"
+#include "PolygonBoolean.h"
 #include <functional>
 #include <vector>
 #include <winrt/Windows.Data.Json.h>
@@ -71,4 +72,22 @@ namespace Ez::PhiEdit::Core
             position,rotation*Math::DegToRad,scale,sx,sy,rx);
         Polygon result;result.points.assign(corners.begin(),corners.end());return result;
     }
+    inline std::vector<Polygon> EvaluateBlockAreaMaskAtTime(
+        winrt::Windows::Data::Json::JsonArray const& areas,double seconds,
+        std::function<double(winrt::Windows::Data::Json::JsonArray const&)> const& toSeconds,
+        Polygon const& viewportBounds)
+    {
+        std::vector<Polygon> masks;
+        for(std::uint32_t i=0;i<areas.Size();++i){
+            auto area=areas.GetAt(i).GetObject();
+            if(!IsBlockAreaActiveAt(area,seconds,toSeconds))continue;
+            auto polygon=EvaluateBlockAreaAtTime(area,seconds,toSeconds);
+            if(RpeSchema::IsBool(area,L"isInvert")&&area.GetNamedBoolean(L"isInvert")){
+                auto inverse=PolygonBoolean::Difference({viewportBounds},{polygon});
+                masks.insert(masks.end(),inverse.begin(),inverse.end());
+            }else masks.push_back(std::move(polygon));
+        }
+        return PolygonBoolean::Union(masks);
+    }
+
 }

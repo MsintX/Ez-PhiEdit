@@ -227,16 +227,35 @@ namespace winrt::Ez::PhiEdit::implementation
             }
             if(m_document.root.HasKey(L"blockAreaList")){
                 auto areas=m_document.root.GetNamedArray(L"blockAreaList");
+                auto toSeconds=[&](JsonArray const&t){return m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(t));};
+                Ez::PhiEdit::Core::Polygon viewport{{{-1.25,-1.0},{1.25,-1.0},{1.25,3.2},{-1.25,3.2}}};
+                auto mask=Ez::PhiEdit::Core::EvaluateBlockAreaMaskAtTime(areas,currentSeconds,toSeconds,viewport);
+                if(!mask.empty()){
+                    Windows::UI::Xaml::Media::PathGeometry geometry;
+                    geometry.FillRule(Windows::UI::Xaml::Media::FillRule::EvenOdd);
+                    Windows::UI::Xaml::Media::PathFigureCollection figures;
+                    for(auto const&polygon:mask){
+                        if(polygon.points.size()<3)continue;
+                        Windows::UI::Xaml::Media::PathFigure figure;
+                        figure.StartPoint(Windows::Foundation::Point{static_cast<float>(width*.5+polygon.points[0].x*width*.4),static_cast<float>(height*.78-polygon.points[0].y*height*.25)});
+                        Windows::UI::Xaml::Media::PolyLineSegment segment;
+                        Windows::UI::Xaml::Media::PointCollection points;
+                        for(std::size_t pi=1;pi<polygon.points.size();++pi)points.Append(Windows::Foundation::Point{static_cast<float>(width*.5+polygon.points[pi].x*width*.4),static_cast<float>(height*.78-polygon.points[pi].y*height*.25)});
+                        segment.Points(points);figure.Segments().Append(segment);figure.IsClosed(true);figures.Append(figure);
+                    }
+                    geometry.Figures(figures);
+                    Windows::UI::Xaml::Shapes::Path maskShape;maskShape.Data(geometry);
+                    maskShape.Fill(SolidColorBrush(Windows::UI::Color{55,220,90,210}));
+                    maskShape.Stroke(SolidColorBrush(Windows::UI::Color{150,220,90,210}));maskShape.StrokeThickness(1.0);
+                    ChartCanvas().Children().Append(maskShape);
+                }
                 for(std::uint32_t i=0;i<areas.Size();++i){
-                    auto area=areas.GetAt(i).GetObject();if(!area.HasKey(L"bottomLeft")||!area.HasKey(L"topRight"))continue;
-                    auto toSeconds=[&](JsonArray const&t){return m_document.SecondsAtBeat(Ez::PhiEdit::Uwp::ChartDocument::BeatValue(t));};
-                    auto polygon=Ez::PhiEdit::Core::EvaluateBlockAreaAtTime(area,currentSeconds,toSeconds);
-                    Windows::UI::Xaml::Shapes::Polygon areaShape;Windows::UI::Xaml::Media::PointCollection points;
-                    for(auto const&v:polygon.points)points.Append(Windows::Foundation::Point{static_cast<float>(width*0.5+v.x*width*0.4),static_cast<float>(height*0.78-v.y*height*0.25)});
-                    areaShape.Points(points);areaShape.Stroke(SolidColorBrush(Windows::UI::Color{180,220,90,210}));areaShape.StrokeThickness(1.5);
-                    const bool active=Ez::PhiEdit::Core::IsBlockAreaActiveAt(area,currentSeconds,toSeconds);
-                    areaShape.Fill(SolidColorBrush(active?Windows::UI::Color{80,220,90,210}:Windows::UI::Color{20,220,90,210}));
-                    ChartCanvas().Children().Append(areaShape);
+                    auto area=areas.GetAt(i).GetObject();auto polygon=Ez::PhiEdit::Core::EvaluateBlockAreaAtTime(area,currentSeconds,toSeconds);
+                    Windows::UI::Xaml::Shapes::Polygon outline;Windows::UI::Xaml::Media::PointCollection points;
+                    for(auto const&v:polygon.points)points.Append(Windows::Foundation::Point{static_cast<float>(width*.5+v.x*width*.4),static_cast<float>(height*.78-v.y*height*.25)});
+                    outline.Points(points);outline.Fill(SolidColorBrush(Windows::UI::Color{0,220,90,210}));
+                    outline.Stroke(SolidColorBrush(Windows::UI::Color{150,220,90,210}));outline.StrokeThickness(1.0);
+                    ChartCanvas().Children().Append(outline);
                 }
             }
         }
