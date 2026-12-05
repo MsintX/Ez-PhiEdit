@@ -65,6 +65,20 @@ int main(){
  JudgementEngine judge;judge.Reset({JudgementNote{1,1.0,1.0,false}});assert(judge.HitNearest(1.0)==JudgementGrade::Perfect);assert(judge.Stats().perfect==1);
  JudgementEngine holdJudge;holdJudge.Reset({JudgementNote{2,1.0,3.0,false}});assert(holdJudge.HitNearest(1.0)==JudgementGrade::Perfect);holdJudge.Tick(2.7);assert(holdJudge.Stats().perfect==0);holdJudge.Tick(2.78);assert(holdJudge.Stats().perfect==1);
  OfficialChart official; official.BPMList.push_back({120,0}); assert(official.BPMList.size()==1);
+ Chart editChart; editChart.BPMList=bpms; editChart.judgeLineList.emplace_back(); editChart.judgeLineList.front().eventLayers.emplace_back();
+ Event<double> editEvent; editEvent.start=0;editEvent.end=1;editEvent.startTime=ToBeats(0);editEvent.endTime=ToBeats(2);
+ editChart.judgeLineList.front().eventLayers.front().moveXEvents.push_back(editEvent);
+ editChart.judgeLineList.front().extended.scaleXEvents.push_back(editEvent);
+ assert(SetSelectedEventsDisabled(editChart,{{0,0,0,EventTrack::MoveX},{0,0,0,EventTrack::ScaleX}},true)==2);
+ assert(editChart.judgeLineList.front().eventLayers.front().moveXEvents.front().isDisabled);
+ assert(ShiftSelectedEvents(editChart,{{0,0,0,EventTrack::MoveX}},1)==1);
+ assert(std::abs(editChart.judgeLineList.front().eventLayers.front().moveXEvents.front().startTime.ToDouble()-1)<1e-9);
+ assert(DeleteSelectedEvents(editChart,{{0,0,0,EventTrack::ScaleX}})==1);
+ Note duplicateNote; duplicateNote.judgeLineNumber=0;duplicateNote.startTime=ToBeats(1);duplicateNote.endTime=ToBeats(1);
+ editChart.judgeLineList.front().notes.push_back(duplicateNote);
+ auto duplicated=DuplicateNotes(editChart,{{0,0}},2,5);assert(duplicated.size()==1);
+ assert(std::abs(editChart.judgeLineList.front().notes[duplicated.front().note].positionX-5)<1e-9);
+
  OfficialChart officialSource; officialSource.formatVersion=3; officialSource.offset=0.25;
  OfficialJudgeLine officialLine; officialLine.bpm=120;
  officialLine.speedEvents.push_back({0,64,1,0});
