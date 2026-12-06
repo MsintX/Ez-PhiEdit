@@ -4,5 +4,6 @@ namespace Ez.PhiEdit
     runtimeclass App : Windows.UI.Xaml.Application
     {
         App();
+        String AppName();
     }
 }
