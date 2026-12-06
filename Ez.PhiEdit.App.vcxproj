@@ -15,7 +15,9 @@
   <PropertyGroup Label="Globals">
     <CppWinRTEnabled>true</CppWinRTEnabled>
     <ProjectGuid>{A7C61F27-98B4-4D2B-8D1A-37C4D5A17B20}</ProjectGuid>
-    <RootNamespace>Ez</RootNamespace>
+    <RootNamespace>Ez.PhiEdit</RootNamespace>
+    <XamlLanguage>CppWinRT</XamlLanguage>
+    <CppWinRTProjectLanguage>C++/WinRT</CppWinRTProjectLanguage>
     <DefaultLanguage>zh-CN</DefaultLanguage>
     <MinimumVisualStudioVersion>17.0</MinimumVisualStudioVersion>
     <WindowsTargetPlatformVersion>10.0.19041.0</WindowsTargetPlatformVersion>
@@ -64,6 +66,7 @@
       <SDLCheck>true</SDLCheck>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <CompileAsWinRT>false</CompileAsWinRT>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(GeneratedFilesDir);$(GeneratedFilesDir)sources;$(ProjectDir);$(ProjectDir)ThirdParty\Clipper2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>

@@ -6,6 +6,10 @@
     <AssetTargetFallback Condition="'$(TargetPlatformMinVersion)' > '10.0.15063.0'">$(AssetTargetFallback);native</AssetTargetFallback>
   </PropertyGroup>
   <Import Project="$(MSBuildThisFileDirectory)build/NuGet.targets" />
+  <!-- Keep the merged one-level namespace WinMD name consistent with MdMerge output. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Ez.PhiEdit.App'">
+    <CppWinRTProjectWinMD>$(OutDir)Ez.winmd</CppWinRTProjectWinMD>
+  </PropertyGroup>
   <!-- CppWinRT 2.0.240405 quotes a directory ending in a backslash before appending cppwinrt. -->
   <PropertyGroup Condition="'$(CppWinRTPackageDir)' != ''">
     <CppWinRTPackage>true</CppWinRTPackage>
