@@ -59,7 +59,7 @@ namespace
     }
 }
 
-namespace winrt::::Ez::PhiEdit::implementation
+namespace winrt::Ez::PhiEdit::implementation
 {
     MainPage::MainPage()
     {
@@ -636,4 +636,3 @@ namespace winrt::::Ez::PhiEdit::implementation
         m_multiSelection.Clear();m_selectedLine=-1;m_selectedNote=-1;PushHistory();SelectionText().Text(L"无");UpdateSummary();RenderChart();
     }
 
-#include "MainPage.g.cpp"
