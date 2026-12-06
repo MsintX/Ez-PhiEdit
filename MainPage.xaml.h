@@ -2,7 +2,6 @@
 #ifdef GetCurrentTime
 #undef GetCurrentTime
 #endif
-#include "MainPage.xaml.g.h"
 #include "Core/UwpChartDocument.h"
 #include "Core/UwpResourcePackage.h"
 #include "Core/UwpChartPackage.h"
@@ -23,10 +22,11 @@
 #include <winrt/Windows.UI.Xaml.Media.Animation.h>
 #include <winrt/Windows.UI.Xaml.h>
 #include <vector>
+#include "MainPage.xaml.g.h"
 
 namespace Windows = winrt::Windows;
 
-namespace winrt::Ez::PhiEdit::implementation
+namespace winrt::::Ez::PhiEdit::implementation
 {
     struct MainPage : MainPageT<MainPage>
     {
@@ -63,27 +63,27 @@ namespace winrt::Ez::PhiEdit::implementation
     private:
         Windows::Storage::StorageFile m_currentFile{nullptr};
         Windows::Storage::StorageFolder m_packageFolder{nullptr};
-        Ez::PhiEdit::Uwp::ChartPackage m_chartPackage;
-        Ez::PhiEdit::Core::Chart m_coreChart;
+        ::Ez::PhiEdit::Uwp::ChartPackage m_chartPackage;
+        ::Ez::PhiEdit::Core::Chart m_coreChart;
         std::vector<winrt::hstring> m_modelErrors;
         Windows::UI::Xaml::Media::ImageBrush m_backgroundBrush{nullptr};
         Windows::Media::Playback::MediaPlayer m_audioPlayer{nullptr};
         Windows::UI::Xaml::DispatcherTimer m_playbackTimer;
-        Ez::PhiEdit::Uwp::ChartDocument m_document;
-        Ez::PhiEdit::Uwp::ResourcePackage m_resources;
+        ::Ez::PhiEdit::Uwp::ChartDocument m_document;
+        ::Ez::PhiEdit::Uwp::ResourcePackage m_resources;
         std::vector<winrt::hstring> m_history;
         std::size_t m_historyIndex{0};
         std::int32_t m_selectedLine{-1}, m_selectedNote{-1};
         bool m_loading{false};
         std::int32_t m_noteTool{1};
         winrt::hstring m_noteClipboard{};
-        Ez::PhiEdit::Core::JudgementEngine m_judgement;
-        Ez::PhiEdit::Core::MultiSelection m_multiSelection;
-        Ez::PhiEdit::Core::RelativeClipboard m_multiClipboard;
+        ::Ez::PhiEdit::Core::JudgementEngine m_judgement;
+        ::Ez::PhiEdit::Core::MultiSelection m_multiSelection;
+        ::Ez::PhiEdit::Core::RelativeClipboard m_multiClipboard;
         bool m_autoPlay{false};
         bool m_previewMode{false},m_pointerDown{false},m_fingerGlitched{false};
         Windows::Foundation::Point m_lastPointer{};
-        void SetDocument(Ez::PhiEdit::Uwp::ChartDocument const&);
+        void SetDocument(::Ez::PhiEdit::Uwp::ChartDocument const&);
         void UpdateSummary();
         void RenderChart();
         void PushHistory();
@@ -93,7 +93,7 @@ namespace winrt::Ez::PhiEdit::implementation
         double CurrentSeconds() const;
     };
 }
-namespace winrt::Ez::PhiEdit::factory_implementation
+namespace winrt::::Ez::PhiEdit::factory_implementation
 {
     struct MainPage : MainPageT<MainPage, implementation::MainPage> {};
 }
