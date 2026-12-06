@@ -157,10 +157,13 @@
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
-  <!-- MdMerge emits Ez.winmd for the shared Ez namespace. Keep XAML's local assembly path aligned. -->
-  <PropertyGroup>
-    <CppWinRTProjectWinMD>$(OutDir)Ez.winmd</CppWinRTProjectWinMD>
-  </PropertyGroup>
+  <!-- MdMerge stores the Ez.PhiEdit runtime classes in the common Ez.winmd assembly. -->
+  <Target Name="EzPhiEditSetXamlLocalAssembly" BeforeTargets="MarkupCompilePass2">
+    <PropertyGroup>
+      <XamlLocalAssembly>$(OutDir)Ez.winmd</XamlLocalAssembly>
+    </PropertyGroup>
+    <Message Importance="high" Text="Ez:PhiEdit XAML local assembly: $(XamlLocalAssembly)" />
+  </Target>
 
 
 </Project>
