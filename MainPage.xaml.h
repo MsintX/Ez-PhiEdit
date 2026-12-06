@@ -26,7 +26,7 @@
 
 namespace Windows = winrt::Windows;
 
-namespace winrt::::Ez::PhiEdit::implementation
+namespace winrt::Ez::PhiEdit::implementation
 {
     struct MainPage : MainPageT<MainPage>
     {
