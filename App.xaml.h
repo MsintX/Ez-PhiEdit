@@ -11,12 +11,10 @@
 namespace Windows = winrt::Windows;
 
 #include "App.g.h"
-#include "XamlMetaDataProvider.h"
-#include "App.base.h"
 
 namespace winrt::Ez::PhiEdit::implementation
 {
-    struct App : AppT2<App>
+    struct App : AppT<App>
     {
         App();
         winrt::hstring AppName() const;
