@@ -1,5 +1,6 @@
 #pragma once
 
+#include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Storage.h>
 #include <winrt/Windows.Storage.Pickers.h>
 #include <winrt/Windows.Foundation.Collections.h>
@@ -13,9 +14,9 @@
 namespace Ez::PhiEdit::Uwp
 {
     namespace Windows = winrt::Windows;
-    using winrt::IAsyncAction;
+    using Windows::Foundation::IAsyncAction;
     using winrt::fire_and_forget;
-    using winrt::IInspectable;
+    using Windows::Foundation::IInspectable;
     struct ResourcePackage final
     {
         static Windows::Foundation::IAsyncAction CopyFolderRecursiveAsync(
