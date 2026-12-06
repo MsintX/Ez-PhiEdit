@@ -64,6 +64,7 @@
       <SDLCheck>true</SDLCheck>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(GeneratedFilesDir);$(GeneratedFilesDir)sources;$(ProjectDir);$(ProjectDir)ThirdParty\Clipper2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
