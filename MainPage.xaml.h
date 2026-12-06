@@ -24,6 +24,7 @@
 #include <winrt/Windows.UI.Xaml.Media.Animation.h>
 #include <winrt/Windows.UI.Xaml.h>
 #include <vector>
+#include <cstdint>
 namespace Windows = winrt::Windows;
 
 #include "MainPage.g.h"
@@ -34,6 +35,7 @@ namespace winrt::Ez::PhiEdit::implementation
     struct MainPage : MainPageT<MainPage>
     {
         MainPage();
+        std::int32_t SelectedNoteCount() const;
         winrt::fire_and_forget ImportZip_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         winrt::fire_and_forget ConvertOfficial_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         winrt::fire_and_forget OpenChart_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);

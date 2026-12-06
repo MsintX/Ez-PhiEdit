@@ -17,6 +17,7 @@ namespace winrt::Ez::PhiEdit::implementation
     struct App : AppT<App>
     {
         App();
+        winrt::hstring AppName() const;
 
         void OnLaunched(
             winrt::Windows::ApplicationModel::Activation::LaunchActivatedEventArgs const& args);
