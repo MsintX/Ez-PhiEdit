@@ -22,9 +22,9 @@
 #include <winrt/Windows.UI.Xaml.Media.Animation.h>
 #include <winrt/Windows.UI.Xaml.h>
 #include <vector>
-#include "MainPage.xaml.g.h"
-
 namespace Windows = winrt::Windows;
+
+#include "MainPage.xaml.g.h"
 
 namespace winrt::Ez::PhiEdit::implementation
 {

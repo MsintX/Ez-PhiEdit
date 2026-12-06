@@ -7,9 +7,9 @@
 #undef GetCurrentTime
 #endif
 
-#include "App.xaml.g.h"
-
 namespace Windows = winrt::Windows;
+
+#include "App.xaml.g.h"
 
 namespace winrt::Ez::PhiEdit::implementation
 {
