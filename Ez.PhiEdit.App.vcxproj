@@ -78,10 +78,6 @@
     <Midl Include="MainPage.idl" />
   </ItemGroup>
   <ItemGroup>
-    <ApplicationDefinition Include="App.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </ApplicationDefinition>
     <Page Include="MainPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -90,6 +86,7 @@
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="App.xaml.h" />
+    <ClInclude Include="App.base.h" />
     <ClInclude Include="MainPage.xaml.h" />
     <ClInclude Include="Core\Beats.h" />
     <ClInclude Include="Core\ChartRuntime.h" />
