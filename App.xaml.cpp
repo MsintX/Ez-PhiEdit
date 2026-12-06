@@ -16,12 +16,6 @@ namespace winrt::Ez::PhiEdit::implementation
         InitializeComponent();
     }
 
-    App::App(Windows::UI::Xaml::Application const& base)
-        : AppT(base)
-    {
-        InitializeComponent();
-    }
-
     hstring App::AppName() const
     {
         return L"Ez:PhiEdit";

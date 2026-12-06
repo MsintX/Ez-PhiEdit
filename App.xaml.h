@@ -2,6 +2,7 @@
 
 #include <winrt/Windows.UI.Xaml.h>
 #include <winrt/Windows.UI.Xaml.Controls.h>
+#include <winrt/Windows.UI.Xaml.Markup.h>
 
 #ifdef GetCurrentTime
 #undef GetCurrentTime
@@ -17,7 +18,6 @@ namespace winrt::Ez::PhiEdit::implementation
     struct App : AppT<App>
     {
         App();
-        App(winrt::Windows::UI::Xaml::Application const& base);
         winrt::hstring AppName() const;
 
         void OnLaunched(
