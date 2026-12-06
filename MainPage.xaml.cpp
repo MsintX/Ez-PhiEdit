@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "MainPage.xaml.h"
+#include "Core/ChartRuntime.h"
 #include "Core/Easing.h"
 #include "Core/JudgeLineTransform.h"
 #include "Core/ZipPackage.h"
@@ -148,7 +149,7 @@ namespace winrt::Ez::PhiEdit::implementation
             ChartCanvas().Children().Append(shape);
         };
         if(m_backgroundBrush){
-            Rectangle overlay;overlay.Width(width);overlay.Height(height);
+            Windows::UI::Xaml::Shapes::Rectangle overlay;overlay.Width(width);overlay.Height(height);
             overlay.Fill(SolidColorBrush(Windows::UI::Color{255,0,0,0}));overlay.Opacity(0.58);
             ChartCanvas().Children().Append(overlay);
         }
@@ -169,7 +170,7 @@ namespace winrt::Ez::PhiEdit::implementation
                 Windows::UI::Xaml::Shapes::Polygon shape;
                 Windows::UI::Xaml::Media::PointCollection points;
                 for(auto const&point:polygon.points)
-                    points.Append(Windows::Foundation::Point{width*0.5+point.x*width/1350.0,height*0.5-point.y*height/900.0});
+                    points.Append(Windows::Foundation::Point{static_cast<float>(width*0.5+point.x*width/1350.0),static_cast<float>(height*0.5-point.y*height/900.0)});
                 shape.Points(points);shape.Fill(SolidColorBrush(Windows::UI::Color{34,85,125,245}));
                 shape.Stroke(SolidColorBrush(Windows::UI::Color{115,110,150,255}));shape.StrokeThickness(1.25);
                 shape.IsHitTestVisible(false);ChartCanvas().Children().Append(shape);
@@ -227,7 +228,7 @@ namespace winrt::Ez::PhiEdit::implementation
                         for(std::uint32_t ei=0;ei<events.Size();++ei){
                             auto ev=events.GetAt(ei).GetObject();if(!ev.HasKey(L"startTime"))continue;
                             double eb=::Ez::PhiEdit::Uwp::ChartDocument::BeatValue(ev.GetNamedArray(L"startTime"));
-                            Ellipse marker;marker.Width(5);marker.Height(5);marker.Fill(SolidColorBrush(Windows::UI::Color{255,255,190,80}));
+                            Windows::UI::Xaml::Shapes::Ellipse marker;marker.Width(5);marker.Height(5);marker.Fill(SolidColorBrush(Windows::UI::Color{255,255,190,80}));
                             Canvas::SetLeft(marker,width*0.5+(eb/16.0-0.5)*width*0.9-2.5);
                             Canvas::SetTop(marker,18+li*7);ChartCanvas().Children().Append(marker);
                         }
@@ -259,11 +260,11 @@ namespace winrt::Ez::PhiEdit::implementation
                         const double endSeconds=m_document.SecondsAtBeat(endBeat);
                         const double endFloor=::Ez::PhiEdit::Core::ChartRuntime::EvaluateJudgeLine(m_coreChart,li,endSeconds).floorPosition;
                         const double endY=yForBeat(beatNow)-(endFloor-currentFloor)/600.0*(height/16.0)+localX*std::sin(rot)+localY*std::cos(rot);
-                        Rectangle hold;hold.Width(size);hold.Height(std::max(8.0,std::abs(endY-y)));
+                        Windows::UI::Xaml::Shapes::Rectangle hold;hold.Width(size);hold.Height(std::max(8.0,std::abs(endY-y)));
                         hold.Fill(SolidColorBrush(color));hold.Opacity(0.65);
                         Canvas::SetLeft(hold,x-size/2);Canvas::SetTop(hold,std::min(y,endY));ChartCanvas().Children().Append(hold);
                     }
-                    Ellipse dot;dot.Width(size);dot.Height(size);dot.Fill(SolidColorBrush(color));
+                    Windows::UI::Xaml::Shapes::Ellipse dot;dot.Width(size);dot.Height(size);dot.Fill(SolidColorBrush(color));
                     dot.Stroke(SolidColorBrush(Windows::UI::Colors::White()));dot.StrokeThickness(selected?2.0:1.0);dot.Opacity((pose.alpha/255.0)*(note.HasKey(L"alpha")?note.GetNamedNumber(L"alpha"):255)/255.0);
                     Canvas::SetLeft(dot,x-size/2);Canvas::SetTop(dot,y-size/2);ChartCanvas().Children().Append(dot);
                 }

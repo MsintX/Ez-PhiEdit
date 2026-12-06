@@ -9,6 +9,7 @@
 
 namespace Windows = winrt::Windows;
 
+#include "App.g.h"
 #include "App.xaml.g.h"
 
 namespace winrt::Ez::PhiEdit::implementation

@@ -15,6 +15,7 @@
 #include <winrt/Windows.Storage.h>
 #include <winrt/Windows.Media.Playback.h>
 #include <winrt/Windows.UI.Xaml.Controls.h>
+#include <winrt/Windows.UI.Xaml.Controls.Primitives.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <winrt/Windows.UI.Xaml.Input.h>
 #include <winrt/Windows.UI.Xaml.Shapes.h>
@@ -24,6 +25,7 @@
 #include <vector>
 namespace Windows = winrt::Windows;
 
+#include "MainPage.g.h"
 #include "MainPage.xaml.g.h"
 
 namespace winrt::Ez::PhiEdit::implementation
