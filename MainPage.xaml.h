@@ -24,7 +24,7 @@
 #include <winrt/Windows.UI.Xaml.h>
 #include <vector>
 
-using namespace winrt;
+namespace Windows = winrt::Windows;
 
 namespace winrt::Ez::PhiEdit::implementation
 {

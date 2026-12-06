@@ -37,7 +37,7 @@ struct ZipPackage final{
   }
  }
  static winrt::Windows::Foundation::IAsyncOperation<winrt::Windows::Storage::StorageFile> FindChartAsync(winrt::Windows::Storage::StorageFolder const&folder){
-  auto files=co_await folder.GetFilesAsync();for(auto const&file:files){auto name=file.Name();std::transform(name.begin(),name.end(),name.begin(),[](wchar_t c){return static_cast<wchar_t>(std::towlower(c));});
+  auto files=co_await folder.GetFilesAsync();for(auto const&file:files){std::wstring name(file.Name().c_str());std::transform(name.begin(),name.end(),name.begin(),[](wchar_t c){return static_cast<wchar_t>(std::towlower(c));});
    if(name.size()<5||name.substr(name.size()-5)!=L".json"||name==L"extra.json")continue;
    try{auto content=co_await winrt::Windows::Storage::FileIO::ReadTextAsync(file);auto root=winrt::Windows::Data::Json::JsonObject::Parse(content);if(root.HasKey(L"BPMList")&&root.HasKey(L"judgeLineList"))co_return file;}catch(...){}}
   auto folders=co_await folder.GetFoldersAsync();for(auto const&child:folders){auto found=co_await FindChartAsync(child);if(found)co_return found;}co_return nullptr;

@@ -5,7 +5,7 @@
 #endif
 #include "App.xaml.g.h"
 
-using namespace winrt;
+namespace Windows = winrt::Windows;
 
 namespace winrt::Ez::PhiEdit::implementation
 {

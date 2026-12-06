@@ -464,8 +464,10 @@ namespace Ez::PhiEdit::Uwp
             area.Insert(L"Name", JsonValue::CreateStringValue(L"噪域"));
             area.Insert(L"appearTime", MakeTime(startBeat));
             area.Insert(L"disappearTime", MakeTime(endBeat));
-            area.Insert(L"bottomLeft", JsonObject{ {L"x",JsonValue::CreateNumberValue(left)}, {L"y",JsonValue::CreateNumberValue(bottom)} });
-            area.Insert(L"topRight", JsonObject{ {L"x",JsonValue::CreateNumberValue(right)}, {L"y",JsonValue::CreateNumberValue(top)} });
+            JsonObject bottomLeft; bottomLeft.Insert(L"x",JsonValue::CreateNumberValue(left)); bottomLeft.Insert(L"y",JsonValue::CreateNumberValue(bottom));
+            JsonObject topRight; topRight.Insert(L"x",JsonValue::CreateNumberValue(right)); topRight.Insert(L"y",JsonValue::CreateNumberValue(top));
+            area.Insert(L"bottomLeft", bottomLeft);
+            area.Insert(L"topRight", topRight);
             area.Insert(L"editorPositionX", JsonValue::CreateNumberValue(0));
             area.Insert(L"isInvert", JsonValue::CreateBooleanValue(false));
             area.Insert(L"activeIntervals", JsonArray());
