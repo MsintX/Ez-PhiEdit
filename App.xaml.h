@@ -17,6 +17,7 @@ namespace winrt::Ez::PhiEdit::implementation
     struct App : AppT<App>
     {
         App();
+        App(winrt::Windows::UI::Xaml::Application const& base);
         winrt::hstring AppName() const;
 
         void OnLaunched(

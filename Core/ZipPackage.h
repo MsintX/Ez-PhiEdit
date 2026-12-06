@@ -57,7 +57,7 @@ struct ZipPackage final{
    std::vector<std::uint8_t> bytes(buffer.Length());
    auto reader=DataReader::FromBuffer(buffer);
    if(!bytes.empty())reader.ReadBytes(winrt::array_view<std::uint8_t>(bytes));
-   if(!mz_zip_writer_add_mem(archive,name.c_str(),bytes.empty()?nullptr:bytes.data(),bytes.size(),MZ_DEFAULT_COMPRESSION))
+   if(!mz_zip_writer_add_mem(archive,name.c_str(),bytes.empty()?nullptr:bytes.data(),bytes.size(),static_cast<mz_uint>(MZ_DEFAULT_COMPRESSION)))
     throw winrt::hresult_invalid_argument(L"ZIP 文件写入失败。");
   }
   auto folders=co_await folder.GetFoldersAsync();

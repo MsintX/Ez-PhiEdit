@@ -59,7 +59,7 @@ namespace winrt::Ez::PhiEdit::implementation
         void Preview_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         void ChartCanvas_PointerMoved(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::Input::PointerRoutedEventArgs const&);
         void ChartCanvas_PointerReleased(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::Input::PointerRoutedEventArgs const&);
-        bool IsFingerTouchingBlockArea(Windows::Foundation::Point const&) const;
+        bool IsFingerTouchingBlockArea(Windows::Foundation::Point const&);
         void Judge_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         void AutoPlay_Click(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::RoutedEventArgs const&);
         void TimelineSlider_ValueChanged(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::Controls::Primitives::RangeBaseValueChangedEventArgs const&);
@@ -95,7 +95,7 @@ namespace winrt::Ez::PhiEdit::implementation
         void RestoreHistory();
         void UpdatePlaybackPosition();
         void SetStatus(winrt::hstring const&, winrt::hstring const&, Microsoft::UI::Xaml::Controls::InfoBarSeverity);
-        double CurrentSeconds() const;
+        double CurrentSeconds();
     };
 }
 namespace winrt::Ez::PhiEdit::factory_implementation

@@ -319,7 +319,7 @@ namespace winrt::Ez::PhiEdit::implementation
     void MainPage::Judge_Click(IInspectable const&,RoutedEventArgs const&){auto grade=m_judgement.HitNearest(CurrentSeconds());hstring label=L"未命中";switch(grade){case ::Ez::PhiEdit::Core::JudgementGrade::Perfect:label=L"PERFECT";break;case ::Ez::PhiEdit::Core::JudgementGrade::Good:label=L"GOOD";break;case ::Ez::PhiEdit::Core::JudgementGrade::Bad:label=L"BAD";break;case ::Ez::PhiEdit::Core::JudgementGrade::Fake:label=L"FAKE";break;case ::Ez::PhiEdit::Core::JudgementGrade::AlreadyHit:label=L"已判定";break;default:break;}JudgeResultText().Text(label);}
     void MainPage::AutoPlay_Click(IInspectable const&,RoutedEventArgs const&){m_autoPlay=!m_autoPlay;AutoPlayButton().Label(m_autoPlay?L"自动游玩：开":L"自动游玩：关");m_judgement.ResetJudgements();SetStatus(L"自动游玩",m_autoPlay?L"播放期间将自动判定音符。":L"自动游玩已关闭。",Microsoft::UI::Xaml::Controls::InfoBarSeverity::Informational);}
     void MainPage::TimelineSlider_ValueChanged(IInspectable const&,Windows::UI::Xaml::Controls::Primitives::RangeBaseValueChangedEventArgs const&args){if(m_loading)return;const double seconds=args.NewValue();if(m_audioPlayer)m_audioPlayer.PlaybackSession().Position(std::chrono::duration_cast<Windows::Foundation::TimeSpan>(std::chrono::duration<double>(seconds)));TimeText().Text(FormatTime(seconds));m_judgement.Tick(seconds,m_autoPlay);RenderChart();}
-    double MainPage::CurrentSeconds() const
+    double MainPage::CurrentSeconds()
     {
         if(m_audioPlayer) return m_audioPlayer.PlaybackSession().Position().count()/10000000.0;
         return TimelineSlider().Value();
@@ -466,7 +466,7 @@ namespace winrt::Ez::PhiEdit::implementation
         }catch(hresult_error const&e){SetStatus(L"资源导入失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
     }
 
-    bool MainPage::IsFingerTouchingBlockArea(Windows::Foundation::Point const& point) const
+    bool MainPage::IsFingerTouchingBlockArea(Windows::Foundation::Point const& point)
     {
         if(!m_document.root||!m_document.root.HasKey(L"blockAreaList"))return false;
         const double width=std::max(ChartCanvas().ActualWidth(),1.0),height=std::max(ChartCanvas().ActualHeight(),1.0);
