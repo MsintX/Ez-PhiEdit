@@ -217,7 +217,8 @@ namespace winrt::Ez::PhiEdit::implementation
                 const auto pose=::Ez::PhiEdit::Core::ChartRuntime::EvaluateJudgeLine(m_coreChart,li,currentSeconds);
                 const double rot=pose.rotation*3.141592653589793/180.0;
                 const double cx=laneX+pose.x*width/1350.0,cy=height*0.78-pose.y*height/900.0,half=width*0.38*pose.scaleX;
-                auto lineColor=Windows::UI::Color{static_cast<std::uint8_t>(std::clamp(pose.alpha,0.0,255.0)),pose.color[0],pose.color[1],pose.color[2]};
+                auto toByte=[](double value){return static_cast<std::uint8_t>(std::clamp(value,0.0,255.0));};
+                auto lineColor=Windows::UI::Color{toByte(pose.alpha),toByte(pose.color[0]),toByte(pose.color[1]),toByte(pose.color[2])};
                 if(li==static_cast<std::uint32_t>(m_selectedLine))lineColor=Windows::UI::Colors::Orange();
                 addLine(cx-std::cos(rot)*half,cy-std::sin(rot)*half,cx+std::cos(rot)*half,cy+std::sin(rot)*half,lineColor,2.0);
                 if(line.HasKey(L"extended")&&line.GetNamedValue(L"extended").ValueType()==JsonValueType::Object){
@@ -381,10 +382,10 @@ namespace winrt::Ez::PhiEdit::implementation
             ::Ez::PhiEdit::Uwp::ChartDocument document;document.root=serialized;
             m_currentFile=nullptr;m_packageFolder=nullptr;m_chartPackage=::Ez::PhiEdit::Uwp::ChartPackage{};m_backgroundBrush=nullptr;
             SetDocument(document);
-            auto message=L"已转换 "+to_hstring(official.judgeLineList.size())+L" 条判定线、"+to_hstring(converted.chart.blockAreaList.size())+L" 个噪域。";
+            std::wstring message=L"已转换 "+std::to_wstring(official.judgeLineList.size())+L" 条判定线、"+std::to_wstring(converted.chart.blockAreaList.size())+L" 个噪域。";
             const auto warningCount=parseErrors.size()+converted.errorMessages.size();
-            if(warningCount)message+=L" 警告 "+to_hstring(warningCount)+L" 项，可在状态信息中查看。";
-            SetStatus(L"官方谱转换完成",message,warningCount?Microsoft::UI::Xaml::Controls::InfoBarSeverity::Warning:Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
+            if(warningCount)message+=L" 警告 "+std::to_wstring(warningCount)+L" 项，可在状态信息中查看。";
+            SetStatus(L"官方谱转换完成",winrt::hstring(message),warningCount?Microsoft::UI::Xaml::Controls::InfoBarSeverity::Warning:Microsoft::UI::Xaml::Controls::InfoBarSeverity::Success);
         }catch(hresult_error const&e){SetStatus(L"官方谱导入失败",e.message(),Microsoft::UI::Xaml::Controls::InfoBarSeverity::Error);}
     }
 
