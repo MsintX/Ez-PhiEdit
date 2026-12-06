@@ -157,5 +157,10 @@
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
+  <!-- MdMerge emits Ez.winmd for the shared Ez namespace. Keep XAML's local assembly path aligned. -->
+  <PropertyGroup>
+    <CppWinRTProjectWinMD>$(OutDir)Ez.winmd</CppWinRTProjectWinMD>
+  </PropertyGroup>
+
 
 </Project>
