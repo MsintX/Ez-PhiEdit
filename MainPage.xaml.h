@@ -93,7 +93,7 @@ namespace winrt::Ez::PhiEdit::implementation
         double CurrentSeconds() const;
     };
 }
-namespace winrt::::Ez::PhiEdit::factory_implementation
+namespace winrt::Ez::PhiEdit::factory_implementation
 {
     struct MainPage : MainPageT<MainPage, implementation::MainPage> {};
 }
