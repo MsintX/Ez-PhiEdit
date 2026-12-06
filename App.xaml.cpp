@@ -16,6 +16,11 @@ namespace winrt::Ez::PhiEdit::implementation
         InitializeComponent();
     }
 
+    hstring App::AppName() const
+    {
+        return L"Ez:PhiEdit";
+    }
+
     void App::OnLaunched(
         Windows::ApplicationModel::Activation::LaunchActivatedEventArgs const&)
     {

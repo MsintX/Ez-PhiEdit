@@ -62,6 +62,11 @@ namespace
 
 namespace winrt::Ez::PhiEdit::implementation
 {
+    std::int32_t MainPage::SelectedNoteCount() const
+    {
+        return static_cast<std::int32_t>(m_multiSelection.Items().size());
+    }
+
     MainPage::MainPage()
     {
         InitializeComponent();
