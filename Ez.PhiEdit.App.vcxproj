@@ -94,6 +94,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
+    <ClInclude Include="XamlTypeInfoIncludes.h" />
     <ClInclude Include="App.xaml.h" />
     <ClInclude Include="App.base.h" />
     <ClInclude Include="MainPage.xaml.h" />
@@ -163,6 +164,16 @@
       <XamlLocalAssembly>$(OutDir)Ez.winmd</XamlLocalAssembly>
     </PropertyGroup>
     <Message Importance="high" Text="Ez:PhiEdit XAML local assembly: $(XamlLocalAssembly)" />
+  </Target>
+
+  <!-- XamlTypeInfo.g.cpp is emitted by MarkupCompilePass2 and needs application/WinUI projections. -->
+  <Target Name="EzPhiEditPrepareXamlTypeInfo" BeforeTargets="CompileXamlGeneratedFiles">
+    <ItemGroup>
+      <ClCompile Update="$(GeneratedFilesDir)XamlTypeInfo.g.cpp">
+        <ForcedIncludeFiles>$(ProjectDir)XamlTypeInfoIncludes.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      </ClCompile>
+    </ItemGroup>
+    <Message Importance="high" Text="Ez:PhiEdit configured XamlTypeInfo.g.cpp forced include: $(ProjectDir)XamlTypeInfoIncludes.h" />
   </Target>
 
 
