@@ -152,12 +152,4 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
 
-  <Target Name="DumpGeneratedAppGlue" BeforeTargets="ClCompile">
-    <Message Text="===== GENERATED APP.G.CPP =====" Importance="High" />
-    <Exec Command="cmd /c type &quot;$(GeneratedFilesDir)App.g.cpp&quot;" />
-    <Message Text="===== GENERATED APP.XAML.G.H =====" Importance="High" />
-    <Exec Command="cmd /c type &quot;$(GeneratedFilesDir)App.xaml.g.h&quot;" />
-    <Message Text="===== GENERATED APP.G.H =====" Importance="High" />
-    <Exec Command="cmd /c type &quot;$(GeneratedFilesDir)App.g.h&quot;" />
-  </Target>
 </Project>

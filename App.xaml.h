@@ -15,7 +15,7 @@ namespace Windows = winrt::Windows;
 
 namespace winrt::Ez::PhiEdit::implementation
 {
-    struct App : AppT<App>
+    struct App : AppT<App, ::winrt::Ez::PhiEdit::App>
     {
         App();
         winrt::hstring AppName() const;
