@@ -27,7 +27,9 @@ for (const forbidden of [
 
 const app = await readFile(new URL('src/ui/app.mjs', root), 'utf8');
 assert.ok(!/new (?:AgentPanel|ModManager|CollaborationPanel|DictationInput)\s*\(/.test(app));
-assert.ok(!/\\b(?:mods|emitModHook|agentPanel|dictationInput|collaboration|playtestPanel|rpenPlaytest)\\b/.test(app));
+for (const marker of ['mods', 'emitModHook', 'agentPanel', 'dictationInput', 'collaboration', 'playtestPanel', 'rpenPlaytest', 'aiTool', 'ai-tool']) {
+  assert.ok(!app.includes(marker), 'extension hook remains in editor entry: ' + marker);
+}
 assert.ok(!app.includes("ai-tool"));
 const settings = await readFile(new URL('src/ui/settings.mjs', root), 'utf8');
 assert.ok(!settings.includes('createDictationSettings'));
@@ -53,7 +55,7 @@ for (const name of names) {
     const source = await readFile(new URL(name, root), 'utf8');
     for (const match of source.matchAll(/\]\(([^)\s]+)(?:#[^)]*)?\)/g)) checkReference(match[1], name);
   }
-  if (!/\.(?:mjs|html|css)$/.test(name)) continue;
+  if (!/\\.(?:mjs|js|html|css)$/.test(name)) continue;
   const source = await readFile(new URL(name, root), 'utf8');
   if (name.endsWith('.mjs')) {
     const ast = parse(source, { ecmaVersion: 'latest', sourceType: 'module' });
