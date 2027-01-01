@@ -27,7 +27,8 @@ for (const forbidden of [
 
 const app = await readFile(new URL('src/ui/app.mjs', root), 'utf8');
 assert.ok(!/new (?:AgentPanel|ModManager|CollaborationPanel|DictationInput)\s*\(/.test(app));
-assert.ok(app.includes('const emitModHook = (_name, payload) => payload;'));
+assert.ok(!/\\b(?:mods|emitModHook|agentPanel|dictationInput|collaboration|playtestPanel|rpenPlaytest)\\b/.test(app));
+assert.ok(!app.includes("ai-tool"));
 const settings = await readFile(new URL('src/ui/settings.mjs', root), 'utf8');
 assert.ok(!settings.includes('createDictationSettings'));
 const index = await readFile(new URL('index.html', root), 'utf8');

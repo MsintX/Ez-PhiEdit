@@ -864,13 +864,11 @@ function setHome(visible) {
   if (visible) { quickCurve.cancel(); guideTool.clear(); guideTool.clearClipboard(); }
   if (visible) { linePicker.hide(); directPlacement.close(); }
   if (visible) closeAnimationCurveEditor();
-  
   if (visible) { audioSources.reset(audio.buffer); spatialTool.reset(); }
   if (visible && noiseTrackingPanel.sampling) noiseTrackingPanel.endSample();
   if (visible && noteTrackingPanel.sampling) noteTrackingPanel.endSample();
   atHome = visible;
-  if (!visible && hasDocument) 
-  if (visible) clearNoteSourceToast();
+    if (visible) clearNoteSourceToast();
   if (visible) { lineSwitcher.reset(); hitSounds.onlyCurrentLine = false; element('#mute-current-line')?.setAttribute('aria-pressed', 'false'); element('#mute-current-line')?.classList.remove('active'); }
   if (visible) { lineInfoVisible = false; element('#line-info-overlay')?.setAttribute('hidden', ''); }
   element('#document-name').textContent = visible ? t('doc.home') : `${session.history.dirty ? '● ' : ''}${chartDisplayName(session.chart.META.name || chartName)}`;
@@ -1022,7 +1020,6 @@ function openGlobalEvents() {
   renderSession();
 }
 const globalEventsTool = document.createElement('button'); globalEventsTool.id = 'global-events-tool'; globalEventsTool.textContent = t('app.s895a20e'); element('#noise-areas-tool').after(globalEventsTool);
-const aiTool = document.createElement('button'); aiTool.id = 'ai-tool'; aiTool.textContent = t('app.s9efe3ea'); element('#history-panel').before(aiTool);
 const noteTrackingTool = document.createElement('button'); noteTrackingTool.id = 'note-tracking-tool'; noteTrackingTool.textContent = t('note-track.title'); element('#noise-tracking-tool').after(noteTrackingTool);
 noteTrackingTool.onclick = () => { directPlacement.close(); quickCurve.cancel(); if (noiseEditor.active) noiseEditor.close(); if (globalEvents.active) globalEvents.close(); eventSampler.finish(false); timeline.cancelPlacement(); batchControls.cancel(); pasteGesture.cancel(); curveEditorOpen = false; noteTrackingPanel.open(); };
 globalEventsTool.onclick = openGlobalEvents;
@@ -1307,7 +1304,6 @@ function replaceChart(chart, name, nextAssets = new Map(), nextFolders = [], opt
   linePicker.hide(); directPlacement.close();
   chart = normalizeLineGroups(chart);
   closeAnimationCurveEditor();
-  
   assertChart(chart);
   if (!options.preserveRepoId) { versionRepoId = options.repoId ?? crypto.randomUUID(); versionControl?.detach(); }
   if (eventSampler.active) eventSampler.finish(false);
@@ -1590,7 +1586,7 @@ listen('#render-video', async () => {
   try {
     noiseEditor.flush(); eventSampler.finish(false); speedCurve.close();
     const { closeAnimationCurveEditor } = await import('./custom-easing-controls.mjs'); closeAnimationCurveEditor();
-    renderStudio ??= (await import('./render-studio/index.mjs')).createRenderStudio(modEditor, { notify,  });
+    renderStudio ??= (await import('./render-studio/index.mjs')).createRenderStudio(modEditor, { notify });
     await renderStudio.open();
   } catch (error) { reportError(error); }
 });
@@ -2638,7 +2634,7 @@ for (const [id, key] of displayFields.filter(([, key]) => key !== 'selectionInte
 timeline.eventPlacementType = timeline.eventTypes[0];
 
 const modEditor={
-  get session(){return session;},get chart(){return session.chart;},get tempo(){return tempo;},get assets(){return assets;},get preferences(){return preferences;},get editorPreferences(){return editorPreferences;},get chartName(){return chartName;},,
+  get session(){return session;},get chart(){return session.chart;},get tempo(){return tempo;},get assets(){return assets;},get preferences(){return preferences;},get editorPreferences(){return editorPreferences;},get chartName(){return chartName;},
   get hasDocument(){return hasDocument&&!atHome;},get home(){return atHome;},get activePane(){return activePaneName;},
   get dirty(){return session.history.dirty||assetDirty;},get libraryProject(){return libraryProject;},get loop(){return loop;},set loop(value){loop=value;},
   audio,audioSources,audioOnsets,audioAnalysis,playback,preview,realtimePreview,timeline,skin,images,hitSounds,editorSkins,noteSkins,noiseEditor,eventSampler,spatialTool,speedCurve,trajectoryPanel,textLinesPanel,noiseFitPanel,noiseTrackingPanel,noteTrackingPanel,quickCurve,multiEdit,batchControls,linePanel,globalEvents,globalEventRegistry,openGlobalEvents,versionControl,directPlacement,placementDefaultsPanel,diagnostics,diagnosticHighlight,
