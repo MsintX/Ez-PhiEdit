@@ -77,7 +77,6 @@ import { readEditorPreferences, writeEditorPreferences } from '../platform/edito
 import { ProjectHome } from './home.mjs';
 import { ProjectLoading } from './project-loading.mjs';
 import { createSettingsPanel } from './settings.mjs';
-import { DictationInput } from './dictation.mjs';
 import { currentLocale, setLocale, t } from '../i18n.mjs';
 import { writeLocalePreference } from '../platform/locale.mjs';
 import { installDomTranslation } from './dom-i18n.mjs';
@@ -101,7 +100,6 @@ import { TextLinesPanel } from './text-lines.mjs';
 import { NoiseFitPanel } from './noise-fit.mjs';
 import { NoiseTrackingPanel } from './noise-tracking.mjs';
 import { NoteTrackingPanel } from './note-tracking.mjs';
-import { CollaborationPanel } from './collaboration.mjs';
 import { NoiseAreaEditor } from './noise-area.mjs';
 import { EventSampler } from './event-sampler.mjs';
 import { SpeedCurvePanel, singleSpeedCurveNote } from './speed-curve.mjs';
@@ -110,8 +108,6 @@ import { EditorSkins } from './editor-skins.mjs';
 import { NoteSkins } from './note-skins.mjs';
 import { editorSkinState, editorSkinSignal } from './editor-skin-state.mjs';
 import { pcmWave } from '../platform/pcm-wave.mjs';
-import { ModManager } from './mod-manager.mjs';
-import { emitModHook } from '../core/mod-hooks.mjs';
 import { GlobalEventRegistry, registerPlaceholderGlobalEvent } from '../core/global-events.mjs';
 import { GlobalEventsEditor } from './global-events.mjs';
 import { initializeLocalPreferences, flushLocalPreferences, localPreferences } from '../platform/local-preferences.mjs';
@@ -125,7 +121,6 @@ import { DEFAULT_EDITOR_PREFERENCES, DEFAULT_SETTINGS } from '../core/default-se
 import { appendLineShortcutDigit } from '../core/line-switch.mjs';
 import { installNumericExpressionInputs } from './numeric-expression-input.mjs';
 import { TimeReadouts } from './time-readouts.mjs';
-import { AgentPanel } from './agent-panel.mjs';
 import { AudioSources } from '../application/audio-sources.mjs';
 import { AudioOnsets } from '../application/audio-onsets.mjs';
 import { mapperTiming } from '../core/audio-mapper.mjs';
@@ -150,7 +145,11 @@ if (globalThis.rpenDesktopStorage) {
 }
 
 const element = selector => document.querySelector(selector);
-let mods;
+const emitModHook = (_name, payload) => payload;
+const mods = { runtime: {
+  locks: new Map(), loaded: new Map(),
+  handleInput() {}, emergency() {}, emit() {}, tick() {}, draw() {}
+} };
 let agentPanel;
 let dictationInput;
 let speedCurve;
@@ -161,7 +160,6 @@ function toggleKeyDisplay() {
   editorPreferences.keyDisplay = !(editorPreferences.keyDisplay ?? DEFAULT_EDITOR_PREFERENCES.keyDisplay);
   applyDisplaySettings(); persistEditor();
 }
-globalThis.__rpenModInputGate=true;
 for(const type of ['keydown','keyup','wheel','pointerdown','pointerup','mousedown','mouseup','click','dblclick','contextmenu','drop','dragstart','input','change','submit'])window.addEventListener(type,event=>{
   if (type === 'keydown' && keyDisplayReady && !usesNativeTextShortcut(event) && shortcutMatches(event, preferences.hotkeys.KeyDisplay) && !document.querySelector('dialog.hotkey-dialog[open]')) {
     event.preventDefault(); event.stopImmediatePropagation(); if (!event.repeat) toggleKeyDisplay(); return;
@@ -674,34 +672,8 @@ const advanceEditClock = timestamp => {
 function checkpointEditTime() { advanceEditClock(performance.now()); projectEditClock.checkpoint(); return editTimeSeconds; }
 const formatEditTime = seconds => `${String(Math.floor(seconds / 3600)).padStart(2, '0')} h, ${String(Math.floor(seconds / 60) % 60).padStart(2, '0')} m, ${String(Math.floor(seconds) % 60).padStart(2, '0')} s`;
 const currentBeat = () => tempo.beat(chartSeconds(), noiseEditor.active || globalEvents.active ? 1 : session.line?.bpmfactor ?? 1);
-let collaborationJoining = false;
-const collaborationTool = document.createElement('button'); collaborationTool.id = 'collaboration-tool'; collaborationTool.textContent = t('app.se55c4de'); element('[data-panel="chart"] .action-grid').append(collaborationTool);
-const collaboration = new CollaborationPanel(element('#collaboration-panel'), () => ({
-  session, timeline, interactionBusy: batchControls.active, seconds: chartSeconds(), offset: offsetSeconds(), duration: Number(element('#scrubber').max) || 600,
-  seek: seconds => playback.seek(seconds + offsetSeconds()),
-  sharedAssets: () => {
-    const references = resourceReferences(session.chart, assets, chartName);
-    const names = new Set([references.song, references.background, session.chart.META.background, ...session.chart.judgeLineList.map(line => line.Texture)].filter(Boolean));
-    const skins = (session.chart.noiseAreaLayers ?? []).map(layer => layer.skin).filter(Boolean);
-    return [...names].flatMap(name => { const bytes = assetBytes(assets, name, chartName); return bytes ? [[name, bytes]] : []; }).concat([...assets].filter(([name]) => skins.some(root => name.startsWith(root + '/'))));
-  }
-}), {
-  notify, activate: activatePane,
-  confirmJoin: run => guardReplace(run),
-  receiveChart: (chart, owner) => {
-    if (owner) { session.history.document = chart; return; }
-    collaborationJoining = true;
-    try { replaceChart(chart, '联机谱面.json'); } finally { collaborationJoining = false; }
-    activatePane('collaboration');
-  },
-  receiveAsset: async (name, bytes) => {
-    assets.set(name, bytes); assetDirty = true; diagnosticAssetRevision++; images.load(session.chart, assets, chartName);
-    const references = resourceReferences(session.chart, assets, chartName);
-    if (name === references.song || name === session.chart.META.song) await loadMusic(bytes, name, false);
-    hitSounds.setProject(session.chart, assets, chartName); renderSession();
-  }
-});
-element('#collaboration-tool').onclick = () => activatePane('collaboration');
+const collaborationJoining = false;
+const collaboration = { client: { active: false, leave() {} }, renderState() {} };
 const playback = new EditorPlayback(audio, hitSounds, () => {
   timeline.origin = currentBeat();
   for (const renderer of [preview, realtimePreview]) { renderer.noisePreview.gpu?.reset(); renderer.overflowNoisePreview?.gpu?.reset(); renderer.overflowRevision++; }
@@ -866,7 +838,6 @@ const storagePanel = new StoragePanel(settingsDialog, { reportError, notify, fil
   if (hasDocument && (session.history.dirty || assetDirty)) { notify(t('app.sa139201'), 'warning'); return false; }
   return true;
 } });
-dictationInput = new DictationInput(settingsDialog, { notify });
 async function persistVersionRepoId() {
   if (!libraryProject?.id || libraryProject.vcsId) return;
   const current = session, repoId = versionRepoId, project = libraryProject;
@@ -2743,31 +2714,9 @@ editorRecording = new EditorRecording(modEditor, {
   drawFrame(timestamp) { frame(timestamp, true); keyDisplay.draw(timestamp); },
   end() { lastTick = 0; editClockTick = performance.now(); projectEditClock.last = editClockTick; frameLimiter.nextFrame = null; keyDisplay.endRender(); }
 });
-agentPanel = new AgentPanel(modEditor, { activate: activatePane, notify, prependSilence: applyAudioLeadingSilence,
-  writeAsset: async (path, bytes, binding) => {
-    const references = resourceReferences(session.chart, assets, chartName);
-    if (!bytes) {
-      if (Object.values(references).includes(path) || session.chart.judgeLineList.some(line => line.Texture === path)) throw Error(t('app.s31f8305'));
-      assets.delete(path); assetDirty = true; diagnosticAssetRevision++; images.load(session.chart, assets, chartName); invalidate(); return { deleted: path, needsSave: true, undoable: false };
-    }
-    if (binding === 'song' || references.song === path) { if (!await loadMusic(bytes, path, true, false)) throw Error(t('app.s5402e57')); }
-    else { assets.set(path, bytes); assetDirty = true; diagnosticAssetRevision++; if (binding === 'background') session.commit(t('app.sf699ea9'), { ...session.chart, META: { ...session.chart.META, background: path } }); images.load(session.chart, assets, chartName); }
-    hitSounds.setProject(session.chart, assets, chartName); invalidate(); return { written: path, bytes: bytes.length, needsSave: true, undoable: false };
-  },
-  capture: async () => {
-    const renderer = preview.visible ? preview : realtimePreview;
-    const visible = renderer.visible; renderer.visible = true;
-    try { renderer.draw(session.chart, tempo, chartSeconds(), session.lineIndex); } finally { renderer.visible = visible; }
-    const canvas = document.createElement('canvas'); canvas.width = Math.min(1600, renderer.canvas.width); canvas.height = Math.max(1, Math.round(renderer.canvas.height * canvas.width / Math.max(1, renderer.canvas.width)));
-    const context = canvas.getContext('2d'); context.drawImage(renderer.canvas, 0, 0, canvas.width, canvas.height);
-    for (const layer of [renderer.shaderCanvas, renderer.overlayCanvas]) if (layer?.style.visibility === 'visible') context.drawImage(layer, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/png');
-  },
-});
-mods=new ModManager(modEditor,{notify,invalidate});
-new GraphicsSettings(settingsDialog, { notify, startupReady: () => Promise.all([editorSkins.ready, noteSkins.ready, mods.ready]) });
+new GraphicsSettings(settingsDialog, { notify, startupReady: () => Promise.all([editorSkins.ready, noteSkins.ready]) });
 const aboutUpdates = new AboutUpdates(settingsDialog, {
-  startupReady: () => Promise.all([editorSkins.ready, noteSkins.ready, mods.ready]),
+  startupReady: () => Promise.all([editorSkins.ready, noteSkins.ready]),
   dirty: () => hasDocument && (session.history.dirty || assetDirty),
   beforeRestart: async () => {
     playback.pause(); noiseEditor.flush(); await agentPanel?.stopAndFlush();
