@@ -55,7 +55,7 @@ for (const name of names) {
     const source = await readFile(new URL(name, root), 'utf8');
     for (const match of source.matchAll(/\]\(([^)\s]+)(?:#[^)]*)?\)/g)) checkReference(match[1], name);
   }
-  if (!/\\.(?:mjs|js|html|css)$/.test(name)) continue;
+  if (!/\.(?:mjs|js|html|css)$/.test(name)) continue;
   const source = await readFile(new URL(name, root), 'utf8');
   if (name.endsWith('.mjs')) {
     const ast = parse(source, { ecmaVersion: 'latest', sourceType: 'module' });

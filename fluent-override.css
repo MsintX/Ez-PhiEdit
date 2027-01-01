@@ -105,8 +105,6 @@ footer button{min-height:22px;padding:2px 6px;font-size:10px}
 #modal-description,#modal-content{color:#333}
 .modal-actions{background:#fafafa;border-top:1px solid var(--ez-border)}
 #toast,.toast,#notifications{border-radius:1px}
-#mods-open,#mods-status,#ai-tab,[data-panel=ai],[data-panel=collaboration],[data-panel=collaboration] *,
-.collaboration-banner,.collaboration-markers,.collaboration-cursors,#playtest,.trial-panel,.trial-hover{display:none!important}
 @media(max-width:1180px){.workspace{grid-template-columns:minmax(0,1fr) 270px}.editor{grid-template-columns:190px minmax(0,1fr)}.editor-toolbar{width:190px;max-width:190px}}
 @media(max-width:880px){.workspace{grid-template-columns:minmax(0,1fr) 245px}.editor{grid-template-columns:160px minmax(0,1fr)}.editor-toolbar{width:160px;max-width:160px;padding:8px}.transport{overflow-x:auto}}
 @media(max-width:680px){
