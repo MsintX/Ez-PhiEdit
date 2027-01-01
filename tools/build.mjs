@@ -1,31 +1,48 @@
-import { mkdir, cp, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdir, cp, readFile, writeFile, rm, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { createAgentSourceBundle } from '../desktop/agent-source.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'dist');
 const pages = process.argv.includes('--pages');
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-for (const name of ['src/core', 'src/application', 'src/platform', 'src/ui', 'src/locales', 'src/i18n.mjs', 'assets', 'index.html', 'styles.css', 'LICENSE', 'NOTICE', 'protocols', 'schemas']) {
+for (const name of ['src/core', 'src/application', 'src/platform', 'src/ui', 'src/locales', 'src/i18n.mjs', 'assets', 'index.html', 'styles.css', 'fluent-override.css', 'LICENSE', 'NOTICE', 'protocols', 'schemas']) {
   await mkdir(join(output, name, '..'), { recursive: true });
   if (pages && name === 'protocols') {
     await mkdir(join(output, name), { recursive: true });
-    await cp(join(root, name, 'ANIMATION-CURVES-PROTOCOL.zh-CN.md'), join(output, name, 'ANIMATION-CURVES-PROTOCOL.zh-CN.md'));
-    await cp(join(root, name, 'VIDEO-RENDER.zh-CN.md'), join(output, name, 'VIDEO-RENDER.zh-CN.md'));
-    await cp(join(root, name, 'PLAYTEST.zh-CN.md'), join(output, name, 'PLAYTEST.zh-CN.md'));
-    for (const protocol of ['EDITOR-SKIN', 'MOD', 'GLOBAL-EVENTS', 'AI-AGENT']) await cp(join(root, name, protocol + '-PROTOCOL.zh-CN.md'), join(output, name, protocol + '-PROTOCOL.zh-CN.md'));
-    await cp(join(root, name, 'CHART-VERSION-CONTROL.zh-CN.md'), join(output, name, 'CHART-VERSION-CONTROL.zh-CN.md'));
-    await cp(join(root, name, 'AUDIO-SEPARATION.zh-CN.md'), join(output, name, 'AUDIO-SEPARATION.zh-CN.md'));
+    for (const protocol of [
+      'ANIMATION-CURVES-PROTOCOL.zh-CN.md',
+      'VIDEO-RENDER.zh-CN.md',
+      'CHART-VERSION-CONTROL.zh-CN.md',
+      'AUDIO-SEPARATION.zh-CN.md',
+      'LARGE-CHART-PREVIEW.zh-CN.md',
+      'EDITOR-SKIN-PROTOCOL.zh-CN.md',
+      'GLOBAL-EVENTS-PROTOCOL.zh-CN.md'
+    ]) await cp(join(root, name, protocol), join(output, name, protocol));
   } else await cp(join(root, name), join(output, name), { recursive: true });
 }
 await writeFile(join(output, '.nojekyll'), '');
-await writeFile(join(output, 'assets/agent-source.json'), JSON.stringify(await createAgentSourceBundle(root)));
+await rm(join(output, 'assets/mods'), { recursive: true, force: true });
+await rm(join(output, 'schemas/mod-api-v1.d.ts'), { force: true });
+await rm(join(output, 'schemas/mod-v1.schema.json'), { force: true });
+async function pruneExtensionModules(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  for (const entry of entries) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      await pruneExtensionModules(path);
+      const remaining = await readdir(path);
+      if (!remaining.length) await rm(path, { recursive: true, force: true });
+    } else if (/^(?:agent(?:[-.]|$)|collaboration(?:[-.]|$)|mod-(?:api|hooks|manager|package|runtime)|mods\.mjs$|playtest-|dictation(?:[-.]|$))/i.test(entry.name)
+      || entry.name === 'builtin-packages.mjs' || entry.name === 'builtin-skin-layout.mjs') {
+      await rm(path, { force: true });
+    }
+  }
+}
+await pruneExtensionModules(join(output, 'src'));
 if (!pages) {
   for (const name of ['start.cmd', 'README.md', 'README.en.md', 'GUIDE.zh-CN.md', 'screenshots']) await cp(join(root, name), join(output, name), { recursive: true });
-  await mkdir(join(output, 'collaboration-server'), { recursive: true });
-  await cp(join(root, 'collaboration-server/README.md'), join(output, 'collaboration-server/README.md'));
   await mkdir(join(output, 'tools'), { recursive: true });
   await cp(join(root, 'tools/serve.mjs'), join(output, 'tools/serve.mjs'));
   const metadata = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
