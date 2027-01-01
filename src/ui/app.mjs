@@ -1586,7 +1586,7 @@ listen('#render-video', async () => {
   try {
     noiseEditor.flush(); eventSampler.finish(false); speedCurve.close();
     const { closeAnimationCurveEditor } = await import('./custom-easing-controls.mjs'); closeAnimationCurveEditor();
-    renderStudio ??= (await import('./render-studio/index.mjs')).createRenderStudio(modEditor, { notify });
+    renderStudio ??= (await import('./render-studio/index.mjs')).createRenderStudio(editorContext, { notify });
     await renderStudio.open();
   } catch (error) { reportError(error); }
 });
@@ -2633,7 +2633,7 @@ for (const [id, key] of displayFields.filter(([, key]) => key !== 'selectionInte
 });
 timeline.eventPlacementType = timeline.eventTypes[0];
 
-const modEditor={
+const editorContext={
   get session(){return session;},get chart(){return session.chart;},get tempo(){return tempo;},get assets(){return assets;},get preferences(){return preferences;},get editorPreferences(){return editorPreferences;},get chartName(){return chartName;},
   get hasDocument(){return hasDocument&&!atHome;},get home(){return atHome;},get activePane(){return activePaneName;},
   get dirty(){return session.history.dirty||assetDirty;},get libraryProject(){return libraryProject;},get loop(){return loop;},set loop(value){loop=value;},
@@ -2657,11 +2657,11 @@ const modEditor={
     let done=false;return()=>{if(done)return;done=true;playback.pause();togglePreview(snapshot.visible,true,false,{autoplay:false});preview.allLines=snapshot.allLines;preview.lineNumbers=snapshot.lineNumbers;preview.lineArrows=snapshot.lineArrows;preview.lineTint=snapshot.lineTint;preview.cameraX=snapshot.cameraX;preview.viewDivisor=snapshot.viewDivisor;preview.collisionGeometry=snapshot.collisionGeometry;activatePane(snapshot.pane);invalidate();};
   },
 };
-configureShaderWorkspace(() => modEditor);
+configureShaderWorkspace(() => editorContext);
 document.addEventListener('rpen-shader-library-changed', () => { if (hasDocument && !atHome && !session.liveEventEdit) renderSession(); });
 const reportShaderProblem = createShaderProblemReporter(() => session, message => notify(message, 'error', 7000));
 for (const renderer of [preview, realtimePreview]) renderer.shaderRuntime.report = reportShaderProblem;
-editorRecording = new EditorRecording(modEditor, {
+editorRecording = new EditorRecording(editorContext, {
   begin(start, timestamp) { lastTick = 0; preview.effectsSince = realtimePreview.effectsSince = start - offsetSeconds() - .001; keyDisplay.beginRender(timestamp); },
   async prepareFrame() {
     timeline.origin = currentBeat();

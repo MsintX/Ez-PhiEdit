@@ -5,7 +5,7 @@
 ## 项目方向
 
 - 以 Re:PhiEdit Next 的现有实现为基础，不从简化 Demo 重新实现制谱内核。
-- 使用原生 HTML、CSS 和 JavaScript，面向浏览器与 GitHub Pages。
+- 使用原生 HTML、CSS 和 JavaScript，面向浏览器与 GitHub Pages；不需要 Electron 桌面运行时。
 - 使用 FluentWeb 的 Fluent 控件样式与原生控件适配器，重新组织导航、运输控制栏、编辑工具栏、谱面画布和属性检查器。
 - 不提供外部插件/模组运行时、模组市场、AI Agent 或联机协作系统。
 - 保留原项目许可证和来源声明；本项目及其派生部分遵循适用的非商业许可。
@@ -15,7 +15,7 @@
 需要 Node.js 22 或更新版本：
 
 ```sh
-npm ci
+npm ci --omit=dev
 npm start
 ```
 
