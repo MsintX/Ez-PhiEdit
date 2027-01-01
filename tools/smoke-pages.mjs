@@ -65,7 +65,7 @@ for (const name of names) {
       assert.ok(!specifier.startsWith('@rpen/'), name + ': extension alias remains: ' + specifier);
       if (specifier.startsWith('.')) checkReference(specifier, name);
     }
-    for (const match of source.matchAll(/\\bimport\\(\\s*(['"])(\\.{1,2}\\/[^'"]+)\\1\\s*\\)/g)) {
+    for (const match of source.matchAll(/import\(\s*(['"])(\.{1,2}\/[^'"]+)\1\s*\)/g)) {
       checkReference(match[2], name);
     }
   } else {
