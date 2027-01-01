@@ -1,5 +1,5 @@
 export const APP_VERSION = '0.14.1';
-export const UPDATE_REPOSITORY = 'kclg-YSJ/rpe-next';
+export const UPDATE_REPOSITORY = 'MsintX/Ez-PhiEdit';
 export const UPDATE_REPOSITORY_URL = 'https://github.com/' + UPDATE_REPOSITORY;
 export const UPDATE_RELEASES_URL = 'https://api.github.com/repos/' + UPDATE_REPOSITORY + '/releases?per_page=30';
 export const UPDATE_INTERVAL = 24 * 60 * 60 * 1000;
@@ -39,7 +39,7 @@ export function selectUpdateRelease(data, platform, arch) {
   entries.sort((a, b) => compareUpdateVersions(b.tag_name, a.tag_name));
   for (const release of entries) {
     const version = release.tag_name.replace(/^v/, ''), platformName = { win32: 'windows', darwin: 'macos', linux: 'linux' }[platform];
-    const filename = platformName ? `rpe-next-${version}-${platformName}-${arch}.${platform === 'win32' ? 'zip' : platform === 'darwin' ? 'dmg' : 'tar.xz'}` : null;
+    const filename = platformName ? `ez-phiedit-${version}-${platformName}-${arch}.${platform === 'win32' ? 'zip' : platform === 'darwin' ? 'dmg' : 'tar.xz'}` : null;
     const asset = release.assets?.find(entry => entry.name === filename), checksums = release.assets?.find(entry => entry.name === 'SHA256SUMS.txt');
     if (platformName && !asset) continue;
     const info = { version, tag: release.tag_name, notes: String(release.body ?? '').slice(0, 100000), url: `${UPDATE_REPOSITORY_URL}/releases/tag/${encodeURIComponent(release.tag_name)}` };

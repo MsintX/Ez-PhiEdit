@@ -13,18 +13,23 @@ const names = new Set(entries.filter(entry => entry.isFile())
 for (const file of [
   'index.html', 'styles.css', 'fluent-override.css', 'LICENSE', 'NOTICE', '.nojekyll',
   'assets/fluentweb/fluent.css', 'assets/fluentweb/LICENSE', 'assets/fluentweb/NOTICE',
-  'src/ui/app.mjs', 'protocols/ANIMATION-CURVES-PROTOCOL.zh-CN.md',
+  'src/ui/app.mjs', 'src/ui/agent-markdown.mjs', 'src/platform/builtin-packages.mjs',
+  'protocols/ANIMATION-CURVES-PROTOCOL.zh-CN.md',
   'protocols/VIDEO-RENDER.zh-CN.md', 'protocols/CHART-VERSION-CONTROL.zh-CN.md'
 ]) assert.ok(names.has(file), file);
 
 for (const forbidden of [
-  'assets/mods/index.json', 'schemas/mod-v1.schema.json',
+  'assets/mods/index.json', 'schemas/mod-v1.schema.json', 'schemas/mod-api-v1.d.ts',
   'src/ui/mod-manager.mjs', 'src/ui/mod-runtime.mjs', 'src/ui/agent-panel.mjs',
-  'src/ui/collaboration.mjs', 'src/ui/dictation.mjs', 'assets/agent-source.json'
+  'src/ui/collaboration.mjs', 'src/ui/dictation.mjs', 'assets/agent-source.json',
+  'src/platform/builtin-skin-layout.mjs'
 ]) assert.ok(!names.has(forbidden), 'extension runtime must not ship: ' + forbidden);
 
 const app = await readFile(new URL('src/ui/app.mjs', root), 'utf8');
 assert.ok(!/new (?:AgentPanel|ModManager|CollaborationPanel|DictationInput)\s*\(/.test(app));
+assert.ok(app.includes('const emitModHook = (_name, payload) => payload;'));
+const settings = await readFile(new URL('src/ui/settings.mjs', root), 'utf8');
+assert.ok(!settings.includes('createDictationSettings'));
 const index = await readFile(new URL('index.html', root), 'utf8');
 assert.ok(index.includes('<title>Ez:PhiEdit</title>'));
 assert.ok(index.includes('./assets/fluentweb/fluent.css'));
@@ -44,7 +49,7 @@ function checkReference(reference, file) {
 for (const name of names) {
   if (name.startsWith('protocols/') && name.endsWith('.md')) {
     const source = await readFile(new URL(name, root), 'utf8');
-    for (const match of source.matchAll(/\]\(([^\\s)#]+)(?:#[^)]*)?\)/g)) checkReference(match[1], name);
+    for (const match of source.matchAll(/\]\(([^)\s]+)(?:#[^)]*)?\)/g)) checkReference(match[1], name);
   }
   if (!/\.(?:mjs|html|css)$/.test(name)) continue;
   const source = await readFile(new URL(name, root), 'utf8');

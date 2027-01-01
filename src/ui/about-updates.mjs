@@ -11,13 +11,13 @@ function bytes(value) { return (value / 1024 ** 2).toFixed(1) + ' MB'; }
 export class AboutUpdates {
   constructor(settings, { client = new AppUpdateClient(), dirty = () => false, beforeRestart = async () => {}, reload = () => location.reload(), startupReady = async () => {} } = {}) {
     Object.assign(this, { settings, client, dirty, beforeRestart, reload }); this.root = settings.querySelector('#about-settings');
-    const heading = node('div', 'about-heading'); const emblem = node('div', 'about-emblem', 'RN'); emblem.setAttribute('aria-hidden', 'true');
-    const name = node('div'); name.append(node('h3', null, 'Re:PhiEdit Next'), node('span', 'about-subtitle', t('update.current'))); this.version = node('strong', 'about-version', APP_VERSION); name.append(this.version); heading.append(emblem, name);
+    const heading = node('div', 'about-heading'); const emblem = node('div', 'about-emblem', 'φ'); emblem.setAttribute('aria-hidden', 'true');
+    const name = node('div'); name.append(node('h3', null, 'Ez:PhiEdit'), node('span', 'about-subtitle', t('update.current'))); this.version = node('strong', 'about-version', APP_VERSION); name.append(this.version); heading.append(emblem, name);
     const info = node('dl', 'about-info');
     const field = label => { const value = node('dd'); info.append(node('dt', null, label), value); return value; };
     this.platform = field(t('update.platform')); this.latest = field(t('update.latest'));
-    field(t('update.author')).textContent = 'cmdysj';
-    const repo = node('a', null, 'github.com/kclg-YSJ/rpe-next'); repo.href = UPDATE_REPOSITORY_URL; repo.target = '_blank'; repo.rel = 'noopener noreferrer'; field(t('update.repository')).append(repo);
+    field(t('update.author')).textContent = 'MsintX · 基于 cmdysj 的 Re:PhiEdit Next';
+    const repo = node('a', null, 'github.com/MsintX/Ez-PhiEdit'); repo.href = UPDATE_REPOSITORY_URL; repo.target = '_blank'; repo.rel = 'noopener noreferrer'; field(t('update.repository')).append(repo);
     const auto = node('label', 'field'); this.auto = node('input'); this.auto.id = 'update-auto'; this.auto.type = 'checkbox'; this.auto.checked = true;
     this.auto.onchange = () => this.client.setAuto(this.auto.checked).catch(error => this.showError(error)); auto.append(t('update.auto'), this.auto);
     this.check = button(t('update.check'), () => this.client.check(true)); this.check.id = 'update-check';
@@ -112,7 +112,7 @@ export class AboutUpdates {
     const system = { win32: 'Windows', darwin: 'macOS', linux: 'Linux', web: t('update.web') }[state.platform] ?? state.platform;
     setText(this.platform, system + (state.arch ? ' · ' + state.arch : '') + (state.desktop && !state.canInstall ? ' · ' + t('update.development') : ''));
     setText(this.latest, state.latest ? state.latest.version + (available ? ' · ' + t('update.available') : ' · ' + t('update.upToDate')) : t(state.checked ? 'update.noRelease' : 'update.notChecked'));
-    setText(this.footerVersion, 'Re:PhiEdit Next · ' + state.version); this.footerSeparator.data = available ? ' · ' : '';
+    setText(this.footerVersion, 'Ez:PhiEdit · ' + state.version); this.footerSeparator.data = available ? ' · ' : '';
     setText(this.footerBadge, t('update.available')); this.footerBadge.hidden = !available; this.footer.classList.toggle('has-update', Boolean(available));
     this.auto.checked = state.autoCheck; this.auto.disabled = false; this.check.disabled = busy;
     const ready = state.packages?.find(p => p.version === state.latest?.version && p.ready);

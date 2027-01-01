@@ -1,7 +1,6 @@
 import { DEFAULT_EDITOR_PREFERENCES, DEFAULT_SETTINGS } from '../core/default-settings.mjs';
 import { attachRangeValueTooltip } from './range-value-tooltip.mjs';
 import { availableLocales, currentLocale, setLocale, t } from '../i18n.mjs';
-import { createDictationSettings } from './dictation.mjs';
 import { SettingsNavigation } from './settings-navigation.mjs';
 
 export function createSettingsPanel({ onLocaleChange = () => {} } = {}) {
@@ -9,7 +8,6 @@ export function createSettingsPanel({ onLocaleChange = () => {} } = {}) {
   const body = document.createElement('div'); body.className = 'settings-body'; dialog.append(body);
   const skins = document.createElement('section'); skins.id = 'editor-skin-settings'; skins.dataset.settingsCategory = 'appearance';
   const noteSkins = document.createElement('section'); noteSkins.id = 'note-skin-settings'; noteSkins.dataset.settingsCategory = 'appearance';
-  const dictation = createDictationSettings(); dictation.dataset.settingsCategory = 'input';
   const about = document.createElement('section'); about.id = 'about-settings'; about.dataset.settingsCategory = 'about';
   let navigation;
   const categoryFor = { 'fps-unlimited': 'general', 'viewport-overflow': 'preview', volume: 'audio', 'line-numbers': 'preview', 'tips-enabled': 'general', 'text-selection-drag': 'input', 'line-switcher-enabled': 'input', 'clipboard-history-enabled': 'input', 'autosave-enabled': 'storage', 'include-backup-charts': 'compatibility' };
@@ -123,7 +121,6 @@ export function createSettingsPanel({ onLocaleChange = () => {} } = {}) {
   const xyHint = document.createElement('p'); xyHint.className = 'hint'; xyHint.textContent = t('settings.xyBindingHint'); body.lastElementChild.append(xyHint);
   group(t('event-scale.title'), [['event-value-scale', t('event-scale.enabled'), 'checkbox', DEFAULT_EDITOR_PREFERENCES.eventValueScale], ['event-value-scale-snap', t('event-scale.snap'), 'checkbox', DEFAULT_EDITOR_PREFERENCES.eventValueScaleSnap], ['event-value-scale-step', t('event-scale.step'), 'number', DEFAULT_EDITOR_PREFERENCES.eventValueScaleStep, .001, 10, .001]]);
   group(t('settings.s3334602'), [['text-selection-drag', t('settings.s745b520'), 'checkbox', false]]);
-  body.append(dictation);
   group(t('settings.s671e28c'), [['line-switcher-enabled', t('settings.s1e57415'), 'checkbox', true], ['overlapping-line-picker', t('preview-lines.setting'), 'checkbox', DEFAULT_EDITOR_PREFERENCES.overlappingLinePicker]]);
   group(t('direct-placement.label'), [['placement-opacity', t('direct-placement.opacity'), 'range', DEFAULT_EDITOR_PREFERENCES.placementOpacity, 0, 1, 0.05]]);
   group(t('note-spacing.group'), [['note-spacing', t('note-spacing.label'), 'number', DEFAULT_EDITOR_PREFERENCES.noteSpacing, .05, 10, .05], ['notes-only-note-scale', t('note-spacing.notesOnlyScale'), 'number', DEFAULT_EDITOR_PREFERENCES.notesOnlyNoteScale, .1, 3, .05]]);
