@@ -140,18 +140,11 @@ catch (error) {
   host.append(message, retry); document.body.append(host); throw error;
 }
 if (globalThis.rpenDesktopStorage) {
-  globalThis.rpenFlushPreferences = async () => { checkpointEditTime(); speedCurve?.saveView(true); await agentPanel?.flush(); await flushLocalPreferences(); };
-  globalThis.rpenPrepareClose = async () => { checkpointEditTime(); await editorRecording?.finish(); multiLineStateStore.capture(); spatialLineStateStore.capture(); speedCurve?.saveView(true); await session.largeDocument?.flush(); await agentPanel?.stopAndFlush(); await flushLocalPreferences(); };
+  globalThis.rpenFlushPreferences = async () => { checkpointEditTime(); speedCurve?.saveView(true);  await flushLocalPreferences(); };
+  globalThis.rpenPrepareClose = async () => { checkpointEditTime(); await editorRecording?.finish(); multiLineStateStore.capture(); spatialLineStateStore.capture(); speedCurve?.saveView(true); await session.largeDocument?.flush();  await flushLocalPreferences(); };
 }
 
 const element = selector => document.querySelector(selector);
-const emitModHook = (_name, payload) => payload;
-const mods = { runtime: {
-  locks: new Map(), loaded: new Map(),
-  handleInput() {}, emergency() {}, emit() {}, tick() {}, draw() {}
-} };
-let agentPanel;
-let dictationInput;
 let speedCurve;
 let editorRecording;
 const keyDisplay = new KeyDisplayTool(error => notify(error.message, 'error'));
@@ -171,12 +164,7 @@ for(const type of ['keydown','keyup','wheel','pointerdown','pointerup','mousedow
     event.preventDefault(); event.stopImmediatePropagation(); if (!event.repeat) void editorRecording.finish(); return;
   }
   if (type === 'keydown' && speedCurve?.active && speedCurve.handleKeydown(event)) return;
-  const runtime=mods?.runtime;
-  if(type==='keydown'&&event.ctrlKey&&event.altKey&&event.shiftKey&&event.key==='F11'){cancelValueDrag();event.preventDefault();event.stopImmediatePropagation();runtime?.emergency?.();return;}
-  if(type==='keydown')dictationInput?.keydown(event);
-  else if(type==='keyup')dictationInput?.keyup(event);
   if(event.defaultPrevented)return;
-  runtime?.handleInput(event);
   if(!event.defaultPrevented&&['keydown','keyup'].includes(type))handleValueDragKey(event);
 },{capture:true,passive:false});
 const displayFields = [
@@ -231,7 +219,7 @@ const displayFields = [
 ];
 const settingsDialog = createSettingsPanel({
   onLocaleChange: async (locale, previousLocale) => {
-    // Skins, mods and toolbar buttons build their DOM once at startup, so a live
+    // Skins and toolbar buttons build their DOM once at startup, so a live
     // switch would leave them in the old language. Reload and reopen the chart.
     if (hasDocument && (session.history.dirty || assetDirty || !libraryProject?.id)) {
       if (previousLocale) setLocale(previousLocale);
@@ -350,7 +338,7 @@ for (const renderer of [preview, realtimePreview]) {
 }
 document.addEventListener('rpen-animation-curve-preview-changed', () => invalidate());
 const eventSampler = new EventSampler(element('.stage'), () => ({ session, tempo, preview, realtimePreview, previewVisible: preview.visible, timeline, seconds: chartSeconds, playing: () => audio.playing, sampleAutoFit: element('#sample-auto-fit').checked, pairedMovementSampling: element('#paired-movement-sampling').checked }), { invalidate, pause: () => playback.pause(), notify });
-const spatialTool = new SpatialTool(element('#spatial-editor'), () => ({ session, tempo, timeline, persistSpatialLines: () => spatialLineStateStore.capture(), previewVisible: preview.visible, showPreview: () => togglePreview(true, true, false, { autoplay: false }), hotkeys: () => ({ tap: preferences.hotkeys.AddTap, event: preferences.hotkeys.AddEvent, remove: preferences.hotkeys.Delete }), locked: () => Boolean(mods?.runtime.locks.size), sampling: () => eventSampler.active || Boolean(noiseEditor.sampleMode) }), { activate: activatePane, invalidate, pause: () => playback.pause(), notify, seek: beat => seekBeat(beat) });
+const spatialTool = new SpatialTool(element('#spatial-editor'), () => ({ session, tempo, timeline, persistSpatialLines: () => spatialLineStateStore.capture(), previewVisible: preview.visible, showPreview: () => togglePreview(true, true, false, { autoplay: false }), hotkeys: () => ({ tap: preferences.hotkeys.AddTap, event: preferences.hotkeys.AddEvent, remove: preferences.hotkeys.Delete }), locked: () => false, sampling: () => eventSampler.active || Boolean(noiseEditor.sampleMode) }), { activate: activatePane, invalidate, pause: () => playback.pause(), notify, seek: beat => seekBeat(beat) });
 element('#spatial-tool').onclick = () => spatialTool.open();
 speedCurve = new SpeedCurvePanel(() => ({ session, timeline, preferences, editorPreferences }), { invalidate, pause: () => playback.pause() });
 const audioAnalysis = new AudioAnalysis(element('#audio-analysis-overlay'), () => timeline, () => audio, () => { persistEditor(); invalidate(); });
@@ -491,7 +479,7 @@ const linePicker = new PreviewLinePicker();
 const directPlacement = new DirectPlacement(element('.preview-wrap'), timeline, batchControls,
   () => ({ session, preview, tempo, seconds: chartSeconds() }), { pause: () => playback.pause(), changed: invalidate,
     closed: () => { element('#close-direct-placement').hidden = true; }, reportError: error => reportError(error) });
-const quickCurve = new QuickCurve(timeline, () => ({ session, tempo, enabled: !atHome && (!preview.visible || directPlacement.active) && !noiseEditor.active && !globalEvents.active && !curveEditorOpen && !mods?.runtime.locks.size }), { pause: () => playback.pause(), invalidate, notify: (...args) => notify(...args) });
+const quickCurve = new QuickCurve(timeline, () => ({ session, tempo, enabled: !atHome && (!preview.visible || directPlacement.active) && !noiseEditor.active && !globalEvents.active && !curveEditorOpen  }), { pause: () => playback.pause(), invalidate, notify: (...args) => notify(...args) });
 const lineSwitcher = new LineSwitcher(element('.stage'), () => ({
   chart: session.chart, tempo, seconds: chartSeconds(), selected: session.lineIndex,
   layer: timeline.layer, extended: timeline.extended,
@@ -672,8 +660,6 @@ const advanceEditClock = timestamp => {
 function checkpointEditTime() { advanceEditClock(performance.now()); projectEditClock.checkpoint(); return editTimeSeconds; }
 const formatEditTime = seconds => `${String(Math.floor(seconds / 3600)).padStart(2, '0')} h, ${String(Math.floor(seconds / 60) % 60).padStart(2, '0')} m, ${String(Math.floor(seconds) % 60).padStart(2, '0')} s`;
 const currentBeat = () => tempo.beat(chartSeconds(), noiseEditor.active || globalEvents.active ? 1 : session.line?.bpmfactor ?? 1);
-const collaborationJoining = false;
-const collaboration = { client: { active: false, leave() {} }, renderState() {} };
 const playback = new EditorPlayback(audio, hitSounds, () => {
   timeline.origin = currentBeat();
   for (const renderer of [preview, realtimePreview]) { renderer.noisePreview.gpu?.reset(); renderer.overflowNoisePreview?.gpu?.reset(); renderer.overflowRevision++; }
@@ -683,7 +669,7 @@ const playback = new EditorPlayback(audio, hitSounds, () => {
 let performanceMonitor = null, monitorLoop = null;
 function togglePerformanceMonitor() {
   performanceMonitor ??= new PerformanceMonitor({
-    state: () => ({ canRun: hasDocument && !atHome && !dialogOpen() && !mods?.runtime.locks.size && Boolean(audio.buffer || audio.media), project: versionRepoId,
+    state: () => ({ canRun: hasDocument && !atHome && !dialogOpen() && Boolean(audio.buffer || audio.media), project: versionRepoId,
       name: session.chart.META.name || chartName, duration: audio.duration, rate: audio.rate, time: audio.time, playing: audio.playing, preview: preview.visible }),
     startPlayback: async begin => {
       directPlacement.close();
@@ -868,7 +854,7 @@ subscribeLibrary(change => {
 
 function setHome(visible) {
   checkpointEditTime();
-  if (visible) { chartFind?.close(); playtestPanel?.hide(); }
+  if (visible) chartFind?.close();
   if (visible) { openRequest++; projectLoading.clear(); }
   if (visible) closeShaderWorkspace();
   if (visible) speedCurve.close();
@@ -878,13 +864,12 @@ function setHome(visible) {
   if (visible) { quickCurve.cancel(); guideTool.clear(); guideTool.clearClipboard(); }
   if (visible) { linePicker.hide(); directPlacement.close(); }
   if (visible) closeAnimationCurveEditor();
-  agentPanel?.reset();
+  
   if (visible) { audioSources.reset(audio.buffer); spatialTool.reset(); }
   if (visible && noiseTrackingPanel.sampling) noiseTrackingPanel.endSample();
   if (visible && noteTrackingPanel.sampling) noteTrackingPanel.endSample();
-  if (visible && collaboration.client.active) collaboration.client.leave();
   atHome = visible;
-  if (!visible && hasDocument) agentPanel?.attach(versionRepoId);
+  if (!visible && hasDocument) 
   if (visible) clearNoteSourceToast();
   if (visible) { lineSwitcher.reset(); hitSounds.onlyCurrentLine = false; element('#mute-current-line')?.setAttribute('aria-pressed', 'false'); element('#mute-current-line')?.classList.remove('active'); }
   if (visible) { lineInfoVisible = false; element('#line-info-overlay')?.setAttribute('hidden', ''); }
@@ -997,7 +982,7 @@ function persistEditor() {
 }
 
 function activatePane(name) {
-  if (session.largeDocument && ['version-control', 'collaboration', 'assets', 'ai', 'diagnose'].includes(name)) { notify('超大谱工程请使用顶部保存或工程另存为；此工具尚未支持完整的磁盘谱面。', 'warning'); return; }
+  if (session.largeDocument && ['version-control', 'assets', 'diagnose'].includes(name)) { notify('超大谱工程请使用顶部保存或工程另存为；此工具尚未支持完整的磁盘谱面。', 'warning'); return; }
   if (diagnosticNavigation && name !== 'diagnose') return;
   if (name !== 'guide-line' && guideTool.active) guideTool.clear();
   if (activePaneName === 'assets' && name !== 'assets') assetLibrary.disposeUrls();
@@ -1214,7 +1199,7 @@ function renderSession() {
     const button = element('#' + id); button.dataset.standardLabel ??= button.textContent;
     button.textContent = session.largeDocument ? label : button.dataset.standardLabel;
   }
-  for (const id of ['music', 'background', 'assets', 'audio-leading-silence', 'version-control-tool', 'collaboration-tool', 'ai-tool', 'diagnose']) { const button = element('#' + id); if (button) button.disabled = Boolean(session.largeDocument); }
+  for (const id of ['music', 'background', 'assets', 'audio-leading-silence', 'version-control-tool', 'diagnose']) { const button = element('#' + id); if (button) button.disabled = Boolean(session.largeDocument); }
   element('#batch-run').disabled = !session.selection.size;
   element('#line-select').replaceChildren();
   (session.chart.judgeLineList ?? []).forEach((line, index) => {
@@ -1271,8 +1256,7 @@ function renderSession() {
     else if (globalEvents.active) globalEvents.render();
     else if (noiseEditor.active) noiseEditor.render();
     else if (multiEdit.committing) multiEdit.sync();
-    else if (activePaneName === 'collaboration') collaboration.renderState();
-    else if (activePaneName === 'ai' || activePaneName === 'spatial') {}
+    else if (activePaneName === 'spatial') {}
     else if (guideTool.selected) { guideTool.sync(); }
     else if (textLinesPanel.active) textLinesPanel.sync();
     else if (noiseFitPanel.active) noiseFitPanel.sync();
@@ -1292,7 +1276,7 @@ function renderSession() {
       if (session.focus === 'events' && event?.trajectory) { curveEditorOpen = false; trajectoryPanel.open(event, selected.lineIndex, timeline.layer); }
       else activatePane(session.focus === 'events' ? 'events' : 'notes');
     }
-    else if (!['multi-line', 'lines', 'assets', 'collaboration', 'version-control'].includes(activePaneName)) activatePane('chart');
+    else if (!['multi-line', 'lines', 'assets', 'version-control'].includes(activePaneName)) activatePane('chart');
   }
   const limits = previewLimitations(session.chart);
   if (guideTool.active) guideTool.sync();
@@ -1307,7 +1291,6 @@ session.addEventListener('change', renderSession);
 function replaceChart(chart, name, nextAssets = new Map(), nextFolders = [], options = {}) {
   checkpointEditTime();
   chartFind?.close();
-  playtestPanel?.reset();
   openRequest++; projectLoading.clear();
   guideTool.clear();
   guideTool.clearClipboard();
@@ -1324,7 +1307,7 @@ function replaceChart(chart, name, nextAssets = new Map(), nextFolders = [], opt
   linePicker.hide(); directPlacement.close();
   chart = normalizeLineGroups(chart);
   closeAnimationCurveEditor();
-  agentPanel?.reset();
+  
   assertChart(chart);
   if (!options.preserveRepoId) { versionRepoId = options.repoId ?? crypto.randomUUID(); versionControl?.detach(); }
   if (eventSampler.active) eventSampler.finish(false);
@@ -1333,7 +1316,6 @@ function replaceChart(chart, name, nextAssets = new Map(), nextFolders = [], opt
   noiseFitPanel.reset();
   noiseTrackingPanel.reset();
   noteTrackingPanel.reset();
-  if (!collaborationJoining && collaboration.client.active) collaboration.client.leave();
   lineSwitcher.reset();
   disposeNoteProperties(); assetLibrary.disposeUrls();
   playback.pause(); audio.clear();
@@ -1375,7 +1357,7 @@ function replaceChart(chart, name, nextAssets = new Map(), nextFolders = [], opt
   element('#scrubber').max = 600;
   renderSession();
   hasDocument = true; setHome(false);
-  agentPanel?.attach(versionRepoId);
+  
   status(t('app.s5e07c0a', { p0: name }));
 }
 
@@ -1522,10 +1504,9 @@ function save() {
   noiseEditor.flush();
   checkpointEditTime();
   if (session.largeDocument) return session.largeDocument.save().then(summary => { renderSession(); if (summary && !summary.dirty) { status('超大谱工程已保存'); notify('超大谱工程已保存', 'success'); } });
-  agentPanel?.flush().catch(reportError);
+  
   if (!persistenceRequested) { persistenceRequested = true; requestPersistence().then(() => storagePanel.refresh()).catch(() => {}); }
   editorSkinSignal('save-started');
-  mods?.runtime.emit('editor:save-started',{});
   const savingSession = session;
   return manualSaves.save(savingSession, () => {
     const document = session.chart; const snapshot = projectEditClock.snapshot(document); delete snapshot.chartTime;
@@ -1544,8 +1525,8 @@ function save() {
       || assetFolders.size !== project.assetFolders.length || project.assetFolders.some(folder => !assetFolders.has(folder));
     renderSession();
     const message = session.history.dirty || assetDirty ? t('app.s46644e0') : t('app.s09bce60');
-    status(message); notify(message, 'success'); editorSkinSignal('save-succeeded');mods?.runtime.emit('editor:save-succeeded',{message});
-  }).catch(error => { editorSkinSignal('save-failed');mods?.runtime.emit('editor:save-failed',{error}); throw error; });
+    status(message); notify(message, 'success'); editorSkinSignal('save-succeeded');
+  }).catch(error => { editorSkinSignal('save-failed'); throw error; });
 }
 
 function validateCommit(label, next) { assertChart(next); session.commit(label, next); }
@@ -1605,31 +1586,15 @@ element('#file-input').addEventListener('change', async event => {
 listen('#save', () => save());
 listen('#export', () => { noiseEditor.flush(); if (session.largeDocument) return session.largeDocument.save(true); showExportDialog(session.chart, assets, chartName, (name, format) => { status(t('app.s94b8e7e', { p0: name })); if (format === 'pez') { noteExternalBackup(); storagePanel.refresh().catch(() => {}); } }, libraryProject?.identifier ?? libraryProject?.info?.Path, fileOptions()); });
 listen('#render-video', async () => {
-  if (atHome || !hasDocument || mods?.runtime.locks.size || renderStudio?.opening) return;
+  if (atHome || !hasDocument || renderStudio?.opening) return;
   try {
     noiseEditor.flush(); eventSampler.finish(false); speedCurve.close();
     const { closeAnimationCurveEditor } = await import('./custom-easing-controls.mjs'); closeAnimationCurveEditor();
-    renderStudio ??= (await import('./render-studio/index.mjs')).createRenderStudio(modEditor, { notify, drawOverlays: (renderer, frame) => mods?.runtime.draw(renderer, frame) });
+    renderStudio ??= (await import('./render-studio/index.mjs')).createRenderStudio(modEditor, { notify,  });
     await renderStudio.open();
   } catch (error) { reportError(error); }
 });
 listen('#view-toggle', () => togglePreview());
-let playtestPanel = null;
-if (window.rpenPlaytest) {
-  const button = document.createElement('button');
-  button.id = 'playtest'; button.type = 'button'; button.title = t('trial.title');
-  button.setAttribute('aria-label',button.title); button.setAttribute('aria-expanded','false');
-  element('#view-toggle').after(button);
-  button.onclick = async () => {
-    try {
-      const { createPlaytestPanel } = await import('./playtest-panel.mjs');
-      if (atHome || !hasDocument) return;
-      if (session.largeDocument) { notify(t('trial.unsupported'),'warning'); return; }
-      playtestPanel ??= createPlaytestPanel(button, () => ({session, audio, preview, skin, images, assets, chartName, tempo, loop}));
-      playtestPanel.toggle();
-    } catch (error) { reportError(error); }
-  };
-}
 listen('#close-preview', () => togglePreview(false, true));
 listen('#background', () => element('#background-input').click());
 element('#background-input').addEventListener('change', async event => {
@@ -2097,8 +2062,7 @@ listen('#help', () => showDialog(t('app.s066b024'), HELP_TEXT));
 let playbackSpaceHeld = false;
 let lineSwitchDigits = 0;
 window.addEventListener('keydown', event => {
-  if (mods?.runtime.locks.size) return;
-  if (atHome || !hasDocument || !shortcutMatches(event, preferences.hotkeys.ShowLineInfo) || dialogOpen() || usesNativeTextShortcut(event)) return;
+    if (atHome || !hasDocument || !shortcutMatches(event, preferences.hotkeys.ShowLineInfo) || dialogOpen() || usesNativeTextShortcut(event)) return;
   event.preventDefault();
   if (event.repeat) return;
   lineInfoVisible = !lineInfoVisible;
@@ -2106,14 +2070,12 @@ window.addEventListener('keydown', event => {
 }, true);
 window.addEventListener('blur', () => { lineInfoVisible = false; element('#line-info-overlay')?.setAttribute('hidden', ''); });
 window.addEventListener('keydown', event => {
-  if (mods?.runtime.locks.size) return;
   if (atHome || !hasDocument || dialogOpen() || usesNativeTextShortcut(event) || isTextEntry(event.target) || !shortcutMatches(event, preferences.hotkeys.Pause)) return;
   event.preventDefault(); event.stopImmediatePropagation();
   playbackSpaceHeld = true;
   if (!event.repeat) togglePlayback().catch(reportError);
 }, true);
 window.addEventListener('keyup', event => {
-  if (mods?.runtime.locks.size) return;
   if (!shortcutReleased(event, preferences.hotkeys.Pause) || !playbackSpaceHeld) return;
   event.preventDefault(); event.stopImmediatePropagation(); playbackSpaceHeld = false;
 }, true);
@@ -2126,7 +2088,7 @@ function lineSwitchModifierMatches(event) {
   return Boolean(event.ctrlKey) === required.has('CTRL') && Boolean(event.shiftKey) === required.has('SHIFT') && Boolean(event.altKey) === required.has('ALT') && !event.metaKey;
 }
 window.addEventListener('keydown', event => {
-  if (mods?.runtime.locks.size || atHome || !hasDocument || dialogOpen() || usesNativeTextShortcut(event) || event.isComposing || !/^\d$/.test(event.key) || !lineSwitchModifierMatches(event)) return;
+  if (atHome || !hasDocument || dialogOpen() || usesNativeTextShortcut(event) || event.isComposing || !/^\d$/.test(event.key) || !lineSwitchModifierMatches(event)) return;
   if (shortcutMatches(event, preferences.hotkeys.Paste) || shortcutMatches(event, preferences.hotkeys.PasteMirror)) return;
   lineSwitchDigits = appendLineShortcutDigit(lineSwitchDigits, session.chart.judgeLineList?.length ?? 0, Number(event.key));
   event.preventDefault(); event.stopImmediatePropagation();
@@ -2149,9 +2111,7 @@ window.addEventListener('blur', () => {
   if (noiseEditor.drag?.endpoint) noiseEditor.cancelGesture();
 });
 window.addEventListener('keydown', async event => {
-  if (mods?.runtime.locks.size) return;
   const target = event.target;
-  if (playtestPanel?.handleKey(event)) return;
   if (pendingTimelineMenu && !dialogOpen() && !event.isComposing && event.key === 'Escape') {
     event.preventDefault(); event.stopImmediatePropagation(); closeTimelineContextMenu(); return;
   }
@@ -2281,7 +2241,6 @@ window.addEventListener('keydown', async event => {
 }, true);
 window.addEventListener('keyup', event => {
   if (timeline.eventEndpointDragHeld && shortcutReleased(event, preferences.hotkeys.DragLong ?? DEFAULT_HOTKEYS.DragLong)) setEventEndpointDragHeld(false);
-  if (mods?.runtime.locks.size) return;
   pasteGesture.up(event);
   if (timeline.clipboardMode?.mirror || timeline.clipboardMode?.keepTime) { timeline.clipboardMode = {}; invalidate(); }
   if (heldPreview && (event.code === heldPreview.code || shortcutReleased(event, preferences.hotkeys[heldPreview.action]))) {
@@ -2325,7 +2284,6 @@ function frame(timestamp, recording = false) {
   const elapsed = lastTick ? (timestamp - lastTick) / 1000 : 0; lastTick = timestamp;
   audio.update();
   if (!recording && largeChartWorkspace && hasDocument && !atHome) largeChartWorkspace.tick(chartSeconds());
-  mods?.runtime.tick({timestamp,elapsed,chartSeconds:chartSeconds(),musicSeconds:audio.time,playing:audio.playing});
   batchControls.sync();
   lineSwitcher.draw(timestamp);
   if (!atHome) { if (globalEvents.active) globalEvents.autoScroll(elapsed); else if (noiseEditor.active) noiseEditor.autoScroll(elapsed); else timeline.autoScroll(elapsed); }
@@ -2345,7 +2303,7 @@ function frame(timestamp, recording = false) {
         || assetFolders.size !== lastDraftFolders.length || lastDraftFolders.some(folder => !assetFolders.has(folder)));
     autoSave.tick(timestamp, editorPreferences.autoSave ?? preferences.settings.autoSave, interval, session.history.dirty && session.chart !== lastDraftDocument || mediaDirty);
   }
-  if (!recording && audio.playing && !mods?.runtime.locks.size && loop && currentBeat() >= loop.end) seekBeat(loop.start, false);
+  if (!recording && audio.playing && loop && currentBeat() >= loop.end) seekBeat(loop.start, false);
   if (!recording && audio.playing && audio.time >= audio.duration) { audio.pause(); if (performanceMonitor?.run) performanceMonitor.finish('complete'); invalidate(); }
   if (!recording && !session.largeDocument) hitSounds.tick(session.chart, tempo, session.lineIndex);
   const needsSceneFrame = recording || !atHome && (audio.playing || dirtyFrame || spatialTool.animating || eventSampler.looping || animationCurvePlaybackActive() || trajectoryPanel.active || noteTrackingPanel.active && noteTrackingPanel.animating || noiseTrackingPanel.active && noiseTrackingPanel.animating || noiseFitPanel.active && noiseFitPanel.options.animate && noiseFitPanel.options.show && noiseFitPanel.previewChart && !noiseFitPanel.fullPreview);
@@ -2390,10 +2348,14 @@ function frame(timestamp, recording = false) {
     const noiseFitView = noiseFitPanel.tick(timestamp, chartSeconds(), audio.playing, realtimePreview);
     const trackingView = noteTrackingPanel.tick(timestamp, chartSeconds(), audio.playing) ?? noiseTrackingPanel.tick(timestamp, chartSeconds(), audio.playing);
     const quickCurveView = quickCurve.view();
-    const modView=emitModHook('preview:before',{chart:animationCurveView?.chart ?? trackingView?.chart ?? noiseView?.chart ?? eventSampleView?.chart ?? noiseFitView?.chart ?? textView?.chart ?? trajectoryView?.chart ?? (multiEdit.active && multiEdit.previewHovered && multiEdit.previewEnabled.checked && multiEdit.result ? multiEdit.result.chart : viewSession.chart),seconds:animationCurveView?.seconds ?? trackingView?.seconds ?? noiseView?.seconds ?? eventSampleView?.seconds ?? noiseFitView?.seconds ?? textView?.seconds ?? trajectoryView?.seconds ?? chartSeconds(),lineIndex:animationCurveView?.lineIndex ?? viewSession.lineIndex});
-    const viewChart = performanceMonitor?.run ? session.chart : speedCurveView?.chart ?? quickCurveView ?? modView.chart;
+    const viewState = {
+      chart: animationCurveView?.chart ?? trackingView?.chart ?? noiseView?.chart ?? eventSampleView?.chart ?? noiseFitView?.chart ?? textView?.chart ?? trajectoryView?.chart ?? (multiEdit.active && multiEdit.previewHovered && multiEdit.previewEnabled.checked && multiEdit.result ? multiEdit.result.chart : viewSession.chart),
+      seconds: animationCurveView?.seconds ?? trackingView?.seconds ?? noiseView?.seconds ?? eventSampleView?.seconds ?? noiseFitView?.seconds ?? textView?.seconds ?? trajectoryView?.seconds ?? chartSeconds(),
+      lineIndex: animationCurveView?.lineIndex ?? viewSession.lineIndex
+    };
+    const viewChart = performanceMonitor?.run ? session.chart : speedCurveView?.chart ?? quickCurveView ?? viewState.chart;
     preview.noteOverrides = realtimePreview.noteOverrides = viewChart === session.chart ? noteOverrides : null;
-    const viewSeconds = performanceMonitor?.run ? chartSeconds() : modView.seconds;
+    const viewSeconds = performanceMonitor?.run ? chartSeconds() : viewState.seconds;
     const previewAllLines = preview.allLines; const previewEffects = preview.showHitEffects;
     const previewNumbers = preview.lineNumbers; const previewArrows = preview.lineArrows;
     const forcedLineOpacity = preview.forceLineOpacity;
@@ -2401,8 +2363,7 @@ function frame(timestamp, recording = false) {
     if (trackingView) { preview.allLines = true; preview.showHitEffects = false; }
     if (textView || noiseFitView) { preview.allLines = true; preview.showHitEffects = false; preview.lineNumbers = false; preview.lineArrows = false; }
     if(spatialTool.enabled)spatialTool.before(preview);
-    preview.draw(spatialTool.panel?.draft ?? viewChart, tempo, viewSeconds, modView.lineIndex);
-    if(preview.visible)mods?.runtime.draw(preview,{target:'preview',chart:viewChart,tempo,seconds:viewSeconds,timestamp});
+    preview.draw(spatialTool.panel?.draft ?? viewChart, tempo, viewSeconds, viewState.lineIndex);
     if(spatialTool.enabled)spatialTool.draw(preview,viewChart,tempo,viewSeconds);
     if (directPlacement.active) { directPlacement.draw(true); batchControls.sync(); }
     preview.allLines = previewAllLines; preview.showHitEffects = previewEffects;
@@ -2421,8 +2382,7 @@ function frame(timestamp, recording = false) {
       if (textView || noiseFitView) { realtimePreview.allLines = true; realtimePreview.lineNumbers = false; realtimePreview.lineArrows = false; }
       if (animationCurveView || trackingView || noiseEditor.sampleMode || eventSampler.active || noiseFitView) realtimePreview.opacity = 1;
       if(spatialTool.enabled)spatialTool.before(realtimePreview);
-      realtimePreview.draw(spatialTool.panel?.draft ?? viewChart, tempo, viewSeconds, modView.lineIndex);
-      if(realtimePreview.visible)mods?.runtime.draw(realtimePreview,{target:'realtime',chart:viewChart,tempo,seconds:viewSeconds,timestamp});
+      realtimePreview.draw(spatialTool.panel?.draft ?? viewChart, tempo, viewSeconds, viewState.lineIndex);
       if(spatialTool.enabled)spatialTool.draw(realtimePreview,viewChart,tempo,viewSeconds);
       realtimePreview.opacity = opacity;
       realtimePreview.allLines = allLines;
@@ -2678,10 +2638,10 @@ for (const [id, key] of displayFields.filter(([, key]) => key !== 'selectionInte
 timeline.eventPlacementType = timeline.eventTypes[0];
 
 const modEditor={
-  get session(){return session;},get chart(){return session.chart;},get tempo(){return tempo;},get assets(){return assets;},get preferences(){return preferences;},get editorPreferences(){return editorPreferences;},get chartName(){return chartName;},get agentWorkspaceId(){return versionRepoId;},
+  get session(){return session;},get chart(){return session.chart;},get tempo(){return tempo;},get assets(){return assets;},get preferences(){return preferences;},get editorPreferences(){return editorPreferences;},get chartName(){return chartName;},,
   get hasDocument(){return hasDocument&&!atHome;},get home(){return atHome;},get activePane(){return activePaneName;},
   get dirty(){return session.history.dirty||assetDirty;},get libraryProject(){return libraryProject;},get loop(){return loop;},set loop(value){loop=value;},
-  audio,audioSources,audioOnsets,audioAnalysis,playback,preview,realtimePreview,timeline,skin,images,hitSounds,editorSkins,noteSkins,noiseEditor,eventSampler,spatialTool,speedCurve,trajectoryPanel,textLinesPanel,noiseFitPanel,noiseTrackingPanel,noteTrackingPanel,quickCurve,multiEdit,batchControls,linePanel,collaboration,globalEvents,globalEventRegistry,openGlobalEvents,versionControl,directPlacement,placementDefaultsPanel,diagnostics,diagnosticHighlight,
+  audio,audioSources,audioOnsets,audioAnalysis,playback,preview,realtimePreview,timeline,skin,images,hitSounds,editorSkins,noteSkins,noiseEditor,eventSampler,spatialTool,speedCurve,trajectoryPanel,textLinesPanel,noiseFitPanel,noiseTrackingPanel,noteTrackingPanel,quickCurve,multiEdit,batchControls,linePanel,globalEvents,globalEventRegistry,openGlobalEvents,versionControl,directPlacement,placementDefaultsPanel,diagnostics,diagnosticHighlight,
   chartSeconds,offsetSeconds,currentBeat,invalidate,render:renderSession,notify,save,activatePane,
   commit:(label,chart)=>session.commit(label,chart),replace:(chart,name=chartName)=>replaceChart(chart,name),
   seek:(seconds,{music=false,pause=true}={})=>{playback.seek(seconds+(music?0:offsetSeconds()),pause);invalidate();},
@@ -2719,7 +2679,7 @@ const aboutUpdates = new AboutUpdates(settingsDialog, {
   startupReady: () => Promise.all([editorSkins.ready, noteSkins.ready]),
   dirty: () => hasDocument && (session.history.dirty || assetDirty),
   beforeRestart: async () => {
-    playback.pause(); noiseEditor.flush(); await agentPanel?.stopAndFlush();
+    playback.pause(); noiseEditor.flush(); 
     if (hasDocument && (session.history.dirty || assetDirty)) {
       try { await save(); } catch { throw Object.assign(Error('Save incomplete'), { code: 'UPDATE_SAVE' }); }
     }
