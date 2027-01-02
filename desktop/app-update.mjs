@@ -94,7 +94,7 @@ export class DesktopUpdates {
       if (!entry.isDirectory() || !idPattern.test(entry.name) || known.has(entry.name)) continue;
       const directory = join(root, entry.name);
       let marker; try { marker = await json(join(directory, 'package.json')); } catch { continue; }
-      if (marker.id !== entry.name || marker.identity !== this.identity || !/^[a-f0-9]{64}$/.test(marker.sha256 ?? '') || !/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(marker.version ?? '') || typeof marker.name !== 'string' || !/^rpe-next-[\w.-]+\.(?:zip|dmg|tar\.xz)$/.test(marker.name)) continue;
+      if (marker.id !== entry.name || marker.identity !== this.identity || !/^[a-f0-9]{64}$/.test(marker.sha256 ?? '') || !/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(marker.version ?? '') || typeof marker.name !== 'string' || !/^(?:ez-phiedit|rpe-next)-[\w.-]+\.(?:zip|dmg|tar\.xz)$/.test(marker.name)) continue;
       const archive = join(directory, marker.name), file = await lstat(archive).catch(() => null);
       if (file?.isFile() && !file.isSymbolicLink() && file.size === marker.size) {
         this.state.packages.push({ id: marker.id, version: marker.version, name: marker.name, size: marker.size, sha256: marker.sha256, ready: Boolean(marker.source && Array.isArray(marker.files) && marker.files.length) }); changed = true;
