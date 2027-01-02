@@ -1,0 +1,33 @@
+name: Sync FluentHTML icon assets
+on:
+  push:
+    branches: [fluenthtml-integration]
+    paths:
+      - ".github/workflows/sync-fluenthtml-icons.yml"
+permissions:
+  contents: write
+jobs:
+  sync-icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Fetch FluentHTML
+        run: git clone --depth 1 https://github.com/MsintX/FluentWeb.git /tmp/FluentWeb
+      - name: Copy icon resources
+        run: |
+          mkdir -p assets/fluentweb/icons
+          cp -R /tmp/FluentWeb/FluentHTML/icons/. assets/fluentweb/icons/
+      - name: Commit icon resources
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/fluentweb/icons
+          if git diff --cached --quiet; then
+            echo "No icon changes."
+            exit 0
+          fi
+          git commit -m "同步 FluentHTML 图标资源"
+          git push
