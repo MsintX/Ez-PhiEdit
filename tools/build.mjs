@@ -34,7 +34,7 @@ async function pruneExtensionModules(directory) {
       await pruneExtensionModules(path);
       const remaining = await readdir(path);
       if (!remaining.length) await rm(path, { recursive: true, force: true });
-    } else if ((/^(?:agent(?:[-.]|$)|collaboration(?:[-.]|$)|mod-(?:api|hooks|manager|package|runtime)|mods\.mjs$|playtest-|dictation(?:[-.]|$))/i.test(entry.name) && entry.name !== 'agent-markdown.mjs')
+    } else if ((/^(?:agent(?:[-.]|$)|collaboration(?:[-.]|$)|mod-(?:api|manager|package|runtime)|mods\.mjs$|playtest-|dictation(?:[-.]|$))/i.test(entry.name) && entry.name !== 'agent-markdown.mjs')
       || entry.name === 'builtin-skin-layout.mjs') {
       await rm(path, { force: true });
     }
