@@ -25,6 +25,6 @@ npm start
 
 本项目基于 cmdysj 的 [Re:PhiEdit Next](https://github.com/kclg-YSJ/rpe-next) 修改。原项目许可证为 [PolyForm Noncommercial 1.0.0](LICENSE)，请在使用和再分发时遵守其条款，并保留 [NOTICE](NOTICE) 中的必要声明。
 
-界面使用 [FluentWeb](https://github.com/MsintX/FluentWeb) 的 FluentHTML：`assets/fluentweb/fluent.css` 提供控件样式，`assets/fluentweb/MsintX.UI.js` 提供控件交互，`fluent-adapter.js` 将编辑器动态生成的原生控件接入 FluentHTML。Apache-2.0 许可证和来源说明保存在 `assets/fluentweb/`。原项目及第三方资源的权利归各自权利人所有。
+界面使用 [FluentWeb](https://github.com/MsintX/FluentWeb) 的 FluentHTML：`assets/fluentweb/fluent/fluent.css` 提供控件样式，`assets/fluentweb/MsintX.UI.js` 提供控件交互，`fluent-adapter.js` 将编辑器动态生成的原生控件接入 FluentHTML。Apache-2.0 许可证和来源说明保存在 `assets/fluentweb/`。原项目及第三方资源的权利归各自权利人所有。
 
 Ez:PhiEdit 是非官方 Phigros 制谱工具，与 Phigros 官方无隶属关系。
