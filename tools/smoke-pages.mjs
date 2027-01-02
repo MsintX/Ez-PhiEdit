@@ -46,7 +46,7 @@ assert.ok(!index.includes('data-panel="collaboration"'));
 
 function checkReference(reference, file) {
   if (/^(?:[a-z]+:|#|data:)/i.test(reference)) return;
-  const resolved = new URL(reference, new URL(file, site));
+  const resolved = new URL(reference.split(/[?#]/, 1)[0], new URL(file, site));
   assert.ok(resolved.href.startsWith(site.href), file + ': reference escapes site: ' + reference);
   const path = decodeURIComponent(resolved.href.slice(site.href.length));
   assert.ok(names.has(path), file + ': missing resource: ' + reference);
