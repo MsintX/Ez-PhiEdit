@@ -16,7 +16,7 @@
       if (element.hasAttribute("data-icon")) element.classList.add("fluent-ToolButton");
     }
 
-    if (element.matches(textInputs)) element.classList.add("fluent-TextBox");
+    if (element.matches(textInputs)) element.classList.add("ez-fluent-textbox");
     if (element.matches("textarea")) element.classList.add("fluent-TextArea");
     if (element.matches("select")) element.classList.add("ez-fluent-select");
     if (element.matches('input[type="range"]')) element.classList.add("ez-fluent-range");
