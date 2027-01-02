@@ -1,4 +1,4 @@
-import { SpriteProjection, UnsupportedDrawing } from '../../assets/mods/spatial-camera/sprites.mjs';
+import { SpriteProjection, UnsupportedDrawing } from '../core/sprite-projection.mjs';
 import { clipSpatialSprite } from '../core/spatial-sprite.mjs';
 import { t } from '../i18n.mjs';
 const spatialVertex=`attribute vec2 world,uv,center;attribute vec4 tint;attribute float slot,sampleBeat;
