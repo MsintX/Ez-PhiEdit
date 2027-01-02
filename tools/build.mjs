@@ -18,7 +18,6 @@ for (const name of ['src/core', 'src/application', 'src/platform', 'src/ui', 'sr
       'AUDIO-SEPARATION.zh-CN.md',
       'LARGE-CHART-PREVIEW.zh-CN.md',
       'EDITOR-SKIN-PROTOCOL.zh-CN.md',
-      'GLOBAL-EVENTS-PROTOCOL.zh-CN.md'
     ]) await cp(join(root, name, protocol), join(output, name, protocol));
   } else await cp(join(root, name), join(output, name), { recursive: true });
 }
