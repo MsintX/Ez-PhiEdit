@@ -198,3 +198,36 @@ input[type="checkbox"], input[type="radio"] {
 }
 .ez-fluent-textbox::placeholder { color: rgba(0,0,0,.55); }
 .fluent-TextArea { resize: vertical; }
+
+
+/* Enforce FluentHTML control visuals over the editor's legacy element rules. */
+button.fluent-Button {
+  min-height: 32px;
+  border: 1px solid rgba(0,0,0,.073);
+  border-bottom-color: rgba(0,0,0,.183);
+  border-radius: 1px !important;
+  padding: 5px 12px 6px;
+  color: var(--f-text);
+  background: rgba(255,255,255,.7);
+  font: 13px/20px var(--font-families,"Segoe UI","Microsoft YaHei",sans-serif);
+  box-shadow: none;
+  cursor: default;
+  transition: background-color 120ms var(--ease-outcubic), border-color 120ms var(--ease-outcubic), color 120ms var(--ease-outcubic);
+}
+button.fluent-Button:hover { background: rgba(249,249,249,.5); border-color: rgba(0,0,0,.12); }
+button.fluent-Button:active { background: rgba(249,249,249,.3); border-bottom-color: rgba(0,0,0,.073); }
+button.fluent-Button:disabled { color: rgba(0,0,0,.36); background: rgba(249,249,249,.3); border-color: rgba(0,0,0,.06); }
+button.fluent-Button.fluent-PrimaryButton {
+  color: #fff; background: var(--theme-primary); border-color: var(--theme-light-1);
+  border-bottom-color: var(--theme-dark-1); box-shadow: 0 1px 2px rgba(0,0,0,.12);
+}
+button.fluent-Button.fluent-PrimaryButton:hover { background: var(--theme-light-1); border-color: var(--theme-light-2); }
+button.fluent-Button.fluent-ToolButton { padding: 5px 9px 6px 8px; }
+input.ez-fluent-textbox, select.ez-fluent-select, textarea.fluent-TextArea {
+  border-radius: 1px !important; color: var(--f-text); background: rgba(255,255,255,.7);
+  border: 1px solid rgba(0,0,0,.073); border-bottom-color: rgba(0,0,0,.392);
+  font: 13px var(--font-families,"Segoe UI","Microsoft YaHei",sans-serif);
+}
+input.ez-fluent-textbox:focus, select.ez-fluent-select:focus, textarea.fluent-TextArea:focus {
+  background: #fff; border-bottom-color: var(--theme-primary);
+}
