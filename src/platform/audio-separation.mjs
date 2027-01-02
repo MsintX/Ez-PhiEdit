@@ -1,5 +1,5 @@
 import { pcmWave } from './pcm-wave.mjs';
-import { checkAbortSignal, agentAbort } from '../core/abort-signal.mjs';
+import { checkAbortSignal, abortError } from '../core/abort-signal.mjs';
 import { t } from '../i18n.mjs';
 
 export class LocalAudioSeparator {
@@ -15,7 +15,7 @@ export class LocalAudioSeparator {
     try {
       progress({ stage: 'encoding', message: t('audio-separation.s9e86d11') });
       if (buffer.numberOfChannels > 2 || buffer.duration > 1800) throw Error(t('audio-separation.s4e51962'));
-      const wave = await pcmWave(buffer, () => signal?.aborted); checkAbortSignal(signal); if (!wave) throw agentAbort();
+      const wave = await pcmWave(buffer, () => signal?.aborted); checkAbortSignal(signal); if (!wave) throw abortError();
       token = await this.call('begin', { id, model: options.model ?? 'htdemucs', device: options.device ?? 'auto', shifts: options.shifts ?? 1, bytes: wave.size }); checkAbortSignal(signal);
       for (let offset = 0; offset < wave.size; offset += 1024 ** 2) { checkAbortSignal(signal); await this.call('write', token, offset, new Uint8Array(await wave.slice(offset, offset + 1024 ** 2).arrayBuffer())); }
       checkAbortSignal(signal); const result = await this.call('execute', token); token = null; checkAbortSignal(signal); return result;
