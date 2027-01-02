@@ -1,6 +1,6 @@
 import { analyzeAgentAudio } from '../core/agent-audio.mjs';
 import { ONSET_DETECTORS, selectOnsetPeaks, estimateOnsetBpms } from '../core/audio-onsets.mjs';
-import { checkAgentSignal } from '../core/agent-commands.mjs';
+import { checkAbortSignal } from '../core/abort-signal.mjs';
 import { LocalOnsetDetector } from '../platform/audio-onsets.mjs';
 import { LocalAudioMapper } from '../platform/audio-mapper.mjs';
 import { MAPPER_DEFAULTS, selectMapperPeaks, validateMapperSettings } from '../core/audio-mapper.mjs';
@@ -19,7 +19,7 @@ export class AudioOnsets extends EventTarget {
   clearPreview() { this.preview = null; this.changed(); }
   cancel() { this.controller?.abort(); }
   async analyze(buffer, options, signal) {
-    checkAgentSignal(signal); if (this.busy) throw Error(t('audio-onsets.s8d704ac'));
+    checkAbortSignal(signal); if (this.busy) throw Error(t('audio-onsets.s8d704ac'));
     const settings = { ...this.options, ...Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined)) };
     if (settings.detector !== this.options.detector && options.minConfidence === undefined) settings.minConfidence = settings.detector === 'ddc' ? .15 : .35;
     if (settings.detector !== this.options.detector && options.minGap === undefined) settings.minGap = settings.detector === 'mapper' ? .02 : .08;
@@ -32,8 +32,8 @@ export class AudioOnsets extends EventTarget {
       if (settings.detector === 'flux') return { ...await analyzeAgentAudio(buffer, { ...settings, signal: controller.signal }), detector: 'flux', threshold: settings.minConfidence, minGap: settings.minGap };
       let entries = this.cache.get(buffer); if (!entries) { entries = new Map(); this.cache.set(buffer, entries); }
       const key = JSON.stringify([settings.detector, settings.startSeconds, settings.endSeconds, ...(settings.detector === 'mapper' ? [settings.mapperModel, settings.mapperMode, settings.difficulty, settings.seed, settings.timing] : [])]); let raw = entries.get(key), cacheHit = Boolean(raw);
-      if (!raw) { raw = await (settings.detector === 'mapper' ? this.mapper : this.detector).analyze(buffer, settings, controller.signal, value => { this.progress = value; this.dispatchEvent(new Event('progress')); }); checkAgentSignal(controller.signal); entries.set(key, raw); if (entries.size > 6) entries.delete(entries.keys().next().value); cacheHit = raw.cacheHit === true; }
-      checkAgentSignal(controller.signal);
+      if (!raw) { raw = await (settings.detector === 'mapper' ? this.mapper : this.detector).analyze(buffer, settings, controller.signal, value => { this.progress = value; this.dispatchEvent(new Event('progress')); }); checkAbortSignal(controller.signal); entries.set(key, raw); if (entries.size > 6) entries.delete(entries.keys().next().value); cacheHit = raw.cacheHit === true; }
+      checkAbortSignal(controller.signal);
       if (settings.detector === 'mapper') {
         const peaks = selectMapperPeaks(raw.objects, settings);
         return { peaks, estimatedBpms: [], sampleRate: buffer.sampleRate, startSeconds: settings.startSeconds, endSeconds: settings.endSeconds, detector: 'mapper', method: 'mapperatorinator-rhythm-draft', cacheHit, model: { name: raw.model, revision: raw.modelRevision, sourceRevision: raw.sourceRevision, device: raw.device, gamemode: raw.gamemode, difficulty: raw.difficulty, seed: raw.seed, usedChartTiming: raw.usedChartTiming }, minGap: settings.minGap, statistics: { generatedObjects: raw.objects.length, selected: peaks.length, windows: raw.windows, channelMode: raw.channelMode }, caution: t('audio-onsets.sbb8e524') };
