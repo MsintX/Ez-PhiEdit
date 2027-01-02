@@ -1,7 +1,7 @@
 import { LocalAudioSeparator } from '../platform/audio-separation.mjs';
 import { mixAudioSources } from '../platform/audio-mix.mjs';
 import { STEM_NAMES, SEPARATION_MODELS, audioSourceColor, sourceAudioRange } from '../core/audio-sources.mjs';
-import { checkAgentSignal, agentAbort } from '../core/agent-commands.mjs';
+import { checkAbortSignal, abortError } from '../core/abort-signal.mjs';
 import { ResourceCache } from '../core/resource-cache.mjs';
 import { t } from '../i18n.mjs';
 
@@ -28,17 +28,17 @@ export class AudioSources extends EventTarget {
     return this.resolveEntry(this.entry(id), signal);
   }
   async resolveEntry(entry, signal, valid = () => this.entries.get(entry.id) === entry) {
-    checkAgentSignal(signal); const original = this.original;
+    checkAbortSignal(signal); const original = this.original;
     if (!entry.buffer) { const cached = this.mixCache.get(JSON.stringify([entry.id])); if (cached?.direct && cached.original === original && cached.members[0] === entry) entry.buffer = cached.buffer; }
     if (!entry.buffer && entry.result) {
       if (!entry.loading) entry.loading = (async () => { const bytes = await this.separator.bytes(entry.result, entry.stem); return this.getAudio().ensureContext().decodeAudioData(bytes.buffer); })().finally(() => { entry.loading = null; });
-      const buffer = await entry.loading; checkAgentSignal(signal);
+      const buffer = await entry.loading; checkAbortSignal(signal);
       if (original !== this.original || !valid()) throw Error(t('audio-sources.sda4e35e')); entry.buffer = buffer;
     }
     if (!entry.buffer) throw Error(t('audio-sources.s10cfdf7')); return entry;
   }
   async resolveSelection(signal) {
-    this.sync(); checkAgentSignal(signal); if (this.mixEntry && this.mixEntry.ids.join('\0') === this.selectedIds.join('\0')) return this.mixEntry;
+    this.sync(); checkAbortSignal(signal); if (this.mixEntry && this.mixEntry.ids.join('\0') === this.selectedIds.join('\0')) return this.mixEntry;
     return this.resolve(this.selected, signal);
   }
   async resolveForAnalysis(id, signal) {
@@ -58,11 +58,11 @@ export class AudioSources extends EventTarget {
       const members = [];
       for (const id of requested) members.push(reusable ? this.entry(id) : await this.resolve(id, controller.signal));
       const entry = await this.prepareMix(requested, members, original, controller.signal);
-      checkAgentSignal(controller.signal); if (serial !== this.selectionSerial || original !== this.original || !members.every(member => this.entries.get(member.id) === member)) throw agentAbort();
+      checkAbortSignal(controller.signal); if (serial !== this.selectionSerial || original !== this.original || !members.every(member => this.entries.get(member.id) === member)) throw abortError();
       this.cacheMix(entry, original);
       if (requested.length === 1 && requested[0] === 'original') this.getAudio().resetPlaybackBuffer?.();
       else await this.getAudio().setPlaybackBuffer?.(entry.buffer, { signal: controller.signal });
-      checkAgentSignal(controller.signal); if (serial !== this.selectionSerial || original !== this.original) throw agentAbort();
+      checkAbortSignal(controller.signal); if (serial !== this.selectionSerial || original !== this.original) throw abortError();
       this.selection = new Set(requested); this.mixEntry = entry; this.revision++; this.trimDecoded(); return entry;
     } finally { if (serial === this.selectionSerial) { this.pendingSelection = null; this.selecting = false; this.selectionController = null; this.changed(); } }
   }
@@ -80,7 +80,7 @@ export class AudioSources extends EventTarget {
     this.mixCache.set(JSON.stringify([...entry.ids].sort()), { ...entry, original, direct: entry.direct ?? (entry.members.length === 1 && entry.buffer === entry.members[0].buffer) }, entry.buffer.length * entry.buffer.numberOfChannels * 4);
   }
   async replaceSeparated(result, model, signal) {
-    checkAgentSignal(signal);
+    checkAbortSignal(signal);
     const original = this.original, before = this.entries, oldSelection = this.pendingSelection ?? this.selection;
     const oldStems = new Map([...before.values()].filter(entry => entry.kind === 'separated').map(entry => [entry.stem, entry]));
     const next = new Map([...before].filter(([, entry]) => entry.kind !== 'separated')), replacements = new Map();
@@ -97,7 +97,7 @@ export class AudioSources extends EventTarget {
     this.selectionController?.abort(); const controller = this.selectionController = new AbortController(), serial = ++this.selectionSerial;
     const cancel = () => controller.abort(); signal?.addEventListener('abort', cancel, { once: true });
     const valid = () => serial === this.selectionSerial && original === this.original && this.entries === before;
-    const check = () => { checkAgentSignal(signal); checkAgentSignal(controller.signal); if (!valid()) throw agentAbort(); };
+    const check = () => { checkAbortSignal(signal); checkAbortSignal(controller.signal); if (!valid()) throw abortError(); };
     this.replacing = true; this.selecting = true; this.changed(); let applied = false;
     try {
       const members = [];
@@ -138,7 +138,7 @@ export class AudioSources extends EventTarget {
     try {
       const result = await this.separator.separate(original, options, controller.signal, progress => { this.progress = progress; this.dispatchEvent(new Event('progress')); });
       if (original !== this.original || this.getAudio().buffer !== original) throw Error(t('audio-sources.sad5759d'));
-      checkAgentSignal(controller.signal);
+      checkAbortSignal(controller.signal);
       await this.replaceSeparated(result, model, controller.signal);
       return { model, sources: this.list().filter(entry => entry.model === model), cacheHit: result.cacheHit === true };
     } finally { signal?.removeEventListener('abort', cancel); if (this.controller === controller) { this.busy = false; this.progress = null; this.controller = null; this.changed(); } }
