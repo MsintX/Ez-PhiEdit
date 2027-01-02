@@ -178,3 +178,23 @@ input[type="checkbox"], input[type="radio"] {
 .fluent-Dialog__buttons .fluent-Button {
   min-width: 88px;
 }
+
+.ez-fluent-textbox {
+  min-height: 32px;
+  border: 1px solid rgba(0,0,0,.12);
+  border-bottom-color: rgba(0,0,0,.38);
+  border-radius: 1px;
+  padding: 5px 9px;
+  color: var(--f-text);
+  background: rgba(255,255,255,.82);
+  font: 13px var(--font-families, "Segoe UI", "Microsoft YaHei", sans-serif);
+  outline: none;
+  user-select: text;
+}
+.ez-fluent-textbox:hover { background: rgba(249,249,249,.75); }
+.ez-fluent-textbox:focus {
+  background: #fff;
+  border-bottom-color: var(--theme-primary);
+}
+.ez-fluent-textbox::placeholder { color: rgba(0,0,0,.55); }
+.fluent-TextArea { resize: vertical; }
