@@ -1,0 +1,32 @@
+/** Fluent 图标库枚举（取自 qfluentwidgets/common/icon.py FluentIcon._member_map_）
+ *  每个 name 对应 public/icons/<Name>_black.svg / <Name>_white.svg 两个资源。
+ */
+const FLUENT_ICON_NAMES = [
+  "Accept", "AcceptMedium", "Add", "AddTo", "Airplane", "Album", "Alignment",
+  "Application", "Asterisk", "BackgroundColor", "BackToWindow", "Basketball",
+  "Bluetooth", "BookShelf", "Brightness", "Broom", "Brush", "Bus", "Cafe",
+  "Calendar", "Calories", "Camera", "Cancel", "CancelMedium", "Car",
+  "CareDownSolid", "CareLeftSolid", "CareRightSolid", "CareUpSolid", "Certificate",
+  "Chat", "CheckBox", "ChevronDown", "ChevronDownMed", "ChevronRight",
+  "ChevronRightMed", "ClearSelection", "ClippingTool", "Close", "Cloud",
+  "CloudDownload", "Code", "CommandPrompt", "Completed", "Connect", "Constract",
+  "Copy", "Cut", "DateTime", "Delete", "DeveloperTools", "Dictionary",
+  "DictionaryAdd", "Document", "Down", "Download", "Edit", "Education", "Embed",
+  "EmojiTabSymbols", "EraseTool", "ExpressiveInputEntry", "Feedback", "Filter",
+  "Fingerprint", "FitPage", "Flag", "Folder", "FolderAdd", "Font", "FontIncrease",
+  "FontSize", "Frigid", "FullScreen", "Game", "GitHub", "Globe", "Headphone",
+  "Heart", "Help", "Hide", "Highlight", "History", "Home", "HomeFill",
+  "ImageExport", "Info", "IOT", "Label", "Language", "Layout", "Leaf",
+  "LeftArrow", "LibraryFill", "Link", "Mail", "Market", "Media", "Megaphone",
+  "Menu", "Message", "Microphone", "Minimize", "MixVolumes", "More", "Move",
+  "Movie", "Music", "MusicFolder", "Mute", "PageLeft", "PageRight", "Palette",
+  "Paste", "Pause", "PauseBold", "PencilInk", "People", "Phone", "Photo",
+  "PieSingle", "Pin", "Play", "PlaySolid", "PowerButton", "Print", "Projector",
+  "QRCode", "Question", "QuickNote", "QuietHours", "Remove", "RemoveFrom",
+  "Return", "RightArrow", "Ringer", "Robot", "Rotate", "Save", "SaveAs",
+  "SaveCopy", "Scroll", "Search", "SearchMirror", "Send", "SendFill", "Setting",
+  "Share", "ShoppingCart", "SkipBack", "SkipForward", "Speakers", "SpeedHigh",
+  "SpeedMedium", "SpeedOff", "Stopwatch", "Sync", "Tag", "Tiles", "Train",
+  "Transparent", "Unit", "Unpin", "Up", "Update", "Video", "View", "Volume",
+  "VPN", "Wifi", "ZipFolder", "Zoom", "ZoomIn", "ZoomOut",
+]

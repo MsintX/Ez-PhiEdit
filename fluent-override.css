@@ -116,3 +116,85 @@ footer button{min-height:22px;padding:2px 6px;font-size:10px}
  #home{padding:20px 12px}.home-heading{flex-wrap:wrap}.home-filters{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* FluentHTML integration: preserve the editor layout while using the
+   current FluentHTML control primitives and its one-pixel visual language. */
+.fluent-Button,
+.fluent-TextBox,
+.fluent-TextArea,
+.fluent-MenuFlyout,
+.fluent-MenuFlyout__item,
+.fluent-Flyout,
+.fluent-TeachingTip,
+.fluent-Dialog,
+.fluent-DialogMask,
+.fluent-ComboBox {
+  border-radius: 1px !important;
+}
+.fluent-Button {
+  min-height: 31px;
+  font-size: 13px;
+  font-weight: 400;
+}
+.fluent-Button.fluent-PrimaryButton {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+}
+.fluent-TextBox,
+.fluent-TextArea {
+  border-radius: 1px !important;
+  font-size: 13px;
+}
+.fluent-TextBox:focus {
+  border-bottom-color: var(--theme-primary);
+}
+select.ez-fluent-select {
+  min-height: 32px;
+  border: 1px solid rgba(0,0,0,.12);
+  border-bottom-color: rgba(0,0,0,.38);
+  border-radius: 1px;
+  padding: 5px 28px 5px 9px;
+  color: var(--f-text);
+  background-color: rgba(255,255,255,.82);
+  font: 13px var(--font-families, "Segoe UI", "Microsoft YaHei", sans-serif);
+}
+select.ez-fluent-select:focus {
+  outline: 1px solid rgba(0,120,212,.35);
+  border-bottom-color: var(--theme-primary);
+}
+input.ez-fluent-range {
+  accent-color: var(--theme-primary);
+}
+input[type="checkbox"], input[type="radio"] {
+  accent-color: var(--theme-primary);
+}
+.fluent-MenuFlyout {
+  border-radius: 1px !important;
+}
+.fluent-MenuFlyout__item {
+  min-height: 32px;
+  border-radius: 1px !important;
+}
+.fluent-Dialog__buttons .fluent-Button {
+  min-width: 88px;
+}
+
+.ez-fluent-textbox {
+  min-height: 32px;
+  border: 1px solid rgba(0,0,0,.12);
+  border-bottom-color: rgba(0,0,0,.38);
+  border-radius: 1px;
+  padding: 5px 9px;
+  color: var(--f-text);
+  background: rgba(255,255,255,.82);
+  font: 13px var(--font-families, "Segoe UI", "Microsoft YaHei", sans-serif);
+  outline: none;
+  user-select: text;
+}
+.ez-fluent-textbox:hover { background: rgba(249,249,249,.75); }
+.ez-fluent-textbox:focus {
+  background: #fff;
+  border-bottom-color: var(--theme-primary);
+}
+.ez-fluent-textbox::placeholder { color: rgba(0,0,0,.55); }
+.fluent-TextArea { resize: vertical; }

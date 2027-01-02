@@ -1,22 +1,24 @@
-/* FluentWeb compatibility bridge for the existing Re:PhiEdit DOM.
-   Apply FluentWeb's native control classes to controls created by the editor
-   and by dynamically rendered panels without altering their event handlers.
+/* FluentHTML adapter for the existing Re:PhiEdit DOM.
+   It decorates native controls with FluentHTML classes while preserving
+   the editor's existing event handlers and native form semantics.
 */
 (() => {
   "use strict";
 
+  const textInputs = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])';
+
   function decorate(element) {
     if (!(element instanceof Element)) return;
+
     if (element.matches("button")) {
-      element.classList.add("f-btn");
-      if (element.classList.contains("primary")) element.classList.add("f-btn--primary");
-      if (element.hasAttribute("data-icon")) element.classList.add("f-btn--tool");
+      element.classList.add("fluent-Button");
+      if (element.classList.contains("primary")) element.classList.add("fluent-PrimaryButton");
+      if (element.hasAttribute("data-icon")) element.classList.add("fluent-ToolButton");
     }
 
-    if (element.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea')) {
-      element.classList.add("f-lineedit");
-    }
-
+    if (element.matches(textInputs)) element.classList.add("ez-fluent-textbox");
+    if (element.matches("textarea")) element.classList.add("fluent-TextArea");
+    if (element.matches("select")) element.classList.add("ez-fluent-select");
     if (element.matches('input[type="range"]')) element.classList.add("ez-fluent-range");
   }
 
@@ -27,6 +29,7 @@
   }
 
   decorateTree(document);
+
   const observer = new MutationObserver(records => {
     for (const record of records) {
       for (const node of record.addedNodes) decorateTree(node);
