@@ -13,9 +13,9 @@ import { extractUpdateZip, extractUpdateTar, prepareUpdatePackage, updateEntryNa
 import { applicationInventory, verifyApplicationInventory, replaceApplication, assertUpdateJob } from '../desktop/update-install.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const assetUrl = name => 'https://github.com/kclg-YSJ/rpe-next/releases/download/v0.14.0/' + name;
+const assetUrl = name => 'https://github.com/MsintX/Ez-PhiEdit/releases/download/v0.14.0/' + name;
 function release(version = '0.14.0', platform = 'windows', arch = 'x64', bytes = Buffer.from('fixture')) {
-  const name = `rpe-next-${version}-${platform}-${arch}.${platform === 'windows' ? 'zip' : platform === 'macos' ? 'dmg' : 'tar.xz'}`;
+  const name = `ez-phiedit-${version}-${platform}-${arch}.${platform === 'windows' ? 'zip' : platform === 'macos' ? 'dmg' : 'tar.xz'}`;
   return { tag_name: 'v' + version, body: '# Update\nChanges', prerelease: true, assets: [{ name, size: bytes.length, browser_download_url: assetUrl(name), digest: 'sha256:' + sha(bytes) }, { name: 'SHA256SUMS.txt', browser_download_url: assetUrl('SHA256SUMS.txt') }] };
 }
 async function scratch(context) { const parent = resolve('.local-tools'); await mkdir(parent, { recursive: true }); const path = await mkdtemp(join(parent, 'update-unit-')); context.after(async () => { assert.ok(path.startsWith(parent + (process.platform === 'win32' ? '\\' : '/'))); await rm(path, { recursive: true, force: true }); }); return realpath(path); }
@@ -44,7 +44,7 @@ test('update versions compare numeric fields and prerelease precedence', () => {
 });
 test('application version agrees with package metadata and footer', async () => {
   assert.equal(APP_VERSION, JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version);
-  assert.ok((await readFile(new URL('../index.html', import.meta.url), 'utf8')).includes('id="app-version" type="button">Re:PhiEdit Next · ' + APP_VERSION));
+  assert.ok((await readFile(new URL('../index.html', import.meta.url), 'utf8')).includes('id="app-version" type="button">Ez:PhiEdit · ' + APP_VERSION));
 });
 test('release selection includes published numeric prereleases, skips drafts and incomplete platforms', () => {
   const data = [release('0.14.0'), { ...release('9.0.0'), draft: true }, release('0.15.0', 'linux')];
@@ -52,7 +52,7 @@ test('release selection includes published numeric prereleases, skips drafts and
   for (const [platform, label] of [['win32', 'windows'], ['darwin', 'macos'], ['linux', 'linux']]) for (const arch of ['x64', 'arm64']) assert.ok(selectUpdateRelease([release('0.14.0', label, arch)], platform, arch).asset.name.includes(arch));
 });
 test('update URLs and checksums are limited to the official repository and release CDN', async () => {
-  for (const url of ['http://github.com/kclg-YSJ/rpe-next/releases/download/v1/a', 'https://github.com/other/repo/releases/download/v1/a', 'https://github.com.evil.test/kclg-YSJ/rpe-next/releases/download/v1/a', 'https://user@github.com/kclg-YSJ/rpe-next/releases/download/v1/a']) assert.throws(() => officialUpdateUrl(url, { asset: true }));
+  for (const url of ['http://github.com/MsintX/Ez-PhiEdit/releases/download/v1/a', 'https://github.com/other/repo/releases/download/v1/a', 'https://github.com.evil.test/MsintX/Ez-PhiEdit/releases/download/v1/a', 'https://user@github.com/MsintX/Ez-PhiEdit/releases/download/v1/a']) assert.throws(() => officialUpdateUrl(url, { asset: true }));
   const hash = 'a'.repeat(64); assert.equal(updateChecksum(hash + '  名字.zip\r\n', '名字.zip'), hash); assert.throws(() => updateChecksum(hash + '  other.zip', '名字.zip'));
   let calls = 0; await assert.rejects(trustedUpdateFetch(async () => { calls++; return new Response(null, { status: 302, headers: { location: 'https://evil.test/payload' } }); }, assetUrl('fixture.zip'), {}, true)); assert.equal(calls, 1);
 });
