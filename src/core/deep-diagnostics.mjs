@@ -4,7 +4,7 @@ import { EventTrack } from './events.mjs';
 import { previewPositionScale, previewNotePosition } from './editor-display.mjs';
 import { diagnostic, diagnosticKey } from './chart-diagnostics.mjs';
 import { resourceDiagnostics, compatibilityDiagnostics } from './diagnostic-resources.mjs';
-import { AXES, PlaneCamera } from '../../assets/mods/spatial-camera/camera.mjs';
+import { AXES, PlaneCamera } from './spatial-camera.mjs';
 
 const pause = () => new Promise(resolve => setTimeout(resolve, 0));
 const fake = note => note.isFake === true || Number(note.isFake) === 1;
