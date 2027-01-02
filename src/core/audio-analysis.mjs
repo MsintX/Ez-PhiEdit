@@ -29,7 +29,7 @@ function transform(real, imaginary, plan) {
 }
 
 export async function analyzeAudioOnsets(buffer, { startSeconds, endSeconds, sensitivity = 1.4, minGap = .08, focus = 'all', minConfidence = .35, signal } = {}) {
-  checkAgentSignal(signal);
+  checkAbortSignal(signal);
   if (!buffer?.getChannelData || !(endSeconds > startSeconds) || startSeconds < 0 || endSeconds > buffer.duration + .001 || endSeconds - startSeconds > 180) throw Error(t('agent-audio.s4b2fbb5'));
   if (!['all', 'percussion', 'low', 'melody'].includes(focus)) throw Error(t('agent-audio.sc899767'));
   const key = JSON.stringify([startSeconds, endSeconds, sensitivity, minGap, focus, minConfidence]); let entries = cache.get(buffer);
@@ -65,14 +65,14 @@ export async function analyzeAudioOnsets(buffer, { startSeconds, endSeconds, sen
       levels[band] = Math.max(value, levels[band] * .995, .02); if (range.frequency < 300) bass += increase; else if (range.frequency > 1500) treble += increase;
     }
     previous.set(current); flux.push(novelty / weightTotal); energies.push(Math.sqrt(energy)); frames.push({ seconds: center / sampleRate, bass, treble });
-    if (frame % 24 === 0) { checkAgentSignal(signal); await yieldFrame(); }
+    if (frame % 24 === 0) { checkAbortSignal(signal); await yieldFrame(); }
   }
   const smooth = flux.map((value, index) => ((flux[index - 1] ?? value) + 2 * value + (flux[index + 1] ?? value)) / 4);
   const candidates = [], maximumEnergy = energies.reduce((maximum, value) => Math.max(maximum, value), 0);
   const fineHop = Math.max(1, Math.round(buffer.sampleRate * .002)), fineStart = Math.max(0, Math.floor((startSeconds - .1) * buffer.sampleRate)), fine = [];
   for (let source = fineStart, index = 0; source < Math.min(buffer.length, Math.ceil((endSeconds + .08) * buffer.sampleRate)); source += fineHop, index++) {
     let energy = 0; for (const channel of channels) for (let offset = source; offset < Math.min(channel.length, source + fineHop); offset++) energy += channel[offset] ** 2 / fineHop / channels.length;
-    fine.push(energy); if (index % 3000 === 0) { checkAgentSignal(signal); await yieldFrame(); }
+    fine.push(energy); if (index % 3000 === 0) { checkAbortSignal(signal); await yieldFrame(); }
   }
   const refine = seconds => {
     const center = Math.round((seconds * buffer.sampleRate - fineStart) / fineHop), low = Math.max(1, center - 25), high = Math.min(fine.length - 1, center + 25);
@@ -103,7 +103,7 @@ export async function analyzeAudioOnsets(buffer, { startSeconds, endSeconds, sen
   }
   bpms.sort((left, right) => right.score - left.score); const estimatedBpms = [];
   for (const candidate of bpms) { if (candidate.score > .01 && estimatedBpms.every(entry => Math.abs(entry.bpm - candidate.bpm) > 3)) estimatedBpms.push(candidate); if (estimatedBpms.length === 5) break; }
-  checkAgentSignal(signal);
+  checkAbortSignal(signal);
   const result = { peaks, estimatedBpms, sampleRate: buffer.sampleRate, startSeconds, endSeconds, focus, method: 'local-multiband-spectral-flux',
     caution: t('agent-audio.s6c19128'), statistics: { frames: frames.length, candidates: candidates.length, selected: peaks.length, detectorVersion: 2 } };
   if (!entries) { entries = new Map(); cache.set(buffer, entries); } entries.set(key, structuredClone(result)); if (entries.size > 4) entries.delete(entries.keys().next().value);
