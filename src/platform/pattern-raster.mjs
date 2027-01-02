@@ -1,4 +1,4 @@
-import { checkAgentSignal, agentAbort } from '../core/agent-commands.mjs';
+import { checkAbortSignal, abortError } from '../core/abort-signal.mjs';
 import { t } from '../i18n.mjs';
 
 export async function rasterizeTextLines(options, skin, noteSize = 175) {
@@ -52,12 +52,12 @@ export async function rasterizeNoisePattern(options, bitmap) {
 }
 
 export function runPatternFit(kind, payload, signal) {
-  checkAgentSignal(signal);
+  checkAbortSignal(signal);
   if (!['noise', 'text'].includes(kind)) throw Error(t('pattern-raster.sd8720d6'));
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL(kind === 'noise' ? '../core/noise-fit-worker.mjs' : '../core/text-fit-worker.mjs', import.meta.url), { type: 'module' });
     const finish = (error, result) => { signal?.removeEventListener('abort', abort); worker.terminate(); if (error) reject(error); else resolve(result); };
-    const abort = () => finish(agentAbort()); signal?.addEventListener('abort', abort, { once: true });
+    const abort = () => finish(abortError()); signal?.addEventListener('abort', abort, { once: true });
     worker.onerror = () => finish(Error(t('pattern-raster.sae4e04e'))); worker.onmessage = ({ data }) => finish(data.error ? Error(data.error) : null, data.result);
     try { worker.postMessage(payload); } catch (error) { finish(error); }
     if (signal?.aborted) abort();
