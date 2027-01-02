@@ -33,7 +33,7 @@
   --theme-dark-3:  #004044;  /* s*1.1  v*0.4 */
 
   /* Qt 默认字体链（common/font.py: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC'） */
-  --font-families: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --font-families: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
 
   /* —— 缓动曲线（QEasingCurve → cubic-bezier 精确映射）—— */
   --ease-outcubic:  cubic-bezier(0.215, 0.61, 0.355, 1);   /* QVariantAnimation 默认 */
@@ -70,19 +70,19 @@ body {
 }
 
 /* ============ QScrollArea → 细滚动条 ============ */
-.f-scroll { overflow-y: auto; overflow-x: hidden; }
-.f-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
-.f-scroll::-webkit-scrollbar-thumb {
+.fluent-ScrollViewer { overflow-y: auto; overflow-x: hidden; }
+.fluent-ScrollViewer::-webkit-scrollbar { width: 4px; height: 4px; }
+.fluent-ScrollViewer::-webkit-scrollbar-thumb {
   background: rgba(0, 0, 0, 0.35);   /* ScrollBar handle 灰色胶囊 */
   border-radius: 2px;
 }
-.f-scroll::-webkit-scrollbar-track { background: transparent; }
+.fluent-ScrollViewer::-webkit-scrollbar-track { background: transparent; }
 
 /* ============================================================
  * PushButton 家族（button.qss）
  * 所有状态背景使用 BackgroundAnimationWidget 120ms OutCubic 过渡
  * ============================================================ */
-.f-btn {
+.fluent-Button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -103,91 +103,94 @@ body {
               border-color 120ms var(--ease-outcubic),
               color 120ms var(--ease-outcubic);
 }
-.f-btn:hover { background: rgba(249, 249, 249, 0.5); }
-.f-btn:active {
+.fluent-Button:hover { background: rgba(249, 249, 249, 0.5); }
+.fluent-Button:active {
   color: rgba(0, 0, 0, 0.63);
   background: rgba(249, 249, 249, 0.3);
   border-bottom: 1px solid rgba(0, 0, 0, 0.073);
 }
-.f-btn:disabled {
+.fluent-Button:disabled {
   color: rgba(0, 0, 0, 0.36);
   background: rgba(249, 249, 249, 0.3);
   border: 1px solid rgba(0, 0, 0, 0.06);
   transition: none;
 }
-.f-btn svg { flex: none; }
-.f-btn:active svg { opacity: 0.63; }
+.fluent-Button svg { flex: none; }
+.fluent-Button:active svg { opacity: 0.63; }
 
 /* ToolButton：padding: 5px 9px 6px 8px */
-.f-btn--tool { padding: 5px 9px 6px 8px; }
+.fluent-ToolButton { padding: 5px 9px 6px 8px; }
 
 /* PrimaryPushButton / ToggleButton:checked */
-.f-btn--primary,
-.f-btn--toggle[data-checked="true"] {
+.fluent-PrimaryButton,
+.fluent-ToggleButton[data-checked="true"] {
   color: white;
   background: var(--theme-primary);
   border: 1px solid var(--theme-light-1);
   border-bottom: 1px solid var(--theme-dark-1);
 }
-.f-btn--primary:hover,
-.f-btn--toggle[data-checked="true"]:hover {
+.fluent-PrimaryButton:hover,
+.fluent-ToggleButton[data-checked="true"]:hover {
   background: var(--theme-light-1);
   border: 1px solid var(--theme-light-2);
   border-bottom: 1px solid var(--theme-dark-1);
 }
-.f-btn--primary:active,
-.f-btn--toggle[data-checked="true"]:active {
+.fluent-PrimaryButton:active,
+.fluent-ToggleButton[data-checked="true"]:active {
   color: rgba(255, 255, 255, 0.63);
   background: var(--theme-light-3);
   border: 1px solid var(--theme-light-3);
 }
-.f-btn--primary:disabled,
-.f-btn--toggle[data-checked="true"]:disabled {
+.fluent-PrimaryButton:disabled,
+.fluent-ToggleButton[data-checked="true"]:disabled {
   color: rgba(255, 255, 255, 0.9);
   background: rgb(205, 205, 205);
   border: 1px solid rgb(205, 205, 205);
 }
 
 /* TransparentPushButton */
-.f-btn--transparent { background: transparent; border: 1px solid transparent; }
-.f-btn--transparent:hover { background: rgba(0, 0, 0, 0.035); border: 1px solid transparent; }   /* rgba(0,0,0,9/255) */
-.f-btn--transparent:active { background: rgba(0, 0, 0, 0.024); border: 1px solid transparent; }  /* rgba(0,0,0,6/255) */
-.f-btn--transparent:disabled { background: transparent; border: 1px solid transparent; }
+.fluent-TransparentButton { background: transparent; border: 1px solid transparent; }
+.fluent-TransparentButton:hover { background: rgba(0, 0, 0, 0.035); border: 1px solid transparent; }   /* rgba(0,0,0,9/255) */
+.fluent-TransparentButton:active { background: rgba(0, 0, 0, 0.024); border: 1px solid transparent; }  /* rgba(0,0,0,6/255) */
+.fluent-TransparentButton:disabled { background: transparent; border: 1px solid transparent; }
 
 /* HyperlinkButton */
-.f-btn--hyperlink {
+.fluent-HyperlinkButton {
   padding: 6px 12px;
   color: var(--theme-primary);
   border: none;
   border-radius: 6px;
   background: transparent;
 }
-.f-btn--hyperlink:hover  { color: var(--theme-primary); background: rgba(0, 0, 0, 0.039); border: none; }
-.f-btn--hyperlink:active { color: var(--theme-primary); background: rgba(0, 0, 0, 0.024); border: none; }
-.f-btn--hyperlink:disabled { color: rgba(0, 0, 0, 0.43); background: transparent; border: none; }
+.fluent-HyperlinkButton:hover  { color: var(--theme-primary); background: rgba(0, 0, 0, 0.039); border: none; }
+.fluent-HyperlinkButton:active { color: var(--theme-primary); background: rgba(0, 0, 0, 0.024); border: none; }
+.fluent-HyperlinkButton:disabled { color: rgba(0, 0, 0, 0.43); background: transparent; border: none; }
 
 /* PillPushButton（button.py：胶囊，radius = height/2） */
-.f-btn--pill { border-radius: 16.5px; }
-.f-btn--pill[data-checked="true"] {
+.fluent-HyperlinkLabel { color: var(--theme-primary); text-decoration: none; cursor: default; }
+.fluent-HyperlinkLabel:hover { text-decoration: underline; }
+
+.fluent-PillButton { border-radius: 16.5px; }
+.fluent-PillButton[data-checked="true"] {
   color: white;
   background: var(--theme-primary);
   border: 1px solid var(--theme-primary);
 }
-.f-btn--pill[data-checked="true"]:hover { background: var(--theme-light-1); border-color: var(--theme-light-1); }
-.f-btn--pill[data-checked="true"]:active { color: rgba(255,255,255,0.63); background: var(--theme-light-3); border-color: var(--theme-light-3); }
+.fluent-PillButton[data-checked="true"]:hover { background: var(--theme-light-1); border-color: var(--theme-light-1); }
+.fluent-PillButton[data-checked="true"]:active { color: rgba(255,255,255,0.63); background: var(--theme-light-3); border-color: var(--theme-light-3); }
 
 /* DropDownPushButton：右侧箭头，padding-right 31px */
-.f-btn--dropdown { padding: 5px 31px 6px 12px; position: relative; }
-.f-btn--dropdown .f-btn__chevron {
+.fluent-DropDownButton { padding: 5px 31px 6px 12px; position: relative; }
+.fluent-DropDownButton .fluent-Button__chevron {
   position: absolute; right: 10px; top: 50%;
   transform: translateY(-50%);
   transition: transform 150ms var(--ease-outquad);   /* TranslateYAnimation 150ms OutQuad */
 }
 /* 按下时箭头下沉 2px（TranslateYAnimation press 偏移 2） */
-.f-btn--dropdown[data-pressed="true"] .f-btn__chevron { transform: translateY(calc(-50% + 2px)); }
+.fluent-DropDownButton[data-pressed="true"] .fluent-Button__chevron { transform: translateY(calc(-50% + 2px)); }
 /* 释放回弹（500ms OutElastic 近似）→ 用一个弹性 keyframes 收尾 */
-.f-btn--dropdown[data-bounce="true"] .f-btn__chevron { animation: f-chevron-bounce 500ms var(--ease-outquad); }
-@keyframes f-chevron-bounce {
+.fluent-DropDownButton[data-bounce="true"] .fluent-Button__chevron { animation: fluent-chevron-bounce 500ms var(--ease-outquad); }
+@keyframes fluent-chevron-bounce {
   0%   { transform: translateY(calc(-50% + 2px)); }
   60%  { transform: translateY(calc(-50% - 1px)); }
   100% { transform: translateY(-50%); }
@@ -196,7 +199,7 @@ body {
 /* ============================================================
  * CheckBox（check_box.qss + check_box.py 状态色表）
  * ============================================================ */
-.f-checkbox {
+.fluent-CheckBox {
   display: inline-flex;
   align-items: center;
   gap: 8px;                                /* QSS spacing: 8px */
@@ -205,7 +208,7 @@ body {
   font: 14px var(--font-families);
   color: var(--f-text);
 }
-.f-checkbox__box {
+.fluent-CheckBox__box {
   width: 18px; height: 18px;
   flex: none;
   border-radius: 4.5px;                    /* py: drawRoundedRect(rect, 4.5, 4.5) */
@@ -214,41 +217,41 @@ body {
   display: inline-flex; align-items: center; justify-content: center;
   transition: background-color 120ms var(--ease-outcubic), border-color 120ms var(--ease-outcubic);
 }
-.f-checkbox:hover .f-checkbox__box  { border-color: rgba(0, 0, 0, 0.56); background: rgba(0, 0, 0, 0.051); } /* HOVER 143/13 */
-.f-checkbox:active .f-checkbox__box { border-color: rgba(0, 0, 0, 0.27); background: rgba(0, 0, 0, 0.122); } /* PRESSED 69/31 */
-.f-checkbox[data-checked="true"] .f-checkbox__box {
+.fluent-CheckBox:hover .fluent-CheckBox__box  { border-color: rgba(0, 0, 0, 0.56); background: rgba(0, 0, 0, 0.051); } /* HOVER 143/13 */
+.fluent-CheckBox:active .fluent-CheckBox__box { border-color: rgba(0, 0, 0, 0.27); background: rgba(0, 0, 0, 0.122); } /* PRESSED 69/31 */
+.fluent-CheckBox[data-checked="true"] .fluent-CheckBox__box {
   border-color: var(--theme-primary);
   background: var(--theme-primary);
 }
-.f-checkbox[data-checked="true"]:hover .f-checkbox__box  { border-color: var(--theme-light-1); background: var(--theme-light-1); }
-.f-checkbox[data-checked="true"]:active .f-checkbox__box { border-color: var(--theme-light-2); background: var(--theme-light-2); }
-.f-checkbox[data-disabled="true"] { color: rgba(0, 0, 0, 0.36); pointer-events: none; }
-.f-checkbox[data-disabled="true"] .f-checkbox__box { border-color: rgba(0, 0, 0, 0.22); background: transparent; }
-.f-checkbox[data-disabled="true"][data-checked="true"] .f-checkbox__box {
+.fluent-CheckBox[data-checked="true"]:hover .fluent-CheckBox__box  { border-color: var(--theme-light-1); background: var(--theme-light-1); }
+.fluent-CheckBox[data-checked="true"]:active .fluent-CheckBox__box { border-color: var(--theme-light-2); background: var(--theme-light-2); }
+.fluent-CheckBox[data-disabled="true"] { color: rgba(0, 0, 0, 0.36); pointer-events: none; }
+.fluent-CheckBox[data-disabled="true"] .fluent-CheckBox__box { border-color: rgba(0, 0, 0, 0.22); background: transparent; }
+.fluent-CheckBox[data-disabled="true"][data-checked="true"] .fluent-CheckBox__box {
   border-color: transparent; background: rgba(0, 0, 0, 0.22); opacity: 0.8;   /* CHECKED_DISABLED 56/255, painter.setOpacity(0.8) */
 }
-.f-checkbox__box svg { visibility: hidden; }
+.fluent-CheckBox__box svg { visibility: hidden; }
 /* 勾选图标出现：轻微缩放（FluentAnimation 出现感） */
-.f-checkbox[data-checked="true"] .f-checkbox__box svg {
+.fluent-CheckBox[data-checked="true"] .fluent-CheckBox__box svg {
   visibility: visible;
-  animation: f-check-pop 167ms var(--ease-outcubic);
+  animation: fluent-check-pop 167ms var(--ease-outcubic);
 }
-@keyframes f-check-pop {
+@keyframes fluent-check-pop {
   from { transform: scale(0.4); opacity: 0; }
   to   { transform: scale(1); opacity: 1; }
 }
-.f-checkbox[data-disabled="true"][data-checked="true"] .f-checkbox__box svg { animation: none; }
+.fluent-CheckBox[data-disabled="true"][data-checked="true"] .fluent-CheckBox__box svg { animation: none; }
 
 /* ============================================================
  * RadioButton（button.qss RadioButton 段）
  * ============================================================ */
-.f-radio {
+.fluent-RadioButton {
   display: inline-flex; align-items: center;
   height: 24px;                            /* min/max-height 24px */
   font: 14px var(--font-families);
   color: var(--f-text);
 }
-.f-radio__indicator {
+.fluent-RadioButton__indicator {
   width: 22px; height: 22px;               /* 18 + 2px 边框 */
   flex: none;
   margin-right: 8px;                       /* indicator margin-right 4 + Qt 内建间距 ≈ 8 */
@@ -258,14 +261,14 @@ body {
   position: relative;
   transition: background-color 120ms var(--ease-outcubic), border-color 120ms var(--ease-outcubic);
 }
-.f-radio:hover .f-radio__indicator { background: transparent; }
-.f-radio:active .f-radio__indicator { border-color: #bbbbbb; background: #e1e0df; }
+.fluent-RadioButton:hover .fluent-RadioButton__indicator { background: transparent; }
+.fluent-RadioButton:active .fluent-RadioButton__indicator { border-color: #bbbbbb; background: #e1e0df; }
 /* checked：径向渐变 → 主题色圆环 + 白色内点（radial stop 0.5 白 / 0.6 主题色） */
-.f-radio[data-checked="true"] .f-radio__indicator {
+.fluent-RadioButton[data-checked="true"] .fluent-RadioButton__indicator {
   border: none;
   background: var(--theme-primary);
 }
-.f-radio__indicator::after {
+.fluent-RadioButton__indicator::after {
   content: "";
   position: absolute; left: 50%; top: 50%;
   transform: translate(-50%, -50%);
@@ -274,32 +277,32 @@ body {
   background: white;
   transition: width 100ms var(--ease-outcubic), height 100ms var(--ease-outcubic);
 }
-.f-radio[data-checked="true"] .f-radio__indicator::after { width: 12px; height: 12px; }   /* stop 0.5~0.6 → ≈12px */
-.f-radio[data-checked="true"]:hover .f-radio__indicator::after { width: 14px; height: 14px; }  /* stop 0.6~0.7 */
-.f-radio[data-checked="true"]:active .f-radio__indicator::after { width: 10px; height: 10px; } /* stop 0.4~0.5 */
-.f-radio[data-disabled="true"] { color: rgba(0, 0, 0, 0.43); pointer-events: none; }
-.f-radio[data-disabled="true"] .f-radio__indicator { border: 2px solid #bbbbbb; background: transparent; }
-.f-radio[data-disabled="true"][data-checked="true"] .f-radio__indicator { border: none; background: rgba(0, 0, 0, 0.217); }
+.fluent-RadioButton[data-checked="true"] .fluent-RadioButton__indicator::after { width: 12px; height: 12px; }   /* stop 0.5~0.6 → ≈12px */
+.fluent-RadioButton[data-checked="true"]:hover .fluent-RadioButton__indicator::after { width: 14px; height: 14px; }  /* stop 0.6~0.7 */
+.fluent-RadioButton[data-checked="true"]:active .fluent-RadioButton__indicator::after { width: 10px; height: 10px; } /* stop 0.4~0.5 */
+.fluent-RadioButton[data-disabled="true"] { color: rgba(0, 0, 0, 0.43); pointer-events: none; }
+.fluent-RadioButton[data-disabled="true"] .fluent-RadioButton__indicator { border: 2px solid #bbbbbb; background: transparent; }
+.fluent-RadioButton[data-disabled="true"][data-checked="true"] .fluent-RadioButton__indicator { border: none; background: rgba(0, 0, 0, 0.217); }
 
 /* ============================================================
  * SwitchButton（switch_button.py：42×22，滑点 12px，x: 5→25）
  * slideAni 120ms（默认 OutCubic）
  * ============================================================ */
-.f-switch { display: inline-flex; align-items: center; gap: 12px; height: 22px; padding-left: 2px; position: relative; overflow: hidden; } /* spacing 12, margins(2,0,0,0) */
+.fluent-ToggleSwitch { display: inline-flex; align-items: center; gap: 12px; height: 22px; padding-left: 2px; position: relative; overflow: hidden; } /* spacing 12, margins(2,0,0,0) */
 /* 拖动时滑点无过渡，实时跟随鼠标（不超出指示器由 JS clamp 保证） */
-.f-switch--dragging .f-switch__slider { transition: none; }
+.fluent-ToggleSwitch--dragging .fluent-ToggleSwitch__slider { transition: none; }
 /* 拖动中投影为“开”时滑点提前点亮为白色（兼容明暗主题） */
-.f-switch[data-drag-on="true"] .f-switch__slider { background: white; }
-.f-switch__indicator {
+.fluent-ToggleSwitch[data-drag-on="true"] .fluent-ToggleSwitch__slider { background: white; }
+.fluent-ToggleSwitch__indicator {
   width: 42px; height: 22px; flex: none; position: relative;
   border-radius: 11px;
   border: 1px solid rgba(0, 0, 0, 0.52);   /* 未选中边框 rgba(0,0,0,133/255) */
   background: transparent;
   transition: background-color 120ms var(--ease-outcubic), border-color 120ms var(--ease-outcubic);
 }
-.f-switch:hover  .f-switch__indicator { background: rgba(0, 0, 0, 0.059); }  /* 15/255 */
-.f-switch:active .f-switch__indicator { background: rgba(0, 0, 0, 0.09); }   /* 23/255 */
-.f-switch__slider {
+.fluent-ToggleSwitch:hover  .fluent-ToggleSwitch__indicator { background: rgba(0, 0, 0, 0.059); }  /* 15/255 */
+.fluent-ToggleSwitch:active .fluent-ToggleSwitch__indicator { background: rgba(0, 0, 0, 0.09); }   /* 23/255 */
+.fluent-ToggleSwitch__slider {
   position: absolute; top: 4px; left: 4px;  /* py 内 (5,5) 是相对 42×22 外框，减 1px 边框 = 4 */
   width: 12px; height: 12px;
   border-radius: 6px;
@@ -307,37 +310,37 @@ body {
   /* 动画：slideAni 120ms 默认 OutCubic（左移 x:5→25） */
   transition: left 120ms var(--ease-outcubic), background-color 120ms var(--ease-outcubic);
 }
-.f-switch[data-checked="true"] .f-switch__indicator {
+.fluent-ToggleSwitch[data-checked="true"] .fluent-ToggleSwitch__indicator {
   border-color: var(--theme-primary);
   background: var(--theme-primary);
 }
-.f-switch[data-checked="true"]:hover  .f-switch__indicator { border-color: var(--theme-light-1); background: var(--theme-light-1); }
-.f-switch[data-checked="true"]:active .f-switch__indicator { border-color: var(--theme-light-2); background: var(--theme-light-2); }
-.f-switch[data-checked="true"] .f-switch__slider { left: 24px; background: white; }   /* x: 25-1px 边框 */
-.f-switch[data-disabled="true"] { pointer-events: none; }
-.f-switch[data-disabled="true"] .f-switch__label { color: rgba(0, 0, 0, 0.36); }
-.f-switch[data-disabled="true"] .f-switch__indicator { border-color: rgba(0, 0, 0, 0.22); background: transparent; }
-.f-switch[data-disabled="true"] .f-switch__slider { background: rgba(0, 0, 0, 0.357); }
-.f-switch[data-disabled="true"][data-checked="true"] .f-switch__indicator { border-color: transparent; background: rgba(0, 0, 0, 0.22); }
-.f-switch[data-disabled="true"][data-checked="true"] .f-switch__slider { background: white; }
+.fluent-ToggleSwitch[data-checked="true"]:hover  .fluent-ToggleSwitch__indicator { border-color: var(--theme-light-1); background: var(--theme-light-1); }
+.fluent-ToggleSwitch[data-checked="true"]:active .fluent-ToggleSwitch__indicator { border-color: var(--theme-light-2); background: var(--theme-light-2); }
+.fluent-ToggleSwitch[data-checked="true"] .fluent-ToggleSwitch__slider { left: 24px; background: white; }   /* x: 25-1px 边框 */
+.fluent-ToggleSwitch[data-disabled="true"] { pointer-events: none; }
+.fluent-ToggleSwitch[data-disabled="true"] .fluent-ToggleSwitch__label { color: rgba(0, 0, 0, 0.36); }
+.fluent-ToggleSwitch[data-disabled="true"] .fluent-ToggleSwitch__indicator { border-color: rgba(0, 0, 0, 0.22); background: transparent; }
+.fluent-ToggleSwitch[data-disabled="true"] .fluent-ToggleSwitch__slider { background: rgba(0, 0, 0, 0.357); }
+.fluent-ToggleSwitch[data-disabled="true"][data-checked="true"] .fluent-ToggleSwitch__indicator { border-color: transparent; background: rgba(0, 0, 0, 0.22); }
+.fluent-ToggleSwitch[data-disabled="true"][data-checked="true"] .fluent-ToggleSwitch__slider { background: white; }
 
 /* ============================================================
  * Slider（slider.qss + slider.py：轨道 4px，手柄 22px 白底主题内点）
  * radiusAni 100ms（默认 OutCubic）：normal 5 / hover 6.5 / press 4
  * ============================================================ */
-.f-slider { position: relative; height: 24px; width: 200px; display: inline-block; }
-.f-slider__groove {
+.fluent-Slider { position: relative; height: 24px; width: 200px; display: inline-block; }
+.fluent-Slider__groove {
   position: absolute; left: 0; right: 0; top: 10px; height: 4px;
   background: rgba(0, 0, 0, 0.392);        /* rgba(0,0,0,100/255) */
   border-radius: 2px;
 }
-.f-slider__passed {
+.fluent-Slider__passed {
   position: absolute; left: 0; top: 10px; height: 4px;
   background: var(--theme-primary);
   border-radius: 2px;
   transition: width 100ms var(--ease-outcubic);   /* 拖动跟随，轻微缓动 */
 }
-.f-slider__handle {
+.fluent-Slider__handle {
   position: absolute; top: 1px;
   width: 22px; height: 22px;
   margin-left: -11px;
@@ -348,7 +351,7 @@ body {
   display: flex; align-items: center; justify-content: center;
   transition: left 100ms var(--ease-outcubic);
 }
-.f-slider__handle::after {
+.fluent-Slider__handle::after {
   content: "";
   width: 11px; height: 11px;               /* radial stop0.48 → 内点 ≈11px */
   border-radius: 50%;
@@ -356,19 +359,19 @@ body {
   /* radiusAni 100ms 默认 OutCubic（5→6.5→4 用尺寸近似） */
   transition: width 100ms var(--ease-outcubic), height 100ms var(--ease-outcubic);
 }
-.f-slider:hover .f-slider__handle::after { width: 13px; height: 13px; }   /* hover stop0.55 */
-.f-slider[data-pressed="true"] .f-slider__handle::after { width: 8px; height: 8px; } /* pressed stop0.4（更明显） */
-.f-slider[data-disabled="true"] { pointer-events: none; }
-.f-slider[data-disabled="true"] .f-slider__groove { background: rgba(0, 0, 0, 0.294); }
-.f-slider[data-disabled="true"] .f-slider__passed { background: rgba(0, 0, 0, 0.294); }
-.f-slider[data-disabled="true"] .f-slider__handle { border: 5px solid #cccccc; }
-.f-slider[data-disabled="true"] .f-slider__handle::after { width: 12px; height: 12px; background: #808080; }
+.fluent-Slider:hover .fluent-Slider__handle::after { width: 13px; height: 13px; }   /* hover stop0.55 */
+.fluent-Slider[data-pressed="true"] .fluent-Slider__handle::after { width: 8px; height: 8px; } /* pressed stop0.4（更明显） */
+.fluent-Slider[data-disabled="true"] { pointer-events: none; }
+.fluent-Slider[data-disabled="true"] .fluent-Slider__groove { background: rgba(0, 0, 0, 0.294); }
+.fluent-Slider[data-disabled="true"] .fluent-Slider__passed { background: rgba(0, 0, 0, 0.294); }
+.fluent-Slider[data-disabled="true"] .fluent-Slider__handle { border: 5px solid #cccccc; }
+.fluent-Slider[data-disabled="true"] .fluent-Slider__handle::after { width: 12px; height: 12px; background: #808080; }
 
 /* ============================================================
  * LineEdit / TextEdit（line_edit.qss；高 33px：line_edit.py setFixedHeight(33)）
  * 背景 hover/focus 过渡 120ms OutCubic（LineEdit 继承 BackgroundAnimationWidget）
  * ============================================================ */
-.f-lineedit {
+.fluent-TextBox {
   height: 33px;
   font: 14px var(--font-families);
   color: var(--f-text);
@@ -381,21 +384,21 @@ body {
   user-select: text;
   transition: background-color 120ms var(--ease-outcubic), border-color 120ms var(--ease-outcubic);
 }
-.f-lineedit::placeholder { color: rgba(0, 0, 0, 0.6063); }
-.f-lineedit:hover { background: rgba(249, 249, 249, 0.5); }
-.f-lineedit:focus {
+.fluent-TextBox::placeholder { color: rgba(0, 0, 0, 0.6063); }
+.fluent-TextBox:hover { background: rgba(249, 249, 249, 0.5); }
+.fluent-TextBox:focus {
   background: white;
   border-bottom: 1px solid rgba(0, 0, 0, 0.051);
 }
-.f-lineedit:disabled {
+.fluent-TextBox:disabled {
   color: rgba(0, 0, 0, 0.36);
   background: rgba(249, 249, 249, 0.3);
   border: 1px solid rgba(0, 0, 0, 0.051);
   transition: none;
 }
 /* 聚焦底部主题色指示线（line_edit.py paintEvent 绘制） */
-.f-lineedit-wrap { position: relative; display: inline-block; }
-.f-lineedit-wrap::after {
+.fluent-TextBox-wrap { position: relative; display: inline-block; }
+.fluent-TextBox-wrap::after {
   content: "";
   position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px;
   border-radius: 1px 1px 0 0;
@@ -403,10 +406,10 @@ body {
   transform: scaleX(0);
   transition: transform 150ms var(--ease-outcubic);
 }
-.f-lineedit-wrap:focus-within::after { transform: scaleX(1); }
-.f-lineedit-wrap .f-lineedit { width: 100%; }
+.fluent-TextBox-wrap:focus-within::after { transform: scaleX(1); }
+.fluent-TextBox-wrap .fluent-TextBox { width: 100%; }
 
-.f-textedit {
+.fluent-TextArea {
   font: 14px var(--font-families);
   color: var(--f-text);
   background: rgba(255, 255, 255, 0.7);
@@ -419,13 +422,13 @@ body {
   user-select: text;
   transition: background-color 120ms var(--ease-outcubic), border-color 120ms var(--ease-outcubic);
 }
-.f-textedit:hover { background: rgba(249, 249, 249, 0.5); }
-.f-textedit:focus { background: white; border-bottom: 1px solid var(--theme-primary); }
+.fluent-TextArea:hover { background: rgba(249, 249, 249, 0.5); }
+.fluent-TextArea:focus { background: white; border-bottom: 1px solid var(--theme-primary); }
 /* TextEdit 原生滚动条（亮色） */
-.f-textedit { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.35) transparent; }
-.f-textedit::-webkit-scrollbar { width: 10px; height: 10px; }
-.f-textedit::-webkit-scrollbar-track { background: transparent; }
-.f-textedit::-webkit-scrollbar-thumb {
+.fluent-TextArea { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.35) transparent; }
+.fluent-TextArea::-webkit-scrollbar { width: 10px; height: 10px; }
+.fluent-TextArea::-webkit-scrollbar-track { background: transparent; }
+.fluent-TextArea::-webkit-scrollbar-thumb {
   background: rgba(0, 0, 0, 0.35);
   border-radius: 5px; border: 3px solid transparent; background-clip: padding-box;
 }
@@ -433,10 +436,10 @@ body {
 /* ============================================================
  * SpinBox（spin_box.qss：高 33、右侧 SpinButton 31×23）
  * ============================================================ */
-.f-spinbox { position: relative; display: inline-flex; align-items: center; width: 150px; height: 33px; }
-.f-spinbox .f-lineedit { width: 100%; height: 33px; padding: 0 70px 0 10px; }
-.f-spinbox__btns { position: absolute; right: 4px; top: 4px; display: flex; gap: 0; }
-.f-spinbox__btn {
+.fluent-SpinBox { position: relative; display: inline-flex; align-items: center; width: 150px; height: 33px; }
+.fluent-SpinBox .fluent-TextBox { width: 100%; height: 33px; padding: 0 70px 0 10px; }
+.fluent-SpinBox__btns { position: absolute; right: 4px; top: 4px; display: flex; gap: 0; }
+.fluent-SpinBox__btn {
   width: 31px; height: 25px;
   border: none; border-radius: 4px;
   background: transparent;
@@ -444,13 +447,13 @@ body {
   color: rgba(0, 0, 0, 0.6);
   transition: background-color 120ms var(--ease-outcubic);
 }
-.f-spinbox__btn:hover  { background: rgba(0, 0, 0, 0.035); }
-.f-spinbox__btn:active { background: rgba(0, 0, 0, 0.024); }
+.fluent-SpinBox__btn:hover  { background: rgba(0, 0, 0, 0.035); }
+.fluent-SpinBox__btn:active { background: rgba(0, 0, 0, 0.024); }
 
 /* ============================================================
  * ComboBox（combo_box.qss + RoundMenu menu.qss）
  * ============================================================ */
-.f-combo {
+.fluent-ComboBox {
   position: relative;
   display: inline-flex; align-items: center;
   font: 14px var(--font-families);
@@ -464,30 +467,31 @@ body {
   min-width: 120px;
   transition: background-color 120ms var(--ease-outcubic), border-color 120ms var(--ease-outcubic), color 120ms var(--ease-outcubic);
 }
-.f-combo:hover { background: rgba(249, 249, 249, 0.5); }
-.f-combo:active {
+.fluent-ComboBox:hover { background: rgba(249, 249, 249, 0.5); }
+.fluent-ComboBox:active {
   color: rgba(0, 0, 0, 0.63);
   background: rgba(249, 249, 249, 0.3);
   border-bottom: 1px solid rgba(0, 0, 0, 0.073);
 }
-.f-combo[data-disabled="true"] {
+.fluent-ComboBox[data-disabled="true"] {
   color: rgba(0, 0, 0, 0.36);
   background: rgba(249, 249, 249, 0.3);
   border: 1px solid rgba(0, 0, 0, 0.06);
   pointer-events: none;
 }
-.f-combo__chevron { position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+.fluent-ComboBox__chevron { position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
   transition: transform 150ms var(--ease-outquad); }
 /* 按下箭头下沉 2px（TranslateYAnimation press），松开回弹 */
-.f-combo[data-pressed="true"] .f-combo__chevron { transform: translateY(calc(-50% + 2px)); }
-.f-combo[data-bounce="true"] .f-combo__chevron { animation: f-chevron-bounce 500ms var(--ease-outquad); }
+.fluent-ComboBox[data-pressed="true"] .fluent-ComboBox__chevron { transform: translateY(calc(-50% + 2px)); }
+.fluent-ComboBox[data-bounce="true"] .fluent-ComboBox__chevron { animation: fluent-chevron-bounce 500ms var(--ease-outquad); }
 
 /* RoundMenu 弹层（menu.qss MenuActionListWidget）
    出场动画：DropDown/PullUp 250ms OutQuad 自半高滑入（默认）；FadeIn 150ms */
-.f-menu {
+.fluent-MenuFlyout {
   position: absolute; left: 0; top: calc(100% + 4px); z-index: 100;
-  min-width: 100%;
+  min-width: 0;                /* 实际最小宽度由锚点控件决定，不能按 body/视口的 100% 计算 */
   width: max-content;          /* 展开后宽度按最宽一行文字自适应 */
+  max-width: calc(100vw - 8px);
   max-height: 280px;           /* 超出则内部滚动，配合上弹/下拉方向决策 */
   overflow-y: auto;
   background: rgb(249, 249, 249);
@@ -496,42 +500,76 @@ body {
   padding: 4px 0;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);   /* menu.py 阴影 blur30 */
   transform-origin: top center;
-  animation: f-menu-drop 250ms var(--ease-outquad);   /* 默认 DROP_DOWN */
+  animation: fluent-menu-drop 250ms var(--ease-outquad);   /* 默认 DROP_DOWN */
 }
-.f-menu[data-ani="pullup"] { transform-origin: bottom center; animation: f-menu-pullup 250ms var(--ease-outquad); }
-.f-menu[data-ani="fade"]    { animation: f-menu-fade 150ms var(--ease-outquad); }
-@keyframes f-menu-drop {
+.fluent-MenuFlyout[data-ani="pullup"] { transform-origin: bottom center; animation: fluent-menu-pullup 250ms var(--ease-outquad); }
+.fluent-MenuFlyout[data-ani="fade"]    { animation: fluent-menu-fade 150ms var(--ease-outquad); }
+/* ComboBox 菜单从当前选中项所在位置向上下同时展开 */
+.fluent-MenuFlyout[data-combo-menu="true"] {
+  transform-origin: center var(--combo-origin-y, 50%);
+  animation: fluent-combo-menu-open 250ms var(--ease-outquad);
+}
+@keyframes fluent-combo-menu-open {
+  from { opacity: 0; transform: scaleY(0.5); }
+  to   { opacity: 1; transform: scaleY(1); }
+}
+@keyframes fluent-menu-drop {
   from { opacity: 0; transform: translateY(-50%) scaleY(0.5); }
   to   { opacity: 1; transform: translateY(0) scaleY(1); }
 }
-@keyframes f-menu-pullup {
+@keyframes fluent-menu-pullup {
   from { opacity: 0; transform: translateY(50%) scaleY(0.5); }
   to   { opacity: 1; transform: translateY(0) scaleY(1); }
 }
-@keyframes f-menu-fade {
+@keyframes fluent-menu-fade {
   from { opacity: 0; transform: translateY(-8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 /* 退场动画 */
-.f-menu--leave { animation: f-menu-leave 150ms var(--ease-outquad) forwards; }
-@keyframes f-menu-leave { to { opacity: 0; } }
+.fluent-MenuFlyout--leave { animation: fluent-menu-leave 150ms var(--ease-outquad) forwards; }
+@keyframes fluent-menu-leave { to { opacity: 0; } }
 
-.f-menu__item {
-  height: 28px;                            /* menu.py _itemHeight = 28 */
-  margin: 0 6px 4px 6px;                   /* item margin-left/right 6px */
+.fluent-MenuFlyout__item,
+button.fluent-MenuFlyout__item {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  display: flex;
+  width: calc(100% - 12px);
+  min-width: 0;
+  height: 28px;
+  margin: 0 6px 4px;
   padding: 0 10px;
+  border: 0;
   border-radius: 5px;
-  display: flex; align-items: center;
-  font: 14px var(--font-families);
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  outline: none;
+  font-family: var(--font-families);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
   color: var(--f-text);
+  cursor: default;
   position: relative;
   white-space: nowrap;
 }
-.f-menu__item:last-child { margin-bottom: 0; }
-.f-menu__item:hover  { background: rgba(0, 0, 0, 0.035); }
-.f-menu__item:active { background: rgba(0, 0, 0, 0.024); }
+button.fluent-MenuFlyout__item:focus,
+button.fluent-MenuFlyout__item:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.fluent-MenuFlyout__separator { height: 1px; margin: 4px 8px; background: var(--f-border); }
+.fluent-MenuFlyout__item:last-child { margin-bottom: 0; }
+.fluent-MenuFlyout__item:hover  { background: rgba(0, 0, 0, 0.035); }
+.fluent-MenuFlyout__item:active { background: rgba(0, 0, 0, 0.024); }
 /* ComboBox 当前项左侧主题指示条（combo_box_menu 绘制） */
-.f-menu__item[data-selected="true"]::before {
+.fluent-MenuFlyout__item[data-selected="true"]::before {
   content: "";
   position: absolute; left: -2px; top: 6px;
   width: 3px; height: 16px;
@@ -543,34 +581,34 @@ body {
  * ProgressBar（progress_bar.py：固定高 4px）
  * val 动画 150ms 默认 OutCubic
  * ============================================================ */
-.f-progress { position: relative; height: 4px; width: 100%; }
-.f-progress__track {
+.fluent-ProgressBar { position: relative; height: 4px; width: 100%; }
+.fluent-ProgressBar__track {
   position: absolute; left: 0; right: 0; top: 1.5px; height: 1px;   /* 背景是 1px 细线（drawLine） */
   background: rgba(0, 0, 0, 0.608);        /* rgba(0,0,0,155/255) */
 }
-.f-progress__bar {
+.fluent-ProgressBar__bar {
   position: absolute; left: 0; top: 0; height: 4px;
   border-radius: 2px;
   background: var(--theme-primary);
   transition: width 150ms var(--ease-outcubic);   /* ani duration 150ms OutCubic */
 }
-.f-progress__bar[data-state="paused"] { background: rgb(157, 93, 0); }
-.f-progress__bar[data-state="error"]  { background: rgb(196, 43, 28); }
+.fluent-ProgressBar__bar[data-state="paused"] { background: rgb(157, 93, 0); }
+.fluent-ProgressBar__bar[data-state="error"]  { background: rgb(196, 43, 28); }
 
 /* IndeterminateProgressBar：短条 0.4w / 长条 0.6w
    short 833ms linear；long 1167ms OutQuad，且延迟 785ms 启动（对应 longBarAniGroup.addPause(785)） */
-.f-progress--indeterminate { overflow: hidden; border-radius: 2px; }
-.f-progress__short, .f-progress__long {
+.fluent-ProgressBar--indeterminate { overflow: hidden; border-radius: 2px; }
+.fluent-ProgressBar__short, .fluent-ProgressBar__long {
   position: absolute; top: 0; height: 4px; border-radius: 2px;
   background: var(--theme-primary);
 }
-.f-progress__short { width: 40%; animation: f-ind-short 833ms linear infinite; }
-.f-progress__long  { width: 60%; animation: f-ind-long 1167ms var(--ease-outquad) infinite; animation-delay: 785ms; }
-@keyframes f-ind-short {           /* shortPos: 0→1.45 */
+.fluent-ProgressBar__short { width: 40%; animation: fluent-ind-short 833ms linear infinite; }
+.fluent-ProgressBar__long  { width: 60%; animation: fluent-ind-long 1167ms var(--ease-outquad) infinite; animation-delay: 785ms; }
+@keyframes fluent-ind-short {           /* shortPos: 0→1.45 */
   0%   { left: -40%; }
   100% { left: 105%; }            /* (1.45-0.4)*w = 105% */
 }
-@keyframes f-ind-long {            /* longPos: 0→1.75，OutQuad，延迟 785ms */
+@keyframes fluent-ind-long {            /* longPos: 0→1.75，OutQuad，延迟 785ms */
   0%   { left: -60%; }
   100% { left: 115%; }            /* (1.75-0.6)*w = 115% */
 }
@@ -579,13 +617,13 @@ body {
  * ProgressRing（progress_ring.py：100×100 描边 6）
  * val 过渡 150ms OutCubic；Indeterminate 2000ms loop
  * ============================================================ */
-.f-ring__arc { transition: stroke-dasharray 150ms var(--ease-outcubic); }
+.fluent-ProgressRing__arc { transition: stroke-dasharray 150ms var(--ease-outcubic); }
 
 /* ============================================================
  * InfoBar（info_bar.qss）：进出场动画
  * slideIn 200ms OutQuad（从 -16px 上滑 + 淡入）；fadeOut 200ms 后卸载
  * ============================================================ */
-.f-infobar {
+.fluent-InfoBar {
   display: flex; align-items: center;
   min-height: 36px;
   border: 1px solid rgb(229, 229, 229);
@@ -593,34 +631,34 @@ body {
   background: rgb(244, 244, 244);
   padding: 8px 6px 8px 16px;
 }
-.f-infobar[data-type="success"] { background: rgb(223, 246, 221); }
-.f-infobar[data-type="warning"] { background: rgb(255, 244, 206); }
-.f-infobar[data-type="error"]   { background: rgb(253, 231, 233); }
-.f-infobar__icon { flex: none; width: 16px; height: 16px; margin-right: 12px;
+.fluent-InfoBar[data-type="success"] { background: rgb(223, 246, 221); }
+.fluent-InfoBar[data-type="warning"] { background: rgb(255, 244, 206); }
+.fluent-InfoBar[data-type="error"]   { background: rgb(253, 231, 233); }
+.fluent-InfoBar__icon { flex: none; width: 16px; height: 16px; margin-right: 12px;
   display: inline-flex; align-items: center; justify-content: center; }
-.f-infobar__title { font: 14px var(--font-families); font-weight: bold; margin-right: 12px; }
-.f-infobar__content { font: 14px var(--font-families); flex: 1; min-width: 0; }
-.f-infobar__close {
+.fluent-InfoBar__title { font: 14px var(--font-families); font-weight: bold; margin-right: 12px; }
+.fluent-InfoBar__content { font: 14px var(--font-families); flex: 1; min-width: 0; }
+.fluent-InfoBar__close {
   flex: none; width: 36px; height: 36px;
   border: none; border-radius: 5px; background: transparent;
   display: flex; align-items: center; justify-content: center;
   transition: background-color 120ms var(--ease-outcubic);
 }
-.f-infobar__close:hover  { background: rgba(0, 0, 0, 0.035); }
-.f-infobar__close:active { background: rgba(0, 0, 0, 0.024); }
+.fluent-InfoBar__close:hover  { background: rgba(0, 0, 0, 0.035); }
+.fluent-InfoBar__close:active { background: rgba(0, 0, 0, 0.024); }
 
-.f-infobar--enter { animation: f-infobar-in 200ms var(--ease-outquad); }
-@keyframes f-infobar-in {
+.fluent-InfoBar--enter { animation: fluent-infobar-in 200ms var(--ease-outquad); }
+@keyframes fluent-infobar-in {
   from { opacity: 0; transform: translateY(-16px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.f-infobar--leave { animation: f-infobar-out 200ms var(--ease-outcubic) forwards; }
-@keyframes f-infobar-out { to { opacity: 0; } }
+.fluent-InfoBar--leave { animation: fluent-infobar-out 200ms var(--ease-outcubic) forwards; }
+@keyframes fluent-infobar-out { to { opacity: 0; } }
 
 /* ============================================================
  * InfoBadge（info_badge.py 状态色）出现动画 167ms OutCubic
  * ============================================================ */
-.f-badge {
+.fluent-InfoBadge {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 16px; height: 16px;
   padding: 0 5px;
@@ -628,23 +666,23 @@ body {
   font: 11px var(--font-families);
   color: white;
   background: var(--theme-primary);        /* attention = themeColor */
-  animation: f-badge-in 167ms var(--ease-outcubic);   /* FadeInOut/SoftDismiss 节奏 */
+  animation: fluent-badge-in 167ms var(--ease-outcubic);   /* FadeInOut/SoftDismiss 节奏 */
 }
-@keyframes f-badge-in {
+@keyframes fluent-badge-in {
   from { opacity: 0; transform: scale(0.6); }
   to   { opacity: 1; transform: scale(1); }
 }
-.f-badge[data-level="info"]    { background: rgb(138, 138, 138); }
-.f-badge[data-level="success"] { background: rgb(15, 123, 15); }
-.f-badge[data-level="warning"] { background: rgb(157, 93, 0); }
-.f-badge[data-level="error"]   { background: rgb(196, 43, 28); }
-.f-badge--dot { min-width: 4px; width: 4px; height: 4px; padding: 0; border-radius: 2px; }
+.fluent-InfoBadge[data-level="info"]    { background: rgb(138, 138, 138); }
+.fluent-InfoBadge[data-level="success"] { background: rgb(15, 123, 15); }
+.fluent-InfoBadge[data-level="warning"] { background: rgb(157, 93, 0); }
+.fluent-InfoBadge[data-level="error"]   { background: rgb(196, 43, 28); }
+.fluent-InfoBadge--dot { min-width: 4px; width: 4px; height: 4px; padding: 0; border-radius: 2px; }
 
 /* ============================================================
  * ToolTip（tool_tip.qss）：延迟显示由 JS 控制，淡入 150ms OutCubic
  * ============================================================ */
-.f-tooltip-anchor { position: relative; display: inline-block; }
-.f-tooltip {
+.fluent-ToolTip-anchor { position: relative; display: inline-block; }
+.fluent-ToolTip {
   position: absolute; bottom: calc(100% + 8px); left: 50%;
   transform: translateX(-50%);
   background: rgb(249, 249, 249);
@@ -662,45 +700,45 @@ body {
   pointer-events: none;
 }
 /* 显示延迟 300ms：仅“显示”方向加延迟，隐藏立即 */
-.f-tooltip-anchor[data-tip-show="true"] .f-tooltip {
+.fluent-ToolTip-anchor[data-tip-show="true"] .fluent-ToolTip {
   opacity: 1; visibility: visible;
   transition-delay: 300ms;
 }
-.f-tooltip-anchor[data-tip-show="true"].is-hover .f-tooltip { transition-delay: 300ms; }
+.fluent-ToolTip-anchor[data-tip-show="true"].is-hover .fluent-ToolTip { transition-delay: 300ms; }
 
 /* ============================================================
  * CardWidget（card_widget.py 绘制值）
  * 背景 hover/press 过渡 120ms OutCubic；ElevatedCard 上移 3px + 阴影 100ms
  * ============================================================ */
-.f-card {
+.fluent-Card {
   background: rgba(255, 255, 255, 0.667);  /* QColor(255,255,255,170) */
   border: 1px solid rgba(0, 0, 0, 0.078);  /* topBorderColor QColor(0,0,0,20) */
   border-bottom: 1px solid rgba(0, 0, 0, 0.106);  /* bottomBorderColor QColor(0,0,0,27) */
   border-radius: 5px;                      /* _borderRadius = 5 */
   transition: background-color 120ms var(--ease-outcubic), border-color 120ms var(--ease-outcubic);
 }
-.f-card--clickable:hover  { background: rgba(255, 255, 255, 0.25); }  /* hover QColor(255,255,255,64) */
-.f-card--clickable:active { background: rgba(255, 255, 255, 0.25); }
+.fluent-Card--clickable:hover  { background: rgba(255, 255, 255, 0.25); }  /* hover QColor(255,255,255,64) */
+.fluent-Card--clickable:active { background: rgba(255, 255, 255, 0.25); }
 /* ElevatedCardWidget：悬浮加阴影上移（elevatedAni 100ms 默认 OutCubic） */
-.f-card--elevated { transition: box-shadow 100ms var(--ease-outcubic), transform 100ms var(--ease-outcubic); }
-.f-card--elevated:hover { box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08); transform: translateY(-3px); }
+.fluent-Card--elevated { transition: box-shadow 100ms var(--ease-outcubic), transform 100ms var(--ease-outcubic); }
+.fluent-Card--elevated:hover { box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08); transform: translateY(-3px); }
 
 /* HeaderCardWidget */
-.f-card__header {
+.fluent-Card__header {
   display: flex; align-items: center;
   height: 48px;
   padding: 0 24px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.078);
   font: 15px var(--font-families); font-weight: 600;
 }
-.f-card__body { padding: 24px; }
+.fluent-Card__body { padding: 24px; }
 
 /* ============================================================
  * Pivot / SegmentedWidget（pivot.qss）
  * 选中指示条：切换时滑动（SegmentedWidget 用 SlideAnimation 近似 200ms OutQuad）
  * ============================================================ */
-.f-pivot { display: flex; position: relative; }
-.f-pivot__item {
+.fluent-Pivot { display: flex; position: relative; }
+.fluent-Pivot__item {
   padding: 10px 12px;                      /* QSS: padding: 10px 12px */
   font: 18px var(--font-families);         /* pivot.py setFont(18) */
   font-weight: 600;
@@ -709,13 +747,13 @@ body {
   position: relative;
   transition: color 120ms var(--ease-outcubic);
 }
-.f-pivot__item:hover { color: rgba(0, 0, 0, 0.9); }
-.f-pivot__item[data-selected="true"] { color: var(--f-text); }
-.f-pivot__item[data-selected="true"]:hover  { color: rgba(0, 0, 0, 0.63); }
-.f-pivot__item[data-selected="true"]:active { color: rgba(0, 0, 0, 0.53); }
-.f-pivot__item[data-selected="false"]:active { color: rgba(0, 0, 0, 0.75); }
-/* 底部指示条 16×3 圆角 1.5，滑动元素 .f-pivot__indicator 由 JS 控制 */
-.f-pivot__indicator {
+.fluent-Pivot__item:hover { color: rgba(0, 0, 0, 0.9); }
+.fluent-Pivot__item[data-selected="true"] { color: var(--f-text); }
+.fluent-Pivot__item[data-selected="true"]:hover  { color: rgba(0, 0, 0, 0.63); }
+.fluent-Pivot__item[data-selected="true"]:active { color: rgba(0, 0, 0, 0.53); }
+.fluent-Pivot__item[data-selected="false"]:active { color: rgba(0, 0, 0, 0.75); }
+/* 底部指示条 16×3 圆角 1.5，滑动元素 .fluent-Pivot__indicator 由 JS 控制 */
+.fluent-Pivot__indicator {
   position: absolute; bottom: 0; left: 0;
   width: 16px; height: 3px; border-radius: 1.5px;
   background: var(--theme-primary);
@@ -723,12 +761,12 @@ body {
   transition: transform 200ms var(--ease-outquad), width 200ms var(--ease-outquad);
 }
 
-.f-segmented { position: relative; display: inline-flex;
+.fluent-SegmentedControl { position: relative; display: inline-flex;
   background: rgba(0, 0, 0, 0.0241);
   border: 1px solid rgba(0, 0, 0, 0.0578);
   border-radius: 6px;
 }
-.f-segmented__item {
+.fluent-SegmentedControl__item {
   padding: 3px 12px;
   margin: 3px 0;
   font: 14px var(--font-families);
@@ -738,10 +776,10 @@ body {
   transition: color 120ms var(--ease-outcubic), background-color 120ms var(--ease-outcubic);
   z-index: 1;
 }
-.f-segmented__item[data-selected="false"]:hover  { background: rgba(0, 0, 0, 0.035); }
-.f-segmented__item[data-selected="false"]:active { background: rgba(0, 0, 0, 0.024); }
+.fluent-SegmentedControl__item[data-selected="false"]:hover  { background: rgba(0, 0, 0, 0.035); }
+.fluent-SegmentedControl__item[data-selected="false"]:active { background: rgba(0, 0, 0, 0.024); }
 /* 滑动选中块（SegmentedWidget 的 pill 指示） */
-.f-segmented__pill {
+.fluent-SegmentedControl__pill {
   position: absolute; top: 3px; bottom: 3px; left: 0;
   background: white;
   border-radius: 6px;
@@ -754,17 +792,17 @@ body {
  * Dialog / MessageBox（dialog.qss + MaskDialogBase）
  * 遮罩淡入 200ms InSine；对话框 0.95→1 缩放 + 淡入；关闭 100ms 淡出
  * ============================================================ */
-.f-dialog-mask {
+.fluent-DialogMask {
   position: fixed; inset: 0; z-index: 1000;
   background: rgba(0, 0, 0, 0.3);          /* MaskDialogBase QColor(0,0,0,76) */
   display: flex; align-items: center; justify-content: center;
 }
-.f-dialog-mask--enter { animation: f-mask-in 200ms var(--ease-insine); }
-@keyframes f-mask-in { from { opacity: 0; } to { opacity: 1; } }
-.f-dialog-mask--leave { animation: f-mask-out 100ms linear forwards; }
-@keyframes f-mask-out { to { opacity: 0; } }
+.fluent-DialogMask--enter { animation: fluent-mask-in 200ms var(--ease-insine); }
+@keyframes fluent-mask-in { from { opacity: 0; } to { opacity: 1; } }
+.fluent-DialogMask--leave { animation: fluent-mask-out 100ms linear forwards; }
+@keyframes fluent-mask-out { to { opacity: 0; } }
 
-.f-dialog {
+.fluent-Dialog {
   width: 360px;
   background: white;
   border: 1px solid rgb(229, 229, 229);
@@ -773,108 +811,88 @@ body {
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
   transform-origin: center;
 }
-.f-dialog--enter { animation: f-dialog-in 200ms var(--ease-insine); }
-@keyframes f-dialog-in {
+.fluent-Dialog--enter { animation: fluent-dialog-in 200ms var(--ease-insine); }
+@keyframes fluent-dialog-in {
   from { opacity: 0; transform: scale(0.95); }
   to   { opacity: 1; transform: scale(1); }
 }
-.f-dialog--leave { animation: f-dialog-out 100ms linear forwards; }
-@keyframes f-dialog-out {
+.fluent-Dialog--leave { animation: fluent-dialog-out 100ms linear forwards; }
+@keyframes fluent-dialog-out {
   from { opacity: 1; transform: scale(1); }
   to   { opacity: 0; transform: scale(0.95); }
 }
-.f-dialog__body { padding: 24px; }
-.f-dialog__title { font: 20px var(--font-families); font-weight: 600; margin-bottom: 8px; }
-.f-dialog__content { font: 14px var(--font-families); color: rgba(0, 0, 0, 0.8); }
-.f-dialog__buttons {
+.fluent-Dialog__body { padding: 24px; }
+.fluent-Dialog__title { font: 20px var(--font-families); font-weight: 600; margin-bottom: 8px; }
+.fluent-Dialog__content { font: 14px var(--font-families); color: rgba(0, 0, 0, 0.8); }
+.fluent-Dialog__buttons {
   display: flex; gap: 12px;
   padding: 24px;
   background: rgb(243, 243, 243);          /* #buttonGroup */
   border-top: 1px solid rgb(229, 229, 229);
 }
-.f-dialog__buttons .f-btn { flex: 1; }
+.fluent-Dialog__buttons .fluent-Button { flex: 1; }
 
 /* ============================================================
  * TitleBar（fluent_window.qss + qframelesswindow：按钮 46×32）
  * 背景 hover/active 过渡 120ms OutCubic
  * ============================================================ */
-.f-titlebar {
+.fluent-TitleBar {
   height: 48px; flex: none;
   display: flex; align-items: center;
   padding-left: 14px;
 }
-.f-titlebar__icon { width: 18px; height: 18px; margin-right: 10px; }
+.fluent-TitleBar__icon { width: 18px; height: 18px; margin-right: 10px; }
 /* 窄屏：标题栏软件图标被浮标覆盖，故隐藏，标题右移避开左侧浮标 */
-html[data-narrow-window="true"] .f-titlebar__icon { display: none; }
-html[data-narrow-window="true"] .f-titlebar__title { margin-left: 44px; }
-.f-titlebar__title { font: 13px var(--font-families); color: var(--f-text); padding: 0 10px 0 0; }
+html[data-narrow-window="true"] .fluent-TitleBar__icon { display: none; }
+html[data-narrow-window="true"] .fluent-TitleBar__title { margin-left: 44px; }
+.fluent-TitleBar__title { font: 13px var(--font-families); color: var(--f-text); padding: 0 10px 0 0; }
 
 /* ============================================================
  * 窄屏全局适配（html[data-narrow-window="true"]，窗口宽 < 640px）
  * ============================================================ */
-/* 内容区内边距收紧 */
-html[data-narrow-window="true"] .g-page { padding: 16px 12px; }
-html[data-narrow-window="true"] .g-page__body { margin-top: 16px; padding-right: 0; }
-html[data-narrow-window="true"] .g-page__title { font-size: 22px; }
-html[data-narrow-window="true"] .g-section-title { margin: 20px 0 10px; font-size: 18px; }
-html[data-narrow-window="true"] .f-example__frame { padding: 14px 12px; gap: 10px; }
-html[data-narrow-window="true"] .f-example__code pre { padding: 0 12px 14px; }
-
-/* 网格：单列，卡片填满（ViewPage） */
-html[data-narrow-window="true"] .grid { grid-template-columns: 1fr !important; }
-
-/* 图标库：纵向堆叠，信息面板移到底部并全宽（IconPage） */
-html[data-narrow-window="true"] .iconview { flex-direction: column; }
-html[data-narrow-window="true"] .iconview__main { padding-right: 0; }
-html[data-narrow-window="true"] .iconview__search { width: 100%; }
-html[data-narrow-window="true"] .iconinfo {
-  width: 100%; flex: none; border-left: none;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
-}
-
 /* 固定宽度控件在窄屏占满（Slider/ProgressBar/LineEdit 的 width 为内联，需用 !important 覆盖） */
-html[data-narrow-window="true"] .f-slider,
-html[data-narrow-window="true"] .f-progress,
-html[data-narrow-window="true"] .f-lineedit-wrap {
+html[data-narrow-window="true"] .fluent-Slider,
+html[data-narrow-window="true"] .fluent-ProgressBar,
+html[data-narrow-window="true"] .fluent-TextBox-wrap {
   width: 100% !important; max-width: 100% !important;
 }
-html[data-narrow-window="true"] .f-combo { max-width: 100%; }
+html[data-narrow-window="true"] .fluent-ComboBox { max-width: 100%; }
 
 /* 对话框在窄屏不超出视口 */
-html[data-narrow-window="true"] .f-dialog {
+html[data-narrow-window="true"] .fluent-Dialog {
   width: auto !important; max-width: calc(100vw - 32px) !important;
 }
 /* 标题栏最小化/最大化按钮在窄屏隐藏，仅保留关闭 */
-html[data-narrow-window="true"] .f-titlebar__btn:not(.f-titlebar__btn--close) { display: none; }
+html[data-narrow-window="true"] .fluent-TitleBar__btn:not(.fluent-TitleBar__btn--close) { display: none; }
 
 /* 集合视图在窄屏占满并允许横向滚动 */
-html[data-narrow-window="true"] .f-listview,
-html[data-narrow-window="true"] .f-tree,
-html[data-narrow-window="true"] .f-tableview,
-html[data-narrow-window="true"] .f-tabview,
-html[data-narrow-window="true"] .f-flipview { width: 100%; }
-html[data-narrow-window="true"] .f-tableview { overflow-x: auto; }
-html[data-narrow-window="true"] .f-split { display: flex; }
-html[data-narrow-window="true"] .f-breadcrumb { font-size: 13px; }
-.f-titlebar__spacer { flex: 1; }
-.f-titlebar__btns { display: flex; align-self: flex-start; }
-.f-titlebar__btn {
+html[data-narrow-window="true"] .fluent-ListView,
+html[data-narrow-window="true"] .fluent-TreeView,
+html[data-narrow-window="true"] .fluent-TableView,
+html[data-narrow-window="true"] .fluent-TabView,
+html[data-narrow-window="true"] .fluent-FlipView { width: 100%; }
+html[data-narrow-window="true"] .fluent-TableView { overflow-x: auto; }
+html[data-narrow-window="true"] .fluent-SplitButton { display: flex; }
+html[data-narrow-window="true"] .fluent-Breadcrumb { font-size: 13px; }
+.fluent-TitleBar__spacer { flex: 1; }
+.fluent-TitleBar__btns { display: flex; align-self: flex-start; }
+.fluent-TitleBar__btn {
   width: 46px; height: 32px;
   border: none; background: transparent;
   display: flex; align-items: center; justify-content: center;
   color: var(--f-text);
   transition: background-color 120ms var(--ease-outcubic);
 }
-.f-titlebar__btn:hover  { background: rgba(0, 0, 0, 0.102); }   /* rgba(0,0,0,26/255) */
-.f-titlebar__btn:active { background: rgba(0, 0, 0, 0.2); }     /* rgba(0,0,0,51/255) */
-.f-titlebar__btn--close:hover  { background: rgb(232, 17, 35); color: white; }
-.f-titlebar__btn--close:active { background: rgb(241, 112, 122); color: white; }
+.fluent-TitleBar__btn:hover  { background: rgba(0, 0, 0, 0.102); }   /* rgba(0,0,0,26/255) */
+.fluent-TitleBar__btn:active { background: rgba(0, 0, 0, 0.2); }     /* rgba(0,0,0,51/255) */
+.fluent-TitleBar__btn--close:hover  { background: rgb(232, 17, 35); color: white; }
+.fluent-TitleBar__btn--close:active { background: rgb(241, 112, 122); color: white; }
 
 /* ============================================================
  * NavigationInterface（navigation_panel.py / navigation_widget.py）
  * 折叠 150ms OutQuad；选中指示条滑动（ScaleSlide 600ms 近似）
  * ============================================================ */
-.f-nav {
+.fluent-NavigationView {
   position: relative;                     /* 选中指示条绝对定位的参照（修复蓝条相对视口错位） */
   width: 322px; flex: none;                /* expandWidth = 322 */
   display: flex; flex-direction: column;
@@ -882,8 +900,8 @@ html[data-narrow-window="true"] .f-breadcrumb { font-size: 13px; }
   transition: width 150ms var(--ease-outquad);   /* navigation_panel.expandAni 150ms OutQuad */
   overflow: hidden;
 }
-.f-nav[data-collapsed="true"] { width: 48px; }   /* compact 48px */
-.f-nav__item {
+.fluent-NavigationView[data-collapsed="true"] { width: 48px; }   /* compact 48px */
+.fluent-NavigationView__item {
   width: 100%; height: 36px; flex: none;   /* NavigationWidget 36 高 */
   border: none; border-radius: 5px;
   background: transparent;
@@ -896,11 +914,11 @@ html[data-narrow-window="true"] .f-breadcrumb { font-size: 13px; }
   overflow: hidden;
   transition: background-color 120ms var(--ease-outcubic), opacity 120ms var(--ease-outcubic);
 }
-.f-nav__item:hover { background: rgba(0, 0, 0, 0.039); }        /* c=0 alpha 10 */
-.f-nav__item:active { opacity: 0.7; }                            /* painter.setOpacity(0.7) */
-.f-nav__item[data-selected="true"] { background: rgba(0, 0, 0, 0.024); } /* alpha 6 (isEnter) */
+.fluent-NavigationView__item:hover { background: rgba(0, 0, 0, 0.039); }        /* c=0 alpha 10 */
+.fluent-NavigationView__item:active { opacity: 0.7; }                            /* painter.setOpacity(0.7) */
+.fluent-NavigationView__item[data-selected="true"] { background: rgba(0, 0, 0, 0.024); } /* alpha 6 (isEnter) */
 /* 选中指示条（小蓝条）：单一滑动元素，沿导航项左缘，随选中项滑动 */
-.f-nav__indicator {
+.fluent-NavigationView__indicator {
   position: absolute; left: 4px; top: 0;          /* 贴近左侧边缘（比原图标内条更靠左） */
   width: 3px; height: 16px; border-radius: 1.5px;
   background: var(--theme-primary);
@@ -910,37 +928,37 @@ html[data-narrow-window="true"] .f-breadcrumb { font-size: 13px; }
   transition: transform 600ms var(--ease-scale-b);
   z-index: 2;
 }
-.f-nav__item-icon {
+.fluent-NavigationView__item-icon {
   position: absolute; left: 11.5px; top: 10px;   /* drawIcon(11.5, 10, 16, 16) */
   width: 16px; height: 16px;
   display: flex; align-items: center; justify-content: center;
 }
-.f-nav__item-text {
+.fluent-NavigationView__item-text {
   margin-left: 44px;
   max-width: 240px; overflow: hidden; white-space: nowrap;
   /* 折叠/展开时随侧栏宽度动画淡出淡入（对齐 PyQt expandAni 150ms OutQuad） */
   transition: opacity 150ms var(--ease-outquad), max-width 150ms var(--ease-outquad), margin-left 150ms var(--ease-outquad);
 }
-.f-nav[data-collapsed="true"] .f-nav__item-text { opacity: 0; max-width: 0; margin-left: 0; }
-.f-nav__separator {
+.fluent-NavigationView[data-collapsed="true"] .fluent-NavigationView__item-text { opacity: 0; max-width: 0; margin-left: 0; }
+.fluent-NavigationView__separator {
   height: 1px; margin: 1px 0;
   background: rgba(0, 0, 0, 0.059);        /* rgba(0,0,0,15/255) */
   flex: none;
 }
-.f-nav__stretch { flex: 1; }
+.fluent-NavigationView__stretch { flex: 1; }
 /* 展开/折叠菜单按钮 40×36 */
-.f-nav__menu-btn {
+.fluent-NavigationView__menu-btn {
   width: 40px; height: 36px; flex: none;
   border: none; border-radius: 5px; background: transparent;
   display: flex; align-items: center; justify-content: center;
   margin-bottom: 4px;
   transition: background-color 120ms var(--ease-outcubic);
 }
-.f-nav__menu-btn:hover { background: rgba(0, 0, 0, 0.039); }
+.fluent-NavigationView__menu-btn:hover { background: rgba(0, 0, 0, 0.039); }
 
 
 /* 窄屏：侧栏自动完全隐藏，点击浮标以覆盖层形式滑出 */
-.f-nav[data-narrow="true"] {
+.fluent-NavigationView[data-narrow="true"] {
   position: absolute; left: 0; top: 0; bottom: 0; z-index: 50;
   width: 322px;
   background: #ffffff;                           /* 实底不透明（surface 本身半透明，故用纯色） */
@@ -948,11 +966,11 @@ html[data-narrow-window="true"] .f-breadcrumb { font-size: 13px; }
   transform: translateX(-100%);                 /* 默认完全移出（隐藏） */
   transition: transform 200ms var(--ease-outcubic), width 150ms var(--ease-outquad);
 }
-[data-theme="dark"] .f-nav[data-narrow="true"] { background: #2b2b2b; }
+[data-theme="dark"] .fluent-NavigationView[data-narrow="true"] { background: #2b2b2b; }
 /* 窄屏下侧栏内部的展开/折叠按钮隐藏（避免与标题栏浮标重复） */
-.f-nav[data-narrow="true"] .f-nav__menu-btn { display: none; }
+.fluent-NavigationView[data-narrow="true"] .fluent-NavigationView__menu-btn { display: none; }
 /* 微软商店紧凑模式：悬停条目弹出的标签（对标 PyQt NavigationToolTipFilter + AcrylicFlyout 亚克力） */
-.f-nav__tip {
+.fluent-NavigationView__tip {
   position: fixed; z-index: 1200;
   transform: translateY(-50%);
   color: var(--f-text);
@@ -967,39 +985,39 @@ html[data-narrow-window="true"] .f-breadcrumb { font-size: 13px; }
   pointer-events: none;
   opacity: 1;
   /* 出现/淡出动画 */
-  animation: f-nav-tip-in 150ms var(--ease-outcubic);
+  animation: fluent-nav-tip-in 150ms var(--ease-outcubic);
   transition: opacity 150ms var(--ease-outcubic);
 }
-@keyframes f-nav-tip-in {
+@keyframes fluent-nav-tip-in {
   from { opacity: 0; transform: translateY(-50%) scale(0.96); }
   to   { opacity: 1; transform: translateY(-50%) scale(1); }
 }
-.f-nav__tip--hidden { opacity: 0; }   /* 鼠标离开后淡出，淡出完成由 React 卸载 */
-[data-theme="dark"] .f-nav__tip {
+.fluent-NavigationView__tip--hidden { opacity: 0; }   /* 鼠标离开后淡出，淡出完成由 React 卸载 */
+[data-theme="dark"] .fluent-NavigationView__tip {
   background: rgba(32, 32, 32, 0.55);
   border-color: rgba(255, 255, 255, 0.12);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
-.f-nav[data-narrow="true"][data-open="true"] { transform: translateX(0); }  /* 点击后滑入 */
+.fluent-NavigationView[data-narrow="true"][data-open="true"] { transform: translateX(0); }  /* 点击后滑入 */
 /* 窄屏浮标：直接叠加在标题栏软件图标上，无按钮背景、无半透明 */
-.f-nav__fab {
+.fluent-NavigationView__fab {
   position: absolute; top: -40px; left: 6px; z-index: 60;
   width: 36px; height: 36px; flex: none;
   border: none; background: transparent; color: var(--f-text);
   display: flex; align-items: center; justify-content: center;
-  cursor: pointer;
+  cursor: default;
 }
-.f-nav__fab:hover { background: rgba(0, 0, 0, 0.06); }
+.fluent-NavigationView__fab:hover { background: rgba(0, 0, 0, 0.06); }
 /* 窄屏展开时的点击遮罩：覆盖主区，点击侧栏以外区域即收起 */
-.f-nav__scrim { position: absolute; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.18); }
-[data-theme="dark"] .f-nav__fab:hover { background: rgba(255, 255, 255, 0.1); }
+.fluent-NavigationView__scrim { position: absolute; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.18); }
+[data-theme="dark"] .fluent-NavigationView__fab:hover { background: rgba(255, 255, 255, 0.1); }
 
 /* ============================================================
  * FluentWindow 布局（fluent_window.py）
  * ============================================================ */
-.f-window { height: 100%; display: flex; flex-direction: column; background: #f3f3f3; }
-.f-window__main { flex: 1; display: flex; min-height: 0; position: relative; }
-.f-window__stack {
+.fluent-Window { height: 100%; display: flex; flex-direction: column; background: #f3f3f3; }
+.fluent-Window__main { flex: 1; display: flex; min-height: 0; position: relative; }
+.fluent-Window__stack {
   flex: 1; min-width: 0;
   background: rgba(255, 255, 255, 0.5);    /* StackedWidget 半透明白 */
   border: 1px solid rgba(0, 0, 0, 0.068);
@@ -1010,11 +1028,11 @@ html[data-narrow-window="true"] .f-breadcrumb { font-size: 13px; }
   /* 页面切换淡入（StackedWidget OpacityAniStackedWidget 近似） */
   position: relative;
 }
-.f-window__stack > .f-window__page {
+.fluent-Window__stack > .fluent-Window__page {
   flex: 1; min-height: 0; display: flex; flex-direction: column;
-  /* Navigation entrance animation is triggered by .f-page-enter. */
+  /* Navigation entrance animation is triggered by .fluent-Page-enter. */
 }
-@keyframes f-page-in {
+@keyframes fluent-page-in {
   from { opacity: 0; transform: translateY(56px); }
   to   { opacity: 1; transform: translateY(0); }
 }
@@ -1022,20 +1040,20 @@ html[data-narrow-window="true"] .f-breadcrumb { font-size: 13px; }
 /* ============================================================
  * DatePicker（date_time_picker.py：DatePicker / CalendarPicker）
  * ============================================================ */
-.f-datepicker { position: relative; display: inline-block; }
-.f-datepicker__field {
+.fluent-CalendarDatePicker { position: relative; display: inline-block; }
+.fluent-CalendarDatePicker__field {
   display: flex; align-items: center; gap: 8px;
   min-width: 168px; height: 32px; padding: 0 10px;
   background: var(--f-surface); color: var(--f-text);
   border: 1px solid var(--f-border); border-radius: 5px;
-  font: 13px var(--font-families); cursor: pointer;
+  font: 13px var(--font-families); cursor: default;
   transition: border-color 120ms var(--ease-outcubic);
 }
-.f-datepicker__field:hover { border-color: var(--theme-primary); }
-.f-datepicker__field[data-open="true"] { border-color: var(--theme-primary); }
-.f-datepicker__text { flex: 1; text-align: left; }
-.f-datepicker__placeholder { flex: 1; text-align: left; color: var(--f-text-2); }
-.f-datepicker__popup {
+.fluent-CalendarDatePicker__field:hover { border-color: var(--theme-primary); }
+.fluent-CalendarDatePicker__field[data-open="true"] { border-color: var(--theme-primary); }
+.fluent-CalendarDatePicker__text { flex: 1; text-align: left; }
+.fluent-CalendarDatePicker__placeholder { flex: 1; text-align: left; color: var(--f-text-2); }
+.fluent-CalendarDatePicker__popup {
   position: fixed; z-index: 1300;
   width: 252px; padding: 10px;
   color: var(--f-text);
@@ -1047,65 +1065,65 @@ html[data-narrow-window="true"] .f-breadcrumb { font-size: 13px; }
   border-radius: 8px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
 }
-[data-theme="dark"] .f-datepicker__popup {
+[data-theme="dark"] .fluent-CalendarDatePicker__popup {
   background: rgba(32, 32, 32, 0.6);
   border-color: rgba(255, 255, 255, 0.12);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
 }
-.f-datepicker__header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.f-datepicker__nav {
+.fluent-CalendarDatePicker__header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.fluent-CalendarDatePicker__nav {
   width: 28px; height: 28px; border: none; background: transparent;
-  border-radius: 5px; color: var(--f-text); cursor: pointer;
+  border-radius: 5px; color: var(--f-text); cursor: default;
   font-size: 14px; line-height: 1; display: flex; align-items: center; justify-content: center;
   transition: background-color 120ms var(--ease-outcubic);
 }
-.f-datepicker__nav:hover { background: rgba(0, 0, 0, 0.06); }
-.f-datepicker__title { font: 13px var(--font-families); font-weight: 600; }
-.f-datepicker__week { display: grid; grid-template-columns: repeat(7, 1fr); }
-.f-datepicker__week span { text-align: center; font-size: 11px; color: var(--f-text-2); padding: 4px 0; }
-.f-datepicker__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
-.f-datepicker__day {
+.fluent-CalendarDatePicker__nav:hover { background: rgba(0, 0, 0, 0.06); }
+.fluent-CalendarDatePicker__title { font: 13px var(--font-families); font-weight: 600; }
+.fluent-CalendarDatePicker__week { display: grid; grid-template-columns: repeat(7, 1fr); }
+.fluent-CalendarDatePicker__week span { text-align: center; font-size: 11px; color: var(--f-text-2); padding: 4px 0; }
+.fluent-CalendarDatePicker__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.fluent-CalendarDatePicker__day {
   height: 30px; border: none; background: transparent; border-radius: 5px;
-  color: var(--f-text); font: 13px var(--font-families); cursor: pointer;
+  color: var(--f-text); font: 13px var(--font-families); cursor: default;
   transition: background-color 100ms var(--ease-outcubic);
 }
-.f-datepicker__day:hover { background: rgba(0, 0, 0, 0.06); }
-.f-datepicker__day[data-empty="true"] { visibility: hidden; cursor: default; }
-.f-datepicker__day[data-today="true"] { color: var(--theme-primary); font-weight: 600; }
-.f-datepicker__day[data-selected="true"] { background: var(--theme-primary); color: #fff; }
-[data-theme="dark"] .f-datepicker__nav:hover,
-[data-theme="dark"] .f-datepicker__day:hover { background: rgba(255, 255, 255, 0.08); }
+.fluent-CalendarDatePicker__day:hover { background: rgba(0, 0, 0, 0.06); }
+.fluent-CalendarDatePicker__day[data-empty="true"] { visibility: hidden; cursor: default; }
+.fluent-CalendarDatePicker__day[data-today="true"] { color: var(--theme-primary); font-weight: 600; }
+.fluent-CalendarDatePicker__day[data-selected="true"] { background: var(--theme-primary); color: #fff; }
+[data-theme="dark"] .fluent-CalendarDatePicker__nav:hover,
+[data-theme="dark"] .fluent-CalendarDatePicker__day:hover { background: rgba(255, 255, 255, 0.08); }
 
 /* ============================================================
  * ScrollBar（scroll_bar.py：opacity 150ms 淡入淡出）
  * ============================================================ */
-.f-scrollarea { position: relative; flex: 1; min-height: 0; overflow: hidden; display: flex; }
-.f-scrollarea__view { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
-.f-scrollarea__view::-webkit-scrollbar { width: 0; height: 0; }  /* 隐藏原生，用自绘 */
-.f-scrollbar {
+.fluent-ScrollArea { position: relative; flex: 1; min-height: 0; overflow: hidden; display: flex; }
+.fluent-ScrollArea__view { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.fluent-ScrollArea__view::-webkit-scrollbar { width: 0; height: 0; }  /* 隐藏原生，用自绘 */
+.fluent-ScrollBar {
   position: absolute; right: 0; top: 0; bottom: 0; width: 12px;
   display: flex; justify-content: center;
   opacity: 0;
   transition: opacity 150ms var(--ease-outcubic);   /* fadeIn/fadeOut 150ms */
   pointer-events: none;
 }
-.f-scrollbar[data-show="true"] { opacity: 1; pointer-events: auto; }
-.f-scrollbar__groove {
+.fluent-ScrollBar[data-show="true"] { opacity: 1; pointer-events: auto; }
+.fluent-ScrollBar__groove {
   width: 12px; border-radius: 6px;
   background: rgb(252, 252, 252);   /* lightBackgroundColor rgba(252,252,252,217) */
 }
-.f-scrollbar__handle {
+.fluent-ScrollBar__handle {
   position: absolute; right: 1.5px; width: 3px; border-radius: 1.5px;
   background: rgba(0, 0, 0, 0.45);
   min-height: 24px;
   transition: opacity 150ms var(--ease-outcubic), background-color 120ms var(--ease-outcubic);
 }
-.f-scrollbar__handle:hover { background: rgba(0, 0, 0, 0.6); }
+.fluent-ScrollBar__handle:hover { background: rgba(0, 0, 0, 0.6); }
 
 /* ============================================================
  * TeachingTip（teaching_tip.py）：opacity 167ms 进出
  * ============================================================ */
-.f-teachingtip {
+.fluent-TeachingTip {
   position: fixed; z-index: 1100;
   max-width: 280px;
   background: white;
@@ -1117,19 +1135,19 @@ html[data-narrow-window="true"] .f-breadcrumb { font-size: 13px; }
   opacity: 0;
   transition: opacity 167ms var(--ease-outcubic);   /* opacityAni 167ms */
 }
-.f-teachingtip[data-show="true"] { opacity: 1; }
-.f-teachingtip__close {
+.fluent-TeachingTip[data-show="true"] { opacity: 1; }
+.fluent-TeachingTip__close {
   position: absolute; top: 8px; right: 8px;
   width: 28px; height: 28px; border: none; border-radius: 5px;
   background: transparent; display: flex; align-items: center; justify-content: center;
   transition: background-color 120ms var(--ease-outcubic);
 }
-.f-teachingtip__close:hover { background: rgba(0, 0, 0, 0.035); }
+.fluent-TeachingTip__close:hover { background: rgba(0, 0, 0, 0.035); }
 
 /* ============================================================
  * Flyout（flyout.py）：slide + opacity 187ms OutQuad
  * ============================================================ */
-.f-flyout {
+.fluent-Flyout {
   position: fixed; z-index: 1100;
   background: white;
   border: 1px solid rgba(0, 0, 0, 0.1);
@@ -1140,137 +1158,88 @@ html[data-narrow-window="true"] .f-breadcrumb { font-size: 13px; }
   opacity: 0;
   transition: opacity 187ms var(--ease-outquad), transform 187ms var(--ease-outquad);
 }
-.f-flyout[data-show="true"] { opacity: 1; }
+.fluent-Flyout[data-show="true"] { opacity: 1; }
 /* 四种进入方向（slideAni 187ms OutQuad，位移 8px） */
-.f-flyout--pullup  { transform: translateY(8px); }
-.f-flyout--dropdown { transform: translateY(-8px); }
-.f-flyout--left    { transform: translateX(8px); }
-.f-flyout--right   { transform: translateX(-8px); }
-.f-flyout[data-show="true"].f-flyout--pullup  { transform: translateY(0); }
-.f-flyout[data-show="true"].f-flyout--dropdown { transform: translateY(0); }
-.f-flyout[data-show="true"].f-flyout--left    { transform: translateX(0); }
-.f-flyout[data-show="true"].f-flyout--right   { transform: translateX(0); }
-.f-flyout__title { font: 14px var(--font-families); font-weight: 600; margin-bottom: 4px; }
-.f-flyout__content { font: 14px var(--font-families); color: rgba(0, 0, 0, 0.8); }
+.fluent-Flyout--pullup  { transform: translateY(8px); }
+.fluent-Flyout--dropdown { transform: translateY(-8px); }
+.fluent-Flyout--left    { transform: translateX(8px); }
+.fluent-Flyout--right   { transform: translateX(-8px); }
+.fluent-Flyout[data-show="true"].fluent-Flyout--pullup  { transform: translateY(0); }
+.fluent-Flyout[data-show="true"].fluent-Flyout--dropdown { transform: translateY(0); }
+.fluent-Flyout[data-show="true"].fluent-Flyout--left    { transform: translateX(0); }
+.fluent-Flyout[data-show="true"].fluent-Flyout--right   { transform: translateX(0); }
+.fluent-Flyout__title { font: 14px var(--font-families); font-weight: 600; margin-bottom: 4px; }
+.fluent-Flyout__content { font: 14px var(--font-families); color: rgba(0, 0, 0, 0.8); }
 /* 深色模式下 Flyout 跟随主题变量变黑，文字/标题同步反色 */
-[data-theme="dark"] .f-flyout {
+[data-theme="dark"] .fluent-Flyout {
   background: var(--f-surface);
   border-color: var(--f-border);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
 }
-[data-theme="dark"] .f-flyout__title { color: var(--f-text); }
-[data-theme="dark"] .f-flyout__content { color: var(--f-text-2); }
+[data-theme="dark"] .fluent-Flyout__title { color: var(--f-text); }
+[data-theme="dark"] .fluent-Flyout__content { color: var(--f-text-2); }
 
 /* ============================================================
  * Gallery 页面排版（examples/gallery GalleryInterface 风格）
  * ============================================================ */
-.g-page { flex: 1; min-height: 0; padding: 36px 0 36px 36px; display: flex; flex-direction: column; }
-.g-page__title { font: 28px var(--font-families); font-weight: 600; }       /* TitleLabel */
-.g-page__caption { font: 12px var(--font-families); color: rgba(0,0,0,0.6); margin-top: 4px; } /* CaptionLabel */
-.g-page__body { flex: 1; min-height: 0; margin-top: 24px; padding-right: 36px; }
-.g-section-title { font: 20px var(--font-families); font-weight: 600; margin: 28px 0 12px; }   /* SubtitleLabel */
-.g-section-title:first-child { margin-top: 0; }
+
+       /* TitleLabel */
+ /* CaptionLabel */
+
+   /* SubtitleLabel */
+
 /* ExampleCard：白卡容器 */
-.g-example {
-  background: rgba(255, 255, 255, 0.667);
-  border: 1px solid rgba(0, 0, 0, 0.095);
-  border-radius: 10px;
-  padding: 24px;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
-}
+
 /* 常用布局工具（对应 QHBoxLayout / QVBoxLayout / QGridLayout） */
-.hbox { display: flex; flex-direction: row; align-items: center; }
-.vbox { display: flex; flex-direction: column; }
-.grid { display: grid; }
+
+
+
 
 /* ============================================================
  * Icons 图标库界面（icon_interface.py）
  * ============================================================ */
-.iconview { flex: 1; min-height: 0; display: flex; gap: 12px; }
-.iconview__main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-right: 8px; }
-.iconview__search { position: relative; width: 304px; margin-bottom: 12px; flex: none; }
-.iconview__search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
-.iconview__input { width: 100%; padding-left: 32px; }
-.iconview__grid {
-  display: flex; flex-wrap: wrap; align-content: flex-start;
-  gap: 8px; padding: 3px 8px 8px 8px;
-}
-.iconcard {
-  width: 96px; height: 96px; flex: none;
-  display: flex; flex-direction: column; align-items: center;
-  border: 1px solid transparent; border-radius: 5px;
-  background: transparent; cursor: default;
-  padding: 0; padding-top: 20px;
-  transition: background-color 120ms var(--ease-outcubic), box-shadow 120ms var(--ease-outcubic);
-}
-.iconcard:hover { background: rgba(0, 0, 0, 0.039); }
-.iconcard[data-selected="true"] { box-shadow: inset 0 0 0 1px var(--theme-primary); background: rgba(0, 0, 0, 0.06); }
-.iconcard__icon { width: 28px; height: 28px; }
-.iconcard__name {
-  margin-top: 12px; max-width: 84px;
-  font: 12px var(--font-families); color: rgba(0, 0, 0, 0.6);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.iconinfo {
-  width: 216px; flex: none;
-  border-left: 1px solid rgba(0, 0, 0, 0.06);
-  padding: 20px 16px; display: flex; flex-direction: column;
-}
-.iconinfo__name { font: 20px var(--font-families); font-weight: 600; color: var(--f-text); }
-.iconinfo__big { width: 48px; height: 48px; margin: 16px 0; }
-.iconinfo__title { font: 12px var(--font-families); color: rgba(0, 0, 0, 0.6); margin-top: 16px; }
-.iconinfo__val { font: 14px var(--font-families); color: var(--f-text); margin-top: 5px; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ============================================================
  * Settings 设置界面（setting_interface.py）
  * ============================================================ */
-.setgroup { margin-bottom: 28px; }
-.setgroup__title { font: 20px var(--font-families); font-weight: 600; color: var(--f-text); margin-bottom: 12px; }
-.setgroup__body {
-  border-radius: 8px; overflow: hidden;
-  background: rgba(255, 255, 255, 0.667);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-}
-.setcard {
-  display: flex; align-items: center; gap: 16px;
-  min-height: 52px; padding: 0 16px;
-  background: transparent;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  width: 100%; text-align: left;
-}
-.setcard:last-child { border-bottom: none; }
-.setcard--btn { cursor: default; transition: background-color 120ms var(--ease-outcubic); }
-.setcard--btn:hover { background: rgba(0, 0, 0, 0.025); }
-.setcard__icon { width: 22px; height: 22px; flex: none; }
-.setcard__text { flex: 1; min-width: 0; }
-.setcard__title { font: 14px var(--font-families); color: var(--f-text); }
-.setcard__content { font: 12px var(--font-families); color: rgba(0, 0, 0, 0.6); margin-top: 2px; }
-.setcard__control { flex: none; display: flex; align-items: center; }
-.setcard__options {
-  display: inline-flex; background: rgba(0, 0, 0, 0.024);
-  border: 1px solid rgba(0, 0, 0, 0.06); border-radius: 6px; padding: 2px;
-}
-.setcard__option {
-  border: none; background: transparent; border-radius: 4px;
-  padding: 4px 12px; font: 14px var(--font-families); color: rgba(0, 0, 0, 0.78);
-  transition: background-color 120ms var(--ease-outcubic), color 120ms var(--ease-outcubic);
-}
-.setcard__option:hover { background: rgba(0, 0, 0, 0.04); }
-.setcard__option[data-selected="true"] { background: white; color: var(--f-text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); }
-.setcard__colors { display: flex; align-items: center; gap: 8px; }
-.setcard__color {
-  width: 24px; height: 24px; border-radius: 12px; border: 2px solid transparent;
-  cursor: default; padding: 0; position: relative;
-  transition: box-shadow 120ms var(--ease-outcubic);
-}
-.setcard__color[data-selected="true"] { box-shadow: 0 0 0 2px var(--theme-primary); }
-.setcard__color--custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; border: none; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* 设置按钮点击后迅速旋转 1 圈 */
-.setcard__icon.is-spin,
-.setcard__option.is-spin,
-.setcard__color.is-spin { animation: f-spin 360ms var(--ease-outcubic); }
-@keyframes f-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 
 /* ============================================================
  * 暗色主题（对齐 Fluent dark qss）
@@ -1286,184 +1255,169 @@ html[data-narrow-window="true"] .f-breadcrumb { font-size: 13px; }
   --f-press: rgba(255, 255, 255, 0.04);
 }
 [data-theme="dark"] body { background: #202020; color: var(--f-text); }
-[data-theme="dark"] .f-window { background: #202020; }
-[data-theme="dark"] .f-window__stack {
+[data-theme="dark"] .fluent-Window { background: #202020; }
+[data-theme="dark"] .fluent-Window__stack {
   background: rgba(255, 255, 255, 0.05);
   border-color: rgba(255, 255, 255, 0.08);
 }
-[data-theme="dark"] .f-titlebar__title { color: var(--f-text); }
-[data-theme="dark"] .f-titlebar__btn { color: var(--f-text); }
-[data-theme="dark"] .f-titlebar__btn:hover { background: rgba(255, 255, 255, 0.1); }
-[data-theme="dark"] .f-titlebar__btn:active { background: rgba(255, 255, 255, 0.2); }
+[data-theme="dark"] .fluent-TitleBar__title { color: var(--f-text); }
+[data-theme="dark"] .fluent-TitleBar__btn { color: var(--f-text); }
+[data-theme="dark"] .fluent-TitleBar__btn:hover { background: rgba(255, 255, 255, 0.1); }
+[data-theme="dark"] .fluent-TitleBar__btn:active { background: rgba(255, 255, 255, 0.2); }
 
-[data-theme="dark"] .f-nav__item { color: var(--f-text); }
-[data-theme="dark"] .f-nav__item:hover { background: rgba(255, 255, 255, 0.08); }
-[data-theme="dark"] .f-nav__item[data-selected="true"] { background: rgba(255, 255, 255, 0.06); }
-[data-theme="dark"] .f-nav__separator { background: rgba(255, 255, 255, 0.1); }
-[data-theme="dark"] .f-nav__menu-btn { color: var(--f-text); }
-[data-theme="dark"] .f-nav__menu-btn:hover { background: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] .fluent-NavigationView__item { color: var(--f-text); }
+[data-theme="dark"] .fluent-NavigationView__item:hover { background: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] .fluent-NavigationView__item[data-selected="true"] { background: rgba(255, 255, 255, 0.06); }
+[data-theme="dark"] .fluent-NavigationView__separator { background: rgba(255, 255, 255, 0.1); }
+[data-theme="dark"] .fluent-NavigationView__menu-btn { color: var(--f-text); }
+[data-theme="dark"] .fluent-NavigationView__menu-btn:hover { background: rgba(255, 255, 255, 0.08); }
 
-[data-theme="dark"] .g-page__title,
-[data-theme="dark"] .g-page__caption,
-[data-theme="dark"] .g-section-title { color: var(--f-text); }
-[data-theme="dark"] .g-page__caption,
-[data-theme="dark"] .g-section-title { color: var(--f-text-3); }
 
-[data-theme="dark"] .g-example,
-[data-theme="dark"] .f-card,
-[data-theme="dark"] .setgroup__body {
+
+
+
+[data-theme="dark"] .fluent-Card{
   background: var(--f-surface); border-color: var(--f-border);
 }
-[data-theme="dark"] .f-card--clickable:hover { background: rgba(255, 255, 255, 0.04); }
+[data-theme="dark"] .fluent-Card--clickable:hover { background: rgba(255, 255, 255, 0.04); }
 
-[data-theme="dark"] .f-btn { color: var(--f-text); background: var(--f-surface); border-color: rgba(255, 255, 255, 0.1); border-bottom-color: rgba(255, 255, 255, 0.18); }
-[data-theme="dark"] .f-btn:hover { background: rgba(255, 255, 255, 0.08); }
-[data-theme="dark"] .f-btn:active { color: var(--f-text-2); background: rgba(255, 255, 255, 0.04); }
-[data-theme="dark"] .f-btn:disabled { color: var(--f-text-3); background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.06); }
-[data-theme="dark"] .f-btn--transparent { background: transparent; border-color: transparent; }
-[data-theme="dark"] .f-btn--transparent:hover { background: rgba(255, 255, 255, 0.06); }
-[data-theme="dark"] .f-btn--hyperlink { color: var(--theme-primary); }
+[data-theme="dark"] .fluent-Button { color: var(--f-text); background: var(--f-surface); border-color: rgba(255, 255, 255, 0.1); border-bottom-color: rgba(255, 255, 255, 0.18); }
+[data-theme="dark"] .fluent-Button:hover { background: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] .fluent-Button:active { color: var(--f-text-2); background: rgba(255, 255, 255, 0.04); }
+[data-theme="dark"] .fluent-Button:disabled { color: var(--f-text-3); background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.06); }
+[data-theme="dark"] .fluent-TransparentButton { background: transparent; border-color: transparent; }
+[data-theme="dark"] .fluent-TransparentButton:hover { background: rgba(255, 255, 255, 0.06); }
+[data-theme="dark"] .fluent-HyperlinkButton { color: var(--theme-primary); }
 
-[data-theme="dark"] .f-lineedit,
-[data-theme="dark"] .f-textedit,
-[data-theme="dark"] .f-combo {
+[data-theme="dark"] .fluent-TextBox,
+[data-theme="dark"] .fluent-TextArea,
+[data-theme="dark"] .fluent-ComboBox {
   color: var(--f-text); background: var(--f-surface);
   border-color: rgba(255, 255, 255, 0.1); border-bottom-color: rgba(255, 255, 255, 0.2);
 }
-[data-theme="dark"] .f-lineedit::placeholder,
-[data-theme="dark"] .f-combo[data-disabled="true"] { color: var(--f-text-3); }
-[data-theme="dark"] .f-lineedit:hover,
-[data-theme="dark"] .f-textedit:hover,
-[data-theme="dark"] .f-combo:hover { background: rgba(255, 255, 255, 0.08); }
-[data-theme="dark"] .f-lineedit:focus,
-[data-theme="dark"] .f-textedit:focus { background: var(--f-surface-2); border-bottom-color: var(--theme-primary); }
+[data-theme="dark"] .fluent-TextBox::placeholder,
+[data-theme="dark"] .fluent-ComboBox[data-disabled="true"] { color: var(--f-text-3); }
+[data-theme="dark"] .fluent-TextBox:hover,
+[data-theme="dark"] .fluent-TextArea:hover,
+[data-theme="dark"] .fluent-ComboBox:hover { background: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] .fluent-TextBox:focus,
+[data-theme="dark"] .fluent-TextArea:focus { background: var(--f-surface-2); border-bottom-color: var(--theme-primary); }
 /* TextEdit 滚动条（暗色：原为白色，改为浅灰胶囊） */
-[data-theme="dark"] .f-textedit { scrollbar-color: rgba(255, 255, 255, 0.28) transparent; }
-[data-theme="dark"] .f-textedit::-webkit-scrollbar-thumb {
+[data-theme="dark"] .fluent-TextArea { scrollbar-color: rgba(255, 255, 255, 0.28) transparent; }
+[data-theme="dark"] .fluent-TextArea::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.28);
   border: 3px solid transparent; background-clip: padding-box;
 }
-[data-theme="dark"] .f-textedit { color: var(--f-text); }
+[data-theme="dark"] .fluent-TextArea { color: var(--f-text); }
 
-[data-theme="dark"] .f-menu { background: var(--f-surface); border-color: var(--f-border); }
-[data-theme="dark"] .f-menu__item { color: var(--f-text); }
-[data-theme="dark"] .f-menu__item:hover { background: rgba(255, 255, 255, 0.08); }
-[data-theme="dark"] .f-menu__item:active { background: rgba(255, 255, 255, 0.04); }
+[data-theme="dark"] .fluent-MenuFlyout { background: var(--f-surface); border-color: var(--f-border); }
+[data-theme="dark"] .fluent-MenuFlyout__item { color: var(--f-text); }
+[data-theme="dark"] .fluent-MenuFlyout__item:hover { background: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] .fluent-MenuFlyout__item:active { background: rgba(255, 255, 255, 0.04); }
 
-[data-theme="dark"] .f-infobar { background: var(--f-surface); border-color: var(--f-border); }
-[data-theme="dark"] .f-infobar__title,
-[data-theme="dark"] .f-infobar__content { color: var(--f-text); }
-[data-theme="dark"] .f-infobar__close { color: var(--f-text); }
-[data-theme="dark"] .f-infobar__close:hover { background: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] .fluent-InfoBar { background: var(--f-surface); border-color: var(--f-border); }
+[data-theme="dark"] .fluent-InfoBar__title,
+[data-theme="dark"] .fluent-InfoBar__content { color: var(--f-text); }
+[data-theme="dark"] .fluent-InfoBar__close { color: var(--f-text); }
+[data-theme="dark"] .fluent-InfoBar__close:hover { background: rgba(255, 255, 255, 0.08); }
 
-[data-theme="dark"] .f-tooltip { background: var(--f-surface); border-color: var(--f-border); color: var(--f-text); }
-[data-theme="dark"] .f-pivot__item { color: var(--f-text-2); }
-[data-theme="dark"] .f-pivot__item[data-selected="true"] { color: var(--f-text); }
-[data-theme="dark"] .f-segmented { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); }
-[data-theme="dark"] .f-segmented__item { color: var(--f-text); }
-[data-theme="dark"] .f-segmented__item[data-selected="false"]:hover { background: rgba(255, 255, 255, 0.1); }
-[data-theme="dark"] .f-segmented__pill { background: rgba(255, 255, 255, 0.18); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+[data-theme="dark"] .fluent-ToolTip { background: var(--f-surface); border-color: var(--f-border); color: var(--f-text); }
+[data-theme="dark"] .fluent-Pivot__item { color: var(--f-text-2); }
+[data-theme="dark"] .fluent-Pivot__item[data-selected="true"] { color: var(--f-text); }
+[data-theme="dark"] .fluent-SegmentedControl { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); }
+[data-theme="dark"] .fluent-SegmentedControl__item { color: var(--f-text); }
+[data-theme="dark"] .fluent-SegmentedControl__item[data-selected="false"]:hover { background: rgba(255, 255, 255, 0.1); }
+[data-theme="dark"] .fluent-SegmentedControl__pill { background: rgba(255, 255, 255, 0.18); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
 
-[data-theme="dark"] .f-dialog { background: var(--f-surface); border-color: var(--f-border); }
-[data-theme="dark"] .f-dialog__title { color: var(--f-text); }
-[data-theme="dark"] .f-dialog__content { color: var(--f-text-2); }
-[data-theme="dark"] .f-dialog__buttons { background: var(--f-surface-2); border-color: var(--f-border); }
+[data-theme="dark"] .fluent-Dialog { background: var(--f-surface); border-color: var(--f-border); }
+[data-theme="dark"] .fluent-Dialog__title { color: var(--f-text); }
+[data-theme="dark"] .fluent-Dialog__content { color: var(--f-text-2); }
+[data-theme="dark"] .fluent-Dialog__buttons { background: var(--f-surface-2); border-color: var(--f-border); }
 
-[data-theme="dark"] .iconcard:hover { background: rgba(255, 255, 255, 0.08); }
-[data-theme="dark"] .iconcard[data-selected="true"] { background: rgba(255, 255, 255, 0.1); }
-[data-theme="dark"] .iconcard__name { color: var(--f-text-3); }
-[data-theme="dark"] .iconinfo { border-color: var(--f-border); }
-[data-theme="dark"] .iconinfo__name,
-[data-theme="dark"] .iconinfo__val { color: var(--f-text); }
-[data-theme="dark"] .iconinfo__title { color: var(--f-text-3); }
 
-[data-theme="dark"] .setgroup__title,
-[data-theme="dark"] .setcard__title { color: var(--f-text); }
-[data-theme="dark"] .setcard__content { color: var(--f-text-3); }
-[data-theme="dark"] .setcard--btn:hover { background: rgba(255, 255, 255, 0.04); }
-[data-theme="dark"] .setcard__option { color: var(--f-text-2); }
-[data-theme="dark"] .setcard__option:hover { background: rgba(255, 255, 255, 0.08); }
-[data-theme="dark"] .setcard__option[data-selected="true"] { background: #3a3a3a; color: var(--f-text); }
-[data-theme="dark"] .setcard__options { background: rgba(255, 255, 255, 0.06); border-color: var(--f-border); }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* 暗色下禁用态文字（原为 rgba(0,0,0,*) 黑底黑字不可读） */
-[data-theme="dark"] .f-checkbox[data-disabled="true"],
-[data-theme="dark"] .f-radio[data-disabled="true"],
-[data-theme="dark"] .f-switch[data-disabled="true"] .f-switch__label,
-[data-theme="dark"] .f-lineedit:disabled,
-[data-theme="dark"] .f-textedit:disabled { color: var(--f-text-3); }
-[data-theme="dark"] .f-pivot__item[data-selected="false"]:active { color: var(--f-text-3); }
-[data-theme="dark"] .f-pivot__item[data-selected="true"]:active { color: var(--f-text-2); }
+[data-theme="dark"] .fluent-CheckBox[data-disabled="true"],
+[data-theme="dark"] .fluent-RadioButton[data-disabled="true"],
+[data-theme="dark"] .fluent-ToggleSwitch[data-disabled="true"] .fluent-ToggleSwitch__label,
+[data-theme="dark"] .fluent-TextBox:disabled,
+[data-theme="dark"] .fluent-TextArea:disabled { color: var(--f-text-3); }
+[data-theme="dark"] .fluent-Pivot__item[data-selected="false"]:active { color: var(--f-text-3); }
+[data-theme="dark"] .fluent-Pivot__item[data-selected="true"]:active { color: var(--f-text-2); }
 
 /* 暗色：CheckBox / Switch / SpinBox 按钮可见性修正（原 rgba(0,0,0,*) 黑底黑字不可见） */
-[data-theme="dark"] .f-checkbox__box { border-color: rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.067); }
-[data-theme="dark"] .f-checkbox:hover .f-checkbox__box { border-color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.09); }
-[data-theme="dark"] .f-checkbox:active .f-checkbox__box { border-color: rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.13); }
-[data-theme="dark"] .f-checkbox[data-disabled="true"] .f-checkbox__box { border-color: rgba(255, 255, 255, 0.22); background: transparent; }
-[data-theme="dark"] .f-checkbox[data-disabled="true"][data-checked="true"] .f-checkbox__box { background: rgba(255, 255, 255, 0.2); }
+[data-theme="dark"] .fluent-CheckBox__box { border-color: rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.067); }
+[data-theme="dark"] .fluent-CheckBox:hover .fluent-CheckBox__box { border-color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.09); }
+[data-theme="dark"] .fluent-CheckBox:active .fluent-CheckBox__box { border-color: rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.13); }
+[data-theme="dark"] .fluent-CheckBox[data-disabled="true"] .fluent-CheckBox__box { border-color: rgba(255, 255, 255, 0.22); background: transparent; }
+[data-theme="dark"] .fluent-CheckBox[data-disabled="true"][data-checked="true"] .fluent-CheckBox__box { background: rgba(255, 255, 255, 0.2); }
 
-[data-theme="dark"] .f-switch__indicator { border-color: rgba(255, 255, 255, 0.5); }
-[data-theme="dark"] .f-switch:hover .f-switch__indicator { background: rgba(255, 255, 255, 0.09); }
-[data-theme="dark"] .f-switch:active .f-switch__indicator { background: rgba(255, 255, 255, 0.13); }
-[data-theme="dark"] .f-switch__slider { background: rgba(255, 255, 255, 0.7); }
-[data-theme="dark"] .f-switch[data-disabled="true"] .f-switch__indicator { border-color: rgba(255, 255, 255, 0.22); }
-[data-theme="dark"] .f-switch[data-disabled="true"] .f-switch__slider { background: rgba(255, 255, 255, 0.36); }
-[data-theme="dark"] .f-switch[data-disabled="true"][data-checked="true"] .f-switch__indicator { background: rgba(255, 255, 255, 0.2); }
-[data-theme="dark"] .f-switch[data-disabled="true"][data-checked="true"] .f-switch__slider { background: white; }
+[data-theme="dark"] .fluent-ToggleSwitch__indicator { border-color: rgba(255, 255, 255, 0.5); }
+[data-theme="dark"] .fluent-ToggleSwitch:hover .fluent-ToggleSwitch__indicator { background: rgba(255, 255, 255, 0.09); }
+[data-theme="dark"] .fluent-ToggleSwitch:active .fluent-ToggleSwitch__indicator { background: rgba(255, 255, 255, 0.13); }
+[data-theme="dark"] .fluent-ToggleSwitch__slider { background: rgba(255, 255, 255, 0.7); }
+[data-theme="dark"] .fluent-ToggleSwitch[data-disabled="true"] .fluent-ToggleSwitch__indicator { border-color: rgba(255, 255, 255, 0.22); }
+[data-theme="dark"] .fluent-ToggleSwitch[data-disabled="true"] .fluent-ToggleSwitch__slider { background: rgba(255, 255, 255, 0.36); }
+[data-theme="dark"] .fluent-ToggleSwitch[data-disabled="true"][data-checked="true"] .fluent-ToggleSwitch__indicator { background: rgba(255, 255, 255, 0.2); }
+[data-theme="dark"] .fluent-ToggleSwitch[data-disabled="true"][data-checked="true"] .fluent-ToggleSwitch__slider { background: white; }
 
-[data-theme="dark"] .f-spinbox__btn { color: rgba(255, 255, 255, 0.7); }
-[data-theme="dark"] .f-spinbox__btn:hover { background: rgba(255, 255, 255, 0.1); }
-[data-theme="dark"] .f-spinbox__btn:active { background: rgba(255, 255, 255, 0.14); }
+[data-theme="dark"] .fluent-SpinBox__btn { color: rgba(255, 255, 255, 0.7); }
+[data-theme="dark"] .fluent-SpinBox__btn:hover { background: rgba(255, 255, 255, 0.1); }
+[data-theme="dark"] .fluent-SpinBox__btn:active { background: rgba(255, 255, 255, 0.14); }
 
 /* ============================================================
  * 示例卡片（对标 PyQt gallery ExampleCard：标题 + 演示 + 代码）
  * ============================================================ */
-.g-section { display: flex; flex-direction: column; gap: 16px; margin-bottom: 28px; }
-.f-example { border: 1px solid var(--f-border); border-radius: 8px; overflow: hidden; background: var(--f-surface); }
-.f-example__title { padding: 14px 16px 0; font: 14px var(--font-families); font-weight: 600; color: var(--f-text); }
-.f-example__frame {
-  padding: 18px 16px; min-height: 56px;
-  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
-}
-.f-example__code { border-top: 1px solid var(--f-border); background: rgba(0, 0, 0, 0.03); }
-.f-example__code summary {
-  padding: 10px 16px; cursor: pointer; user-select: none; list-style: none;
-  font: 12px var(--font-families); color: var(--f-text-2);
-}
-.f-example__code summary::-webkit-details-marker { display: none; }
-.f-example__code summary::before { content: "›"; display: inline-block; margin-right: 6px; transition: transform 150ms var(--ease-outcubic); }
-.f-example__code[open] summary::before { transform: rotate(90deg); }
-.f-example__code pre { margin: 0; padding: 0 16px 16px; overflow: auto; }
-.f-example__code code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px; line-height: 1.6; color: var(--f-text); white-space: pre; display: block;
-}
+
+
+
+
+
+
+
+
+
+
+
 
 /* ============================================================
  * SplitButton（主按钮 + 下拉箭头）
  * ============================================================ */
-.f-split { display: inline-flex; position: relative; }
-.f-btn--split-main { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.f-btn--split-caret { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; }
-.f-menu--split { position: absolute; top: calc(100% + 4px); left: 0; min-width: 100%; z-index: 60; }
+.fluent-SplitButton { display: inline-flex; position: relative; }
+.fluent-SplitButton-main { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.fluent-SplitButton-caret { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; }
+.fluent-MenuFlyout--split { position: absolute; top: calc(100% + 4px); left: 0; min-width: 100%; z-index: 60; }
 
 /* ============================================================
  * PasswordLineEdit
  * ============================================================ */
-.f-lineedit-wrap--password { position: relative; }
-.f-lineedit-wrap--password .f-lineedit { padding-right: 32px; }
-.f-lineedit__toggle {
+.fluent-TextBox-wrap--password { position: relative; }
+.fluent-TextBox-wrap--password .fluent-TextBox { padding-right: 32px; }
+.fluent-TextBox__toggle {
   position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
   border: none; background: transparent; color: var(--f-text-2);
-  padding: 4px; display: flex; cursor: pointer; border-radius: 4px;
+  padding: 4px; display: flex; cursor: default; border-radius: 4px;
 }
-.f-lineedit__toggle:hover { background: rgba(0, 0, 0, 0.06); }
+.fluent-TextBox__toggle:hover { background: rgba(0, 0, 0, 0.06); }
 
 /* ============================================================
  * EditableComboBox：触发器内输入框
  * ============================================================ */
-.f-combo[data-editable="true"] { display: flex; align-items: center; gap: 4px; }
-.f-combo__input {
+.fluent-ComboBox[data-editable="true"] { display: flex; align-items: center; gap: 4px; }
+.fluent-ComboBox__input {
   flex: 1; width: 100%; border: none; background: transparent; outline: none;
   font: 14px var(--font-families); color: var(--f-text); padding: 0;
 }
@@ -1471,117 +1425,239 @@ html[data-narrow-window="true"] .f-breadcrumb { font-size: 13px; }
 /* ============================================================
  * CheckBox 三态（短横）
  * ============================================================ */
-.f-checkbox__dash { width: 10px; height: 2px; background: white; border-radius: 1px; }
-.f-checkbox[data-partial="true"] .f-checkbox__box { border-color: var(--theme-primary); background: var(--theme-primary); }
+.fluent-CheckBox__dash { width: 10px; height: 2px; background: white; border-radius: 1px; }
+.fluent-CheckBox[data-partial="true"] .fluent-CheckBox__box { border-color: var(--theme-primary); background: var(--theme-primary); }
 
 /* ============================================================
  * BreadcrumbBar / TabView
  * ============================================================ */
-.f-breadcrumb { display: inline-flex; align-items: center; flex-wrap: wrap; font: 14px var(--font-families); }
-.f-breadcrumb__item { color: var(--theme-primary); cursor: pointer; padding: 2px 4px; border-radius: 4px; }
-.f-breadcrumb__item[data-last="true"] { color: var(--f-text); cursor: default; }
-.f-breadcrumb__item:not([data-last="true"]):hover { background: rgba(0, 0, 0, 0.05); }
-.f-breadcrumb__sep { color: var(--f-text-3); margin: 0 2px; }
+.fluent-Breadcrumb { display: inline-flex; align-items: center; flex-wrap: wrap; font: 14px var(--font-families); }
+.fluent-Breadcrumb__item { color: var(--theme-primary); cursor: default; padding: 2px 4px; border-radius: 4px; }
+.fluent-Breadcrumb__item[data-last="true"] { color: var(--f-text); cursor: default; }
+.fluent-Breadcrumb__item:not([data-last="true"]):hover { background: rgba(0, 0, 0, 0.05); }
+.fluent-Breadcrumb__sep { color: var(--f-text-3); margin: 0 2px; }
 
-.f-tabview { border: 1px solid var(--f-border); border-radius: 8px; overflow: hidden; background: var(--f-surface-2); }
-.f-tabview__tabs { display: flex; gap: 4px; padding: 8px 8px 0; border-bottom: 1px solid var(--f-border); }
-.f-tabview__tab {
+.fluent-TabView { border: 1px solid var(--f-border); border-radius: 8px; overflow: hidden; background: var(--f-surface-2); }
+.fluent-TabView__tabs { display: flex; gap: 4px; padding: 8px 8px 0; border-bottom: 1px solid var(--f-border); }
+.fluent-TabView__tab {
   border: none; background: transparent; padding: 8px 14px; margin-bottom: -1px;
-  font: 14px var(--font-families); color: var(--f-text-2); cursor: pointer;
+  font: 14px var(--font-families); color: var(--f-text-2); cursor: default;
   border-bottom: 2px solid transparent;
 }
-.f-tabview__tab[data-active="true"] { color: var(--theme-primary); border-bottom-color: var(--theme-primary); }
-.f-tabview__body { padding: 16px; }
+.fluent-TabView__tab[data-active="true"] { color: var(--theme-primary); border-bottom-color: var(--theme-primary); }
+.fluent-TabView__body { padding: 16px; }
 
 /* ============================================================
  * ListView / TreeView
  * ============================================================ */
-.f-listview { border: 1px solid var(--f-border); border-radius: 8px; overflow: hidden; background: var(--f-surface); min-width: 240px; }
-.f-listview__item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid var(--f-border); }
-.f-listview__item:last-child { border-bottom: none; }
-.f-listview__item:hover { background: rgba(0, 0, 0, 0.03); }
-.f-listview__icon { width: 24px; height: 24px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--theme-primary); }
-.f-listview__text { display: flex; flex-direction: column; }
-.f-listview__title { font: 14px var(--font-families); color: var(--f-text); }
-.f-listview__sub { font: 12px var(--font-families); color: var(--f-text-3); }
+.fluent-ListView { border: 1px solid var(--f-border); border-radius: 8px; overflow: hidden; background: var(--f-surface); min-width: 240px; }
+.fluent-ListView__item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: default; border-bottom: 1px solid var(--f-border); }
+.fluent-ListView__item:last-child { border-bottom: none; }
+.fluent-ListView__item:hover { background: rgba(0, 0, 0, 0.03); }
+.fluent-ListView__item[data-selected="true"], .fluent-ListView__item[data-selected="true"]:hover { background: color-mix(in srgb, var(--theme-primary) 10%, transparent); }
+.fluent-ListView__icon { width: 24px; height: 24px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--theme-primary); }
+.fluent-ListView__text { display: flex; flex-direction: column; }
+.fluent-ListView__title { font: 14px var(--font-families); color: var(--f-text); }
+.fluent-ListView__sub { font: 12px var(--font-families); color: var(--f-text-3); }
 
-.f-tree { border: 1px solid var(--f-border); border-radius: 8px; overflow: hidden; background: var(--f-surface); min-width: 240px; padding: 6px 0; }
-.f-tree__item { display: flex; align-items: center; gap: 6px; padding: 6px 12px; cursor: pointer; font: 14px var(--font-families); color: var(--f-text); }
-.f-tree__item:hover { background: rgba(0, 0, 0, 0.03); }
-.f-tree__caret { width: 14px; flex: none; color: var(--f-text-3); font-size: 12px; }
-.f-tree__title { flex: 1; }
+.fluent-TreeView { border: 1px solid var(--f-border); border-radius: 8px; overflow: hidden; background: var(--f-surface); min-width: 240px; padding: 6px 0; }
+.fluent-TreeView__item { display: flex; align-items: center; gap: 6px; padding: 6px 12px; cursor: default; font: 14px var(--font-families); color: var(--f-text); }
+.fluent-TreeView__item:hover { background: rgba(0, 0, 0, 0.03); }
+.fluent-TreeView__item[data-selected="true"], .fluent-TreeView__item[data-selected="true"]:hover { background: color-mix(in srgb, var(--theme-primary) 10%, transparent); }
+.fluent-TreeView__caret { width: 14px; flex: none; color: var(--f-text-3); font-size: 12px; }
+.fluent-TreeView__title { flex: 1; }
 
 /* ============================================================
  * TableView
  * ============================================================ */
-.f-tableview { border: 1px solid var(--f-border); border-radius: 8px; overflow: hidden; background: var(--f-surface); }
-.f-tableview table { width: 100%; border-collapse: collapse; font: 14px var(--font-families); }
-.f-tableview th { text-align: left; padding: 10px 14px; background: var(--f-surface-2); color: var(--f-text-2); font-weight: 600; border-bottom: 1px solid var(--f-border); }
-.f-tableview td { padding: 9px 14px; border-bottom: 1px solid var(--f-border); color: var(--f-text); }
-.f-tableview tr:last-child td { border-bottom: none; }
-.f-tableview tbody tr:hover { background: rgba(0, 0, 0, 0.03); }
+.fluent-TableView { border: 1px solid var(--f-border); border-radius: 8px; overflow: hidden; background: var(--f-surface); }
+.fluent-TableView table { width: 100%; border-collapse: collapse; font: 14px var(--font-families); }
+.fluent-TableView th { text-align: left; padding: 10px 14px; background: var(--f-surface-2); color: var(--f-text-2); font-weight: 600; border-bottom: 1px solid var(--f-border); }
+.fluent-TableView td { padding: 9px 14px; border-bottom: 1px solid var(--f-border); color: var(--f-text); }
+.fluent-TableView tr:last-child td { border-bottom: none; }
+.fluent-TableView tbody tr:hover { background: rgba(0, 0, 0, 0.03); }
 
 /* ============================================================
  * FlipView / ImageLabel
  * ============================================================ */
-.f-flipview { position: relative; border-radius: 8px; overflow: hidden; background: var(--f-surface-2); border: 1px solid var(--f-border); }
-.f-flipview__stage { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-.f-flipview__nav {
+.fluent-FlipView { position: relative; border-radius: 8px; overflow: hidden; background: var(--f-surface-2); border: 1px solid var(--f-border); }
+.fluent-FlipView__stage { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.fluent-FlipView__nav {
   position: absolute; top: 50%; transform: translateY(-50%);
   width: 32px; height: 32px; border: none; border-radius: 50%;
-  background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 18px; cursor: pointer;
+  background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 18px; cursor: default;
   display: flex; align-items: center; justify-content: center;
 }
-.f-flipview__nav--prev { left: 8px; } .f-flipview__nav--next { right: 8px; }
-.f-flipview__dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
-.f-flipview__dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(0, 0, 0, 0.3); cursor: pointer; }
-.f-flipview__dot[data-active="true"] { background: var(--theme-primary); }
+.fluent-FlipView__nav--prev { left: 8px; } .fluent-FlipView__nav--next { right: 8px; }
+.fluent-FlipView__dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+.fluent-FlipView__dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(0, 0, 0, 0.3); cursor: default; }
+.fluent-FlipView__dot[data-active="true"] { background: var(--theme-primary); }
 
-.f-imagelabel { width: 100%; border-radius: 8px; overflow: hidden; background: var(--f-surface-2); display: flex; align-items: center; justify-content: center; }
-.f-imagelabel img { width: 100%; height: 100%; object-fit: cover; }
-.f-imagelabel__ph { color: var(--f-text-3); font: 14px var(--font-families); }
+.fluent-ImageLabel { width: 100%; border-radius: 8px; overflow: hidden; background: var(--f-surface-2); display: flex; align-items: center; justify-content: center; }
+.fluent-ImageLabel img { width: 100%; height: 100%; object-fit: cover; }
+.fluent-ImageLabel__ph { color: var(--f-text-3); font: 14px var(--font-families); }
 
 /* ============================================================
  * TeachingTip
  * ============================================================ */
-.f-teachingtip {
+.fluent-TeachingTip {
   position: fixed; z-index: 1000; width: 280px;
   background: var(--f-surface); border: 1px solid var(--f-border); border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18); padding: 14px 16px;
   opacity: 0; transform: translateY(-6px);
   transition: opacity 150ms var(--ease-outcubic), transform 150ms var(--ease-outcubic);
 }
-.f-teachingtip[data-show="true"] { opacity: 1; transform: translateY(0); }
-.f-teachingtip__close { position: absolute; top: 8px; right: 8px; border: none; background: transparent; color: var(--f-text-2); cursor: pointer; font-size: 12px; line-height: 1; }
-.f-teachingtip__title { font: 14px var(--font-families); font-weight: 600; color: var(--f-text); margin-bottom: 6px; padding-right: 16px; }
-.f-teachingtip__content { font: 13px var(--font-families); color: var(--f-text-2); line-height: 1.5; }
-.f-teachingtip__actions { display: flex; gap: 8px; margin-top: 12px; }
-.f-btn--sm { padding: 4px 12px; font-size: 13px; }
+.fluent-TeachingTip[data-show="true"] { opacity: 1; transform: translateY(0); }
+.fluent-TeachingTip__close { position: absolute; top: 8px; right: 8px; border: none; background: transparent; color: var(--f-text-2); cursor: default; font-size: 12px; line-height: 1; }
+.fluent-TeachingTip__title { font: 14px var(--font-families); font-weight: 600; color: var(--f-text); margin-bottom: 6px; padding-right: 16px; }
+.fluent-TeachingTip__content { font: 13px var(--font-families); color: var(--f-text-2); line-height: 1.5; }
+.fluent-TeachingTip__actions { display: flex; gap: 8px; margin-top: 12px; }
+.fluent-Button--small { padding: 4px 12px; font-size: 13px; }
 
 /* ============================================================
  * 暗色模式：新增组件
  * ============================================================ */
-[data-theme="dark"] .f-example { background: var(--f-surface); border-color: var(--f-border); }
-[data-theme="dark"] .f-example__code { background: rgba(255, 255, 255, 0.04); }
-[data-theme="dark"] .f-example__code summary { color: var(--f-text-2); }
-[data-theme="dark"] .f-checkbox[data-partial="true"] .f-checkbox__box { border-color: var(--theme-primary); background: var(--theme-primary); }
-[data-theme="dark"] .f-checkbox__dash { background: white; }
-[data-theme="dark"] .f-lineedit__toggle:hover { background: rgba(255, 255, 255, 0.08); }
-[data-theme="dark"] .f-tabview { background: var(--f-surface); border-color: var(--f-border); }
-[data-theme="dark"] .f-tabview__tabs { border-color: var(--f-border); }
-[data-theme="dark"] .f-tabview__tab { color: var(--f-text-2); }
-[data-theme="dark"] .f-listview, [data-theme="dark"] .f-tree, [data-theme="dark"] .f-tableview, [data-theme="dark"] .f-imagelabel { background: var(--f-surface); border-color: var(--f-border); }
-[data-theme="dark"] .f-listview__item, [data-theme="dark"] .f-tree__item, [data-theme="dark"] .f-tableview td { border-color: var(--f-border); }
-[data-theme="dark"] .f-listview__item:hover, [data-theme="dark"] .f-tree__item:hover { background: rgba(255, 255, 255, 0.06); }
-[data-theme="dark"] .f-tableview th { background: var(--f-surface-2); color: var(--f-text-2); border-color: var(--f-border); }
-[data-theme="dark"] .f-tableview tbody tr:hover { background: rgba(255, 255, 255, 0.05); }
-[data-theme="dark"] .f-tree__caret { color: var(--f-text-3); }
-[data-theme="dark"] .f-flipview { background: var(--f-surface-2); border-color: var(--f-border); }
-[data-theme="dark"] .f-flipview__dot { background: rgba(255, 255, 255, 0.3); }
-[data-theme="dark"] .f-flipview__dot[data-active="true"] { background: var(--theme-primary); }
-[data-theme="dark"] .f-teachingtip { background: var(--f-surface); border-color: var(--f-border); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); }
-[data-theme="dark"] .f-teachingtip__title { color: var(--f-text); }
-[data-theme="dark"] .f-teachingtip__content { color: var(--f-text-2); }
-[data-theme="dark"] .f-teachingtip__close { color: var(--f-text-2); }
-[data-theme="dark"] .f-breadcrumb__sep { color: var(--f-text-3); }
-[data-theme="dark"] .f-breadcrumb__item:not([data-last="true"]):hover { background: rgba(255, 255, 255, 0.08); }
+
+
+
+[data-theme="dark"] .fluent-CheckBox[data-partial="true"] .fluent-CheckBox__box { border-color: var(--theme-primary); background: var(--theme-primary); }
+[data-theme="dark"] .fluent-CheckBox__dash { background: white; }
+[data-theme="dark"] .fluent-TextBox__toggle:hover { background: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] .fluent-TabView { background: var(--f-surface); border-color: var(--f-border); }
+[data-theme="dark"] .fluent-TabView__tabs { border-color: var(--f-border); }
+[data-theme="dark"] .fluent-TabView__tab { color: var(--f-text-2); }
+[data-theme="dark"] .fluent-ListView, [data-theme="dark"] .fluent-TreeView, [data-theme="dark"] .fluent-TableView, [data-theme="dark"] .fluent-ImageLabel { background: var(--f-surface); border-color: var(--f-border); }
+[data-theme="dark"] .fluent-ListView__item, [data-theme="dark"] .fluent-TreeView__item, [data-theme="dark"] .fluent-TableView td { border-color: var(--f-border); }
+[data-theme="dark"] .fluent-ListView__item:hover, [data-theme="dark"] .fluent-TreeView__item:hover { background: rgba(255, 255, 255, 0.06); }
+[data-theme="dark"] .fluent-TableView th { background: var(--f-surface-2); color: var(--f-text-2); border-color: var(--f-border); }
+[data-theme="dark"] .fluent-TableView tbody tr:hover { background: rgba(255, 255, 255, 0.05); }
+[data-theme="dark"] .fluent-TreeView__caret { color: var(--f-text-3); }
+[data-theme="dark"] .fluent-FlipView { background: var(--f-surface-2); border-color: var(--f-border); }
+[data-theme="dark"] .fluent-FlipView__dot { background: rgba(255, 255, 255, 0.3); }
+[data-theme="dark"] .fluent-FlipView__dot[data-active="true"] { background: var(--theme-primary); }
+[data-theme="dark"] .fluent-TeachingTip { background: var(--f-surface); border-color: var(--f-border); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); }
+[data-theme="dark"] .fluent-TeachingTip__title { color: var(--f-text); }
+[data-theme="dark"] .fluent-TeachingTip__content { color: var(--f-text-2); }
+[data-theme="dark"] .fluent-TeachingTip__close { color: var(--f-text-2); }
+[data-theme="dark"] .fluent-Breadcrumb__sep { color: var(--f-text-3); }
+[data-theme="dark"] .fluent-Breadcrumb__item:not([data-last="true"]):hover { background: rgba(255, 255, 255, 0.08); }
+
+/* Gallery-required FluentHTML controls restored from the former Gallery stylesheet. */
+.fluent-PillButton { border-radius: 16.5px; }
+.fluent-PillButton[data-checked="true"] {
+  color: white;
+  background: var(--theme-primary);
+  border: 1px solid var(--theme-primary);
+}
+.fluent-PillButton[data-checked="true"]:hover { background: var(--theme-light-1); border-color: var(--theme-light-1); }
+.fluent-PillButton[data-checked="true"]:active { color: rgba(255,255,255,0.63); background: var(--theme-light-3); border-color: var(--theme-light-3); }
+
+html[data-narrow-window="true"] .fluent-Slider,
+html[data-narrow-window="true"] .fluent-ProgressBar,
+html[data-narrow-window="true"] .fluent-TextBox-wrap {
+  width: 100% !important; max-width: 100% !important;
+}
+html[data-narrow-window="true"] .fluent-ComboBox { max-width: 100%; }
+html[data-narrow-window="true"] .fluent-Dialog {
+  width: auto !important; max-width: calc(100vw - 32px) !important;
+}
+html[data-narrow-window="true"] .fluent-ListView,
+html[data-narrow-window="true"] .fluent-TreeView,
+html[data-narrow-window="true"] .fluent-TableView,
+html[data-narrow-window="true"] .fluent-TabView,
+html[data-narrow-window="true"] .fluent-FlipView { width: 100%; }
+
+[data-theme="dark"] .fluent-CheckBox[data-partial="true"] .fluent-CheckBox__box {
+  border-color: var(--theme-primary); background: var(--theme-primary);
+}
+[data-theme="dark"] .fluent-CheckBox__dash { background: white; }
+
+
+/* Gallery compatibility overrides for Fluent controls; kept with the library, not the Gallery shell. */
+
+.fluent-CheckBox { cursor: default; user-select: none; }
+
+.fluent-CheckBox__dash { width: 9px; height: 2px; background: #fff; display: block; }
+
+.fluent-RadioButton { cursor: default; }
+
+.fluent-ToggleSwitch { cursor: default; user-select: none; }
+
+.fluent-Slider { max-width: 100%; }
+
+.fluent-Slider input[type="range"] { position: absolute; inset: 0; width: 100%; height: 24px; opacity: 0; margin: 0; cursor: default; }
+
+.fluent-Slider__handle { pointer-events: none; }
+
+.fluent-SpinBox { display: flex; align-items: stretch; width: 150px; }
+
+.fluent-SpinBox > .fluent-TextBox { min-width: 0; flex: 1; }
+
+.fluent-SpinBox__btns { display: flex; flex-direction: column; }
+
+.fluent-SpinBox__btn { width: 24px; flex: 1; border: 1px solid var(--f-border); border-left: 0; background: var(--f-surface); color: var(--f-text); font-size: 9px; cursor: default; }
+
+.fluent-SpinBox__btn:hover { background: var(--f-hover); }
+
+.fluent-MenuFlyout--split { position: absolute; top: calc(100% + 4px); right: 0; z-index: 40; min-width: 170px; padding: 4px; background: var(--f-surface-2); border: 1px solid var(--f-border); border-radius: 1px; box-shadow: 0 4px 16px #0002; }
+
+.fluent-Flyout, .fluent-TeachingTip { z-index: 1200; }
+
+.fluent-ListView__item { cursor: default; }
+
+.fluent-TreeView__item { cursor: default; }
+
+.fluent-TreeView__item:hover, .fluent-ListView__item:hover { background: var(--f-hover); }
+
+.fluent-Breadcrumb__item { cursor: default; }
+
+.fluent-Breadcrumb__item:not([data-last="true"]):hover { color: var(--theme-primary); }
+
+.fluent-TabView__tab, .fluent-Pivot__item, .fluent-SegmentedControl__item { cursor: default; }
+
+
+
+/* ContentDialog motion override. The mask follows the original black overlay color. */
+.fluent-DialogMask {
+  background-color: transparent;
+  transition: background-color 100ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.fluent-DialogMask--enter,
+.fluent-DialogMask--leave,
+.fluent-Dialog--enter,
+.fluent-Dialog--leave {
+  animation: none !important;
+}
+
+.fluent-DialogMask--enter { background-color: rgba(0, 0, 0, 0.30); }
+
+.fluent-DialogMask--leave { background-color: transparent; }
+
+.fluent-Dialog {
+  transform: scale(1.08);
+  opacity: 0;
+  transition:
+    transform 100ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    opacity 100ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  pointer-events: none;
+}
+
+.fluent-Dialog--enter { transform: scale(1); opacity: 1; pointer-events: auto; }
+
+.fluent-Dialog--leave { transform: scale(1.08); opacity: 0; pointer-events: none; }
+
+
+
+
+/* Keep the ListView magnifier optically centered inside its icon slot. */
+.fluent-ListView__icon {
+  line-height: 0;
+}
+
+.fluent-ListView__icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
