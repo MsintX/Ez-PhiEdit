@@ -1,5 +1,5 @@
 import { LocalOnsetDetector, onsetAudioWindow } from './audio-onsets.mjs';
-import { checkAgentSignal } from '../core/agent-commands.mjs';
+import { checkAbortSignal } from '../core/abort-signal.mjs';
 import { t } from '../i18n.mjs';
 
 export class LocalAudioMapper extends LocalOnsetDetector {
