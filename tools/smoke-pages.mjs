@@ -12,7 +12,7 @@ const names = new Set(entries.filter(entry => entry.isFile())
 
 for (const file of [
   'index.html', 'styles.css', 'fluent-override.css', 'fluent-adapter.js', 'LICENSE', 'NOTICE', '.nojekyll',
-  'assets/fluentweb/fluent.css', 'assets/fluentweb/LICENSE', 'assets/fluentweb/NOTICE',
+  'assets/fluentweb/fluent/fluent.css', 'assets/fluentweb/MsintX.UI.js', 'assets/fluentweb/fluent-icons.js', 'assets/fluentweb/icons/Accept_black.svg', 'assets/fluentweb/LICENSE', 'assets/fluentweb/NOTICE',
   'src/ui/app.mjs', 'src/ui/agent-markdown.mjs', 'src/platform/builtin-packages.mjs',
   'protocols/ANIMATION-CURVES-PROTOCOL.zh-CN.md',
   'protocols/VIDEO-RENDER.zh-CN.md', 'protocols/CHART-VERSION-CONTROL.zh-CN.md'
@@ -35,7 +35,9 @@ const settings = await readFile(new URL('src/ui/settings.mjs', root), 'utf8');
 assert.ok(!settings.includes('createDictationSettings'));
 const index = await readFile(new URL('index.html', root), 'utf8');
 assert.ok(index.includes('<title>Ez:PhiEdit</title>'));
-assert.ok(index.includes('./assets/fluentweb/fluent.css'));
+assert.ok(index.includes('./assets/fluentweb/fluent/fluent.css'));
+assert.ok(index.includes('./assets/fluentweb/MsintX.UI.js'));
+assert.ok(index.includes('./assets/fluentweb/fluent-icons.js'));
 assert.ok(index.includes('./fluent-override.css'));
 assert.ok(index.includes('./fluent-adapter.js'));
 assert.ok(!index.includes('id="mods-open"'));
